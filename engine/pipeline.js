@@ -157,6 +157,14 @@ function processItem(raw, intent) {
     originalImageUrl: item.imageUrl || null,
     imageUrl: proxiedImage(item.imageUrl),
   };
+  // Precio atado a un plan o simbólico (S/ 0.01 + plan postpago): no se muestra un "-100 %" frente al
+  // precio regular y va después de las ofertas con precio real del mismo nivel (la página ordena por
+  // matchScore antes que por precio, y si no, S/ 0.01 quedaba primero).
+  if (planFee || symbolic) {
+    out.planPrice = true;
+    if (symbolic) out.listPrice = null;
+    out.matchScore = Math.max(0, (out.matchScore || 0) - 0.1);
+  }
   out.dataQuality = quality(out);
   out.detailQuery = identityQuery(out, intent);   // abre la ficha del mismo producto en todas las tiendas
   return out;

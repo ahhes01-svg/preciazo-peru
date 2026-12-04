@@ -303,6 +303,27 @@ ok(describeOperator({ title: 'iPhone 17 + Portabilidad + Postpago + Max Ilimitad
   ok(find(r, /Chocolate|Panadol|Tabletas/).every((x) => !x.priceVerified), '"tablet": "tableta" de chocolate o pastillas no son tablets');
 
   {
+    // Modelo que solo se vende reacondicionado: se avisa y se sugiere la búsqueda; S/ 0.01 con plan
+    // no muestra "-100 %" ni encabeza las alternativas.
+    const engine = require('../engine');
+    const it = parseIntent('iphone 15 pro max');
+    const mk = (id, title, price, extra = {}) => ({ id, title, brand: 'Apple', price, store: 'S', storeId: id.split(':')[0], url: `https://x.pe/${id}`, variantPriceVerified: true, ...extra });
+    const res = processItems([
+      mk('falabella:1', 'IPhone 15 Pro Max 256GB Negro Titanio Reacondicionado', 2649),
+      mk('sodimac:2', 'IPhone 15 Pro Max 256 GB Titanio Azul Reacondicionado', 2799),
+      mk('claro:3', 'iPhone 18 Pro Black + Portabilidad + Postpago + Plan Max Ilimitado 95.90 P(12c)', 0.01, { listPrice: 9821 }),
+      mk('promart:4', 'iPhone 17 Pro Max 256GB Naranja', 4899),
+    ], it);
+    const claro = res.find((r) => r.id === 'claro:3');
+    ok(claro && claro.planPrice && claro.listPrice === null, 'S/ 0.01 con plan: sin "precio regular" (no muestra -100 %)');
+    ok(claro.matchScore < res.find((r) => r.id === 'promart:4').matchScore, 'S/ 0.01 con plan va después de alternativas con precio real');
+    ok(typeof engine.search === 'function', 'motor cargado');
+    const { otherConditionOnly } = require('../engine/index');
+    ok(typeof otherConditionOnly === 'function' && otherConditionOnly(it, res)?.query === `${it.normalized} reacondicionado` && otherConditionOnly(it, res).from === 2649,
+      'solo reacondicionados: se sugiere "… reacondicionado" con el precio desde S/ 2,649');
+  }
+
+  {
     // Falabella puede devolver el mismo producto dos veces en una consulta (patrocinado y normal).
     const raw = fx['iphone 16 128gb dedupe'].filter((x) => x.storeId === 'falabella');
     const out = processItems([...raw, ...raw].map((x) => ({ ...x })), parseIntent('iphone 16 128gb'));

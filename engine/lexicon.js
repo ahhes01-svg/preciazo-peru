@@ -84,7 +84,7 @@ for (const [group, words] of Object.entries(ACCESSORY_GROUPS)) for (const w of w
 // Hidrogel HD Mica"), salvo que vayan como regalo ("con funda", "+ case", "funda de regalo").
 const STRONG_ACCESSORY_TERMS = new Set(list(`
   funda fundas case cases carcasa carcasas cover covers bumper mica micas hidrogel templado
-  lamina laminas skin skins
+  lamina laminas skin skins tempered
 `));
 // Palabras que introducen un regalo o algo incluido: lo que sigue no cambia el producto.
 const BUNDLE_WORDS = new Set(list('con incluye incluido incluida regalo mas y +'));

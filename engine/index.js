@@ -26,8 +26,22 @@ function buildNote(intent, results) {
   if (intent.fixes.length) notes.push(`Interpretamos “${intent.query.trim()}” como “${intent.normalized}”.`);
   if (intent.accessory) notes.push(`Buscas un accesorio (${intent.accessory.term}): se muestra como producto principal.`);
   const products = results.filter((r) => r.kind === 'product');
-  if (products.length && !products.some((r) => r.tier === 'exact')) notes.push('No encontramos coincidencias exactas; las variantes, alternativas y productos relacionados están marcados como tales.');
+  const other = otherConditionOnly(intent, results);
+  if (other) notes.push(`No encontramos ${intent.targetLabel || 'este producto'} nuevo en las tiendas consultadas, pero hay ${other.count} ${other.label} desde S/ ${other.from.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}. Usa la sugerencia de abajo para compararlos.`);
+  else if (products.length && !products.some((r) => r.tier === 'exact')) notes.push('No encontramos coincidencias exactas; las variantes, alternativas y productos relacionados están marcados como tales.');
   return notes.join(' ');
+}
+
+// El producto exacto solo se vende reacondicionado o usado (p. ej. un iPhone de hace dos años): la
+// página filtra "nuevos" y quedaba vacía sin explicar por qué. Se avisa y se sugiere la búsqueda.
+function otherConditionOnly(intent, results) {
+  if (/\b(reacondicionad|refurbish|seminuev|semi nuev|usad|segunda mano|open box|reempacad)/.test(intent.normalized)) return null;
+  const exact = results.filter((r) => r.kind === 'product' && r.tier === 'exact');
+  if (!exact.length || exact.some((r) => r.condition === 'new')) return null;
+  const priced = exact.filter((r) => r.price > 0 && !r.planPrice);
+  if (!priced.length) return null;
+  const refurb = priced.filter((r) => r.condition === 'refurbished').length >= priced.length / 2;
+  return { count: priced.length, from: Math.min(...priced.map((r) => r.price)), label: refurb ? 'reacondicionados' : 'usados o seminuevos', query: `${intent.normalized} ${refurb ? 'reacondicionado' : 'seminuevo'}` };
 }
 
 function suggestions(intent) {
@@ -45,7 +59,7 @@ function engineMeta(intent, extra = {}) {
     normalized: intent.normalized,
     searchText: intent.searchText,
     fixes: intent.fixes,
-    suggestions: suggestions(intent),
+    suggestions: extra.extraSuggestions ? [...extra.extraSuggestions, ...suggestions(intent)] : suggestions(intent),
     accessoryIntent: intent.accessory,
     target: intent.targetLabel,
     ...extra,
@@ -101,7 +115,7 @@ function finalize(intent, processed, checks, t0, extra = {}) {
     interpretedQuery: intent.fixes.length ? intent.normalized : null,
     summary,
     cache: { hit: false, ttlMinutes: CACHE_MS / 60000 },
-    engine: engineMeta(intent, { note: buildNote(intent, results), ...extra }),
+    engine: engineMeta(intent, { note: buildNote(intent, results), extraSuggestions: (() => { const o = otherConditionOnly(intent, results); return o ? [o.query] : null; })(), ...extra }),
   };
 }
 
@@ -236,4 +250,4 @@ async function productDetails(rawQuery, { selectedId, signal } = {}) {
   return details.detailsFor(offers.length ? offers : view.offers, { selectedId, bestId: view.best.id, signal, sameProduct, title: view.title });
 }
 
-module.exports = { search, explain, productView, productDetails, sources };
+module.exports = { search, explain, productView, productDetails, sources, otherConditionOnly };
