@@ -302,6 +302,13 @@ ok(describeOperator({ title: 'iPhone 17 + Portabilidad + Postpago + Max Ilimitad
   ok(/^Tablet /.test(best(r)?.title || ''), '"tablet": el mejor precio es una tablet, no un chocolate en tableta', best(r)?.title);
   ok(find(r, /Chocolate|Panadol|Tabletas/).every((x) => !x.priceVerified), '"tablet": "tableta" de chocolate o pastillas no son tablets');
 
+  {
+    // Falabella puede devolver el mismo producto dos veces en una consulta (patrocinado y normal).
+    const raw = fx['iphone 16 128gb dedupe'].filter((x) => x.storeId === 'falabella');
+    const out = processItems([...raw, ...raw].map((x) => ({ ...x })), parseIntent('iphone 16 128gb'));
+    ok(new Set(out.map((x) => x.id)).size === out.length && out.length === raw.length, 'un mismo id de tienda no se repite en los resultados (evita tarjetas viejas en pantalla)');
+  }
+
   r = search('iphone 16 128gb', 'iphone 16 128gb dedupe');
   ok(r.length < fx['iphone 16 128gb dedupe'].length && r.some((x) => (x.alsoAvailableAt || []).length), 'misma publicación en Falabella y Sodimac: una tarjeta con "también en"');
   r = search('galaxy a56', 'galaxy a56 dedupe');

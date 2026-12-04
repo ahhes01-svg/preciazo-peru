@@ -205,8 +205,12 @@ function soldAsSearched(shape, target) {
 function processItems(items, intent) {
   const out = [];
   out.outOfStock = (items || []).filter((it) => it && it.available === false).length;
+  // Una tienda puede devolver el mismo producto dos veces (p. ej. patrocinado y normal). Ids
+  // repetidos en los avances en vivo hacían que la página dejara una tarjeta vieja en pantalla.
+  const ids = new Set();
   for (const it of items || []) {
     try {
+      if (it && it.id != null) { if (ids.has(it.id)) continue; ids.add(it.id); }
       const r = processItem(it, intent);
       if (r) out.push(r);
     } catch (e) { console.error('[pipeline] resultado omitido:', e.message); }

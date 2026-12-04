@@ -24,7 +24,13 @@ const CARD_BADGES = 'e.engine&&e.available===!1&&(0,G.jsx)(Ef,{className:`px-1.5
 const PATCHES = [
   ['identificación en el servidor',
     'function Im(e,t){return t.filter(t=>$p(e,t.title)).map(t=>({...t,..._m(e,t)}))}',
-    'var __OPN={bitel:`Bitel`,claro:`Claro`,entel:`Entel`,movistar:`Movistar`};function Im(e,t){return t.filter(t=>t.engine?!0:$p(e,t.title)).map(t=>t.engine?t:({...t,..._m(e,t)}))}'],
+    'var __OPN={bitel:`Bitel`,claro:`Claro`,entel:`Entel`,movistar:`Movistar`};function Im(e,t){let __ids=new Set;return t.filter(t=>t.id==null||!__ids.has(t.id)&&__ids.add(t.id)).filter(t=>t.engine?!0:$p(e,t.title)).map(t=>t.engine?t:({...t,..._m(e,t)}))}'],
+  // Una tienda puede devolver el mismo producto dos veces (patrocinado y normal). Con dos tarjetas de
+  // igual clave React deja una tarjeta "huérfana" que seguía en pantalla en la búsqueda siguiente
+  // (AirPods al buscar un iPhone). Cada lista se deja con ids únicos antes de dibujarla.
+  ['ids únicos al mostrar avances',
+    'function Sm(e,t=48,n=24){return[',
+    'function Sm(e,t=48,n=24){e=[...new Map(e.map(x=>[x.id,x])).values()];return['],
   ['orden por nivel de coincidencia',
     '(e.kind===t.kind?0:e.kind===`product`?-1:1)||Number(t.priceVerified)-Number(e.priceVerified)',
     '(e.kind===t.kind?0:e.kind===`product`?-1:1)||(e.groupRank??0)-(t.groupRank??0)||(e.tierRank??0)-(t.tierRank??0)||Number(t.priceVerified)-Number(e.priceVerified)', 2],
