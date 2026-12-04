@@ -68,9 +68,39 @@ data/                     base local, capturas, caché de imágenes, vocabulario
    compatibilidad se marca como confirmada o "por confirmar" según lo que diga la publicación.
 6. **Operadoras** — se asocian por la tienda (Bitel, Claro, Entel, Movistar) o por mención
    explícita en la publicación. Se muestran modalidad, plan y condiciones cuando la fuente los da.
-7. **Orden y duplicados** — tipo buscado, nivel de coincidencia, precio verificado,
+7. **Marca y originalidad** — si la consulta pide una marca, explícita o implícita ("airpods" es
+   Apple, "redmi" es Xiaomi), un resultado cuya ficha declara marca genérica ("GENERICO", "VARIOS")
+   u otra marca desconocida ("USAMS"), o cuyo título dice "AAA / réplica", no es exacto. Si la
+   ficha dice otra marca conocida pero el título nombra la pedida, manda el título (error de carga).
+8. **Estado** — "reacondicionado", "reempacado", "open box", "grade A+", "semi nuevo" o "usado" no
+   compiten con productos nuevos salvo que se busquen.
+9. **Juegos, juguetes y complementos** — si se busca un equipo (consola, celular, laptop…), lo que
+   la tienda cataloga como juego, mando o accesorio va con los accesorios; los juguetes (por
+   categoría, marca como Fisher-Price/VTech o palabras como "aprende", "niños", "kids") son
+   "relacionados", salvo que se busquen ("laptop para niños"). Mochilas portalaptop, mesas o
+   soportes "para laptop" son accesorios. Si se busca solo el tipo ("laptop", "celular", "tablet"),
+   el equipo debe ser el sujeto del título o de la categoría de la tienda: "Botella Porta Celular"
+   o "Chocolate … Tableta" no compiten.
+10. **Precio atípico** — en búsquedas específicas, si los precios exactos forman dos grupos
+    separados por un salto de 3x (y el barato es minoría), o un precio está por debajo del 40 % de
+    la mediana, ese resultado no entra al "mejor precio" y se explica por qué.
+11. **Orden y duplicados** — tipo buscado, nivel de coincidencia, precio verificado,
    compatibilidad, calidad de datos y precio. Se elimina la misma oferta repetida y se conservan
-   ofertas distintas (otra tienda, otro precio u otra modalidad).
+   ofertas distintas (otra tienda, otro precio u otra modalidad). Si la misma publicación aparece
+   en tiendas que comparten catálogo (mismo id en Falabella/Sodimac/Tottus, o el mismo vendedor en
+   Plaza Vea/Oechsle/Promart/Shopstar) se muestra una tarjeta con "También en …".
+
+### Pruebas
+
+`npm test` ejecuta las pruebas del motor sin internet. `data/test-fixtures/precision.json` guarda
+títulos reales de las tiendas para los casos que antes daban un "mejor precio" equivocado (micas
+como celular, AirPods AAA, juegos como consola…). Si cambias el motor, deben seguir pasando.
+
+### Tiendas desactivadas
+
+Efe y La Curacao (HTTP 426) y Movistar (HTTP 403) bloquean consultas automáticas; están en
+`"mode": "off"` con su motivo en `config/sources.json` y no se evade la protección. Ripley, igual.
+Mercado Libre requiere credenciales de su API oficial (`.env.example`).
 
 ## API local
 

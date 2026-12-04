@@ -1,0 +1,62 @@
+/* Ajustes de usabilidad y accesibilidad sobre el frontend compilado (auditoría UI/UX, dic 2026).
+   Se cargan después de la hoja principal; no cambian el estilo visual, solo legibilidad,
+   tamaño de los objetivos táctiles y contraste. */
+
+/* 1. Sin desplazamiento horizontal en celular: la barra de pestañas del menú queda posicionada
+   fuera de la pantalla y estiraba la página a 451 px en un celular de 375 px. Se aplica solo a
+   body: el navegador lo pasa a la ventana, así que body no se vuelve un contenedor con scroll y
+   la cabecera "sticky" sigue funcionando. */
+main [class*="group/tabs-list"] {
+  max-width: 100%;
+  left: 0;
+}
+body {
+  overflow-x: hidden;
+}
+
+/* 2. Cursor de mano en todo lo que se puede pulsar (Tailwind 4 lo quita de los botones). */
+button:not(:disabled),
+[role="button"],
+[role="tab"],
+summary,
+label:has(input[type="checkbox"]) {
+  cursor: pointer;
+}
+
+/* 3. Contraste: el gris claro (slate-400, 2.6:1 sobre blanco) no alcanza el mínimo de 4.5:1 para
+   texto pequeño ("Consulta: …", "Actualizado …", precio anterior tachado). slate-500 da 4.8:1. */
+html:not(.dark) main .text-slate-400 {
+  color: #64748b;
+}
+
+/* 4. Celular: texto mínimo legible y objetivos táctiles de 44 px. */
+@media (max-width: 639px) {
+  main .text-\[10px\] {
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  main .text-\[11px\] {
+    font-size: 12px;
+  }
+  /* Botones "Ver" y "Alerta" de cada tarjeta, y botones de filtros. */
+  main .rounded-xl.border a.inline-flex,
+  main .rounded-xl.border button.inline-flex {
+    min-height: 44px;
+  }
+}
+
+/* 5. Transiciones suaves en lo pulsable, y ninguna si la persona pidió reducir el movimiento. */
+main a,
+main button {
+  transition-duration: 180ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

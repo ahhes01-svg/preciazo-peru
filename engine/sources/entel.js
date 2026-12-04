@@ -8,9 +8,9 @@ const { politeFetch, breakerOpen, recordResult } = require('./http');
 const ID = 'entel';
 const BASE = 'https://miportal.entel.pe';
 const MODES = [
-  { key: 'RN', flag: 'hasRN-contado', mode: 'renewal', label: 'Renovación', ref: 'referencePriceContadoRN' },
-  { key: 'LN', flag: 'hasLN', mode: 'new-line', label: 'Línea nueva', ref: 'referencePriceContadoLN' },
-  { key: 'MG', flag: 'hasMG', mode: 'migration', label: 'Migración', ref: 'referencePriceContadoMG' },
+  { key: 'RN', flag: 'hasRN-contado', mode: 'renewal', label: 'Renovación', anchor: 'renovacion', ref: 'referencePriceContadoRN' },
+  { key: 'LN', flag: 'hasLN', mode: 'new-line', label: 'Línea nueva', anchor: 'linea-nueva', ref: 'referencePriceContadoLN' },
+  { key: 'MG', flag: 'hasMG', mode: 'migration', label: 'Migración', anchor: 'migracion', ref: 'referencePriceContadoMG' },
 ];
 
 function records(json) {
@@ -65,7 +65,9 @@ function mapRecords(recs) {
         price,
         standardPrice: price,
         listPrice: Number.isFinite(ref) && ref > price ? ref : null,
-        url: `${url}?modalidad=${encodeURIComponent(m.label)}`,
+        // La ficha de Entel no carga el producto si el enlace lleva "?…" (queda solo la cabecera); un
+        // fragmento "#renovacion" no la afecta y mantiene un enlace distinto por modalidad.
+        url: `${url}#${m.anchor}`,
         purchaseMode: m.mode,
         purchaseModeLabel: m.label,
         priceContextLabel: plan ? `Precio al contado con plan ${plan}` : 'Precio al contado',

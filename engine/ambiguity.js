@@ -15,6 +15,8 @@ const { normalizeText } = require('./normalize');
 
 const FILLERS = new Set(['set', 'kit', 'pack', 'juego', 'combo', 'x', 'unid', 'und', 'pza', 'piezas', 'nuevo', 'nueva', 'original', 'producto', 'modelo', 'tipo', 'marca']);
 const LINKERS = new Set(['con', 'en', 'y', 'sin', 'incluye', 'mas']);
+const OF_WORDS = new Set(['de', 'del', 'para']);
+const CONTAINERS = new Set(['juego', 'set', 'kit', 'pack', 'par', 'combo', 'caja', 'bolsa', 'paquete', 'docena', 'lote', 'mini', 'tipo']);
 const GENERIC_CAT = new Set(['accesorios', 'accesorio', 'otros', 'varios', 'hogar', 'tecnologia', 'productos', 'general', 'linea', 'bazar', 'decohogar', 'menaje', 'organizacion', 'organizadores', 'construccion', 'herramientas', 'limpieza']);
 const MAX_OPTIONS = 5;
 const STORE = path.join(require('./paths').DATA, 'clarifications.json');
@@ -28,7 +30,10 @@ function headIndex(main, word) {
   for (let i = 0; i < main.length && content <= 2; i++) {
     const t = main[i];
     if (t === word || t === `${word}s` || `${t}s` === word || t === `${word}es`) {
-      return LINKERS.has(main[i - 1]) || content > 1 ? -1 : i;
+      // "Limpiador de freidora", "Canasta para freidora": lo buscado completa a otro sustantivo.
+      // No aplica a envases o cantidades ("Juego de sábanas", "Set de ollas" siguen siendo eso).
+      const ownedBy = content >= 1 && OF_WORDS.has(main[i - 1]) && !CONTAINERS.has(main[i - 2]);
+      return LINKERS.has(main[i - 1]) || content > 1 || ownedBy ? -1 : i;
     }
     if (isContent(t) && !L.CATEGORY_WORDS.has(t)) content++;
   }

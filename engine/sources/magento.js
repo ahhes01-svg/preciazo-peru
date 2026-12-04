@@ -15,7 +15,11 @@ function parseListing(html, cfg) {
   const out = [];
   const chunks = html.split(/<li[^>]*class="[^"]*\bproduct-item\b[^"]*"/).slice(1);
   for (const chunk of chunks) {
-    const linkTag = (chunk.match(/<a[^>]*class="[^"]*product-item-link[^"]*"[^>]*>[\s\S]*?<\/a>/) || [])[0];
+    // El nombre va en "product-item-name"; algunas tiendas (Hiraoka) ponen antes otro enlace con
+    // solo la marca en "product-item-brand", así que se prefiere el del nombre.
+    const nameBlock = (chunk.match(/<strong[^>]*product-item-name[^>]*>[\s\S]*?<\/strong>/) || [])[0] || chunk;
+    const linkTag = (nameBlock.match(/<a[^>]*class="[^"]*product-item-link[^"]*"[^>]*>[\s\S]*?<\/a>/) || [])[0];
+    const brandBlock = (chunk.match(/<strong[^>]*product-item-brand[^>]*>([\s\S]*?)<\/strong>/) || [])[1];
     if (!linkTag) continue;
     const url = attr(linkTag.match(/<a[^>]*>/)[0], 'href');
     const title = strip(linkTag);
@@ -27,7 +31,7 @@ function parseListing(html, cfg) {
     const price = prices.finalPrice ?? prices.minPrice;
     if (!url || !title || !Number.isFinite(price) || price <= 0) continue;
     const imgTag = (chunk.match(/<img[^>]*class="[^"]*product-image-photo[^"]*"[^>]*>/) || [])[0];
-    const id = (chunk.match(/product-item-info_(\d+)/) || [])[1] || url;
+    const id = (chunk.match(/product-item-info_(\d+)/) || [])[1] || (chunk.match(/data-product-id="(\d+)"/) || [])[1] || url;
     out.push({
       id: `${cfg.id}:${id}`,
       title,
@@ -42,7 +46,7 @@ function parseListing(html, cfg) {
       store: cfg.name,
       storeId: cfg.id,
       source: 'magento-public-search',
-      brand: null,
+      brand: brandBlock ? strip(brandBlock) : null,
       category: '',
       description: '',
       variantPriceVerified: true,
@@ -56,7 +60,9 @@ async function search(cfg, text, { signal, force = false } = {}) {
   const id = `magento:${cfg.id}`;
   if (!force && breakerOpen(id)) throw new Error('fuente en pausa por fallos recientes');
   try {
-    const r = await politeFetch(`https://${cfg.host}/catalogsearch/result/?q=${encodeURIComponent(text)}&product_list_limit=${cfg.limit || 24}`, {
+    // Cada tienda puede tener su propia ruta de búsqueda (Hiraoka usa /gpsearch/?q=).
+    const searchPath = cfg.searchPath || '/catalogsearch/result/?q=';
+    const r = await politeFetch(`https://${cfg.host}${searchPath}${encodeURIComponent(text)}&product_list_limit=${cfg.limit || 24}`, {
       signal,
       timeoutMs: cfg.timeoutMs || 12000,
       headers: { accept: 'text/html,application/xhtml+xml', 'accept-language': 'es-PE,es;q=0.9', 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Preciazo-local' },

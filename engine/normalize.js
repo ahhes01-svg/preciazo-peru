@@ -27,6 +27,10 @@ function clean(input) {
     .replace(/ñ/g, 'n');
   // Pulgadas escritas con comillas o palabras: 6.9" -> 6.9 pulg
   s = s.replace(/(\d)\s*(?:"|''|”|″|pulgadas?\b|pulg\b\.?|inch(?:es)?\b|in\b(?=\s|$))/g, '$1 pulg ');
+  // Unidades escritas como palabra: "19 Kilos" -> 19 kg, "1.5 Litros" / "1.5 Lt" -> 1.5 l.
+  // Sin esto, "lavadora 19 kilos" no se comparaba con "18kg" y pasaba como exacta.
+  s = s.replace(/(\d)\s*(?:kilogramos?|kilos?|kgs)\b/g, '$1 kg ');
+  s = s.replace(/(\d)\s*(?:litros?|lts?)\b\.?/g, '$1 l ');
   // "S25+" / "Galaxy A55+": el + pegado a un modelo es la variante "plus", no un combo.
   s = s.replace(/([a-z]*\d+)\+(?=\s|$|[^\w])/gi, '$1 plus ');
   s = s.replace(/\+/g, ' + ');
@@ -35,6 +39,9 @@ function clean(input) {
   s = s.replace(/\u0000/g, '.');
   return s.replace(/\s+/g, ' ').trim();
 }
+
+const MEMORY_WORDS = new Set(['ram', 'ssd', 'hdd', 'rom', 'emmc', 'ufs', 'nvme']);
+const MEMORY_SIZES = new Set([1, 2, 3, 4, 6, 8, 12, 16, 18, 24, 32, 36, 48, 64, 96, 128, 256, 512, 1024, 2048]);
 
 function splitVariants(t) {
   if (t.length < 5 || !/^[a-z]+$/.test(t) || L.VARIANT_WORDS.has(t)) return null;
@@ -60,6 +67,10 @@ function tokenize(cleaned) {
     if (/^\d+(\.\d+)?$/.test(t) && next && L.UNITS.has(next)) {
       out.push(t + next);
       i++;
+    } else if (/^\d+$/.test(t) && next && MEMORY_WORDS.has(next) && MEMORY_SIZES.has(Number(t))) {
+      // "laptop 16 ram", "8RAM", "512 ssd": es memoria en GB, no un número de modelo. Antes
+      // "laptop 16 ram" encontraba cualquier título con "16" (cajas de herramientas Nro. 16…).
+      out.push(`${t}gb`);
     } else out.push(t);
   }
   return out;

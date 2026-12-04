@@ -1,5 +1,5 @@
 {
-  "_info": "Fuentes de datos. Cada tienda se consulta directamente con su catálogo o búsqueda pública. 'extra': se consulta siempre. 'off': desactivada. Tipos: vtex, magento, falabella, shopify, entel, movistar, bitel, mercadolibre (ver engine/sources/index.js). Se comprueban con /api/sources?probe=1. 'origin' es el motor del sitio anterior (desactivado: la app es independiente).",
+  "_info": "Fuentes de datos. Cada tienda se consulta directamente con su catálogo o búsqueda pública. 'extra': se consulta siempre. 'off': desactivada (con 'note' se explica el motivo en Conectores). Tipos: vtex, magento, falabella, shopify, entel, movistar, bitel, mercadolibre (ver engine/sources/index.js). Se comprueban con /api/sources?probe=1. 'origin' es el motor del sitio anterior (desactivado: la app es independiente).",
   "vtex": [
     {
       "id": "coolbox",
@@ -73,18 +73,21 @@
       "id": "efe",
       "name": "Efe",
       "host": "www.efe.com.pe",
-      "mode": "extra"
+      "mode": "off",
+      "note": "Bloquea consultas automáticas (responde HTTP 426 a clientes que no son navegadores); no se evade la protección."
     },
     {
       "id": "lacuracao",
       "name": "La Curacao",
       "host": "www.lacuracao.pe",
-      "mode": "extra"
+      "mode": "off",
+      "note": "Bloquea consultas automáticas (responde HTTP 426 a clientes que no son navegadores); no se evade la protección."
     },
     {
       "id": "hiraoka",
       "name": "Hiraoka",
       "host": "hiraoka.com.pe",
+      "searchPath": "/gpsearch/?q=",
       "mode": "extra"
     }
   ],
@@ -131,7 +134,8 @@
     "_info": "Catálogo público de Entel (miportal.entel.pe): precio al contado por modalidad (renovación, línea nueva, portabilidad) y plan requerido."
   },
   "movistar": {
-    "mode": "extra",
+    "mode": "off",
+    "note": "Su tienda rechaza consultas automáticas (HTTP 403); no se evade la protección.",
     "_info": "Catálogos públicos de tienda.movistar.com.pe: renovación (con planes) y equipos liberados."
   },
   "bitel": {

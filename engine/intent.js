@@ -39,6 +39,9 @@ function describe(tokens) {
     } else if (t === 'ram') continue;
     else if (L.BRANDS.has(t)) d.brands.push(t);
     else if (i > anchor && anchor >= 0 && isVariant(t, tokens[i - 1]) && consecutiveFromAnchor(tokens, anchor, i)) d.modifiers.push(t);
+    // Variante escrita antes del número: "airpods pro 2", "watch ultra 2", "ipad air 11".
+    // Antes se confundía con un prefijo de modelo y se perdía (AirPods Max 2 salía como exacto).
+    else if (L.PRE_MODIFIERS.has(t) && isNum(next || '') && i > 0 && !L.BRANDS.has(prev)) d.modifiers.push(t);
     else if (L.COLORS.has(t)) d.colors.push(t);
     else if (L.CATEGORY_WORDS.has(t)) d.categories.push(t);
     else if (/^[a-z]{1,3}$/.test(t) && isNum(next || '')) continue;   // prefijo de modelo (ya incluido)

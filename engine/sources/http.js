@@ -26,6 +26,11 @@ async function politeFetch(url, { timeoutMs = 9000, headers = {}, signal, retrie
       if (r.status === 429 || r.status >= 500) throw Object.assign(new Error(`HTTP ${r.status}`), { status: r.status });
       return r;
     } catch (e) {
+      // Cabeceras de respuesta demasiado grandes para fetch (Hiraoka envía una política de seguridad
+      // enorme): se repite por HTTP/2, que admite cabeceras más grandes.
+      if (e?.cause?.code === 'UND_ERR_HEADERS_OVERFLOW' && !signal?.aborted) {
+        return http2Get(url, { headers: { 'user-agent': 'Mozilla/5.0 (Preciazo)', accept: 'application/json', ...headers }, timeoutMs, signal });
+      }
       if (signal?.aborted || attempt >= retries || (e.status && e.status < 500 && e.status !== 429)) throw e;
       await sleep(600 * (attempt + 1));
     }
