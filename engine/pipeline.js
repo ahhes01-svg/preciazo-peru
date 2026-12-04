@@ -223,6 +223,8 @@ function isForSearched(shape, target) {
   return !before.includes(key) && after.includes(key);
 }
 
+const PROTECTIVE_GROUPS = new Set(['funda', 'protector', 'cargador', 'cable', 'correa', 'repuesto']);
+
 function soldAsSearched(shape, target) {
   if (target.models.length || !target.family.length) return false;
   const word = target.family[0];
@@ -231,6 +233,9 @@ function soldAsSearched(shape, target) {
   // Solo si lo buscado va justo después del término ("Soporte Rack TV" buscando "rack"). En
   // "Mando Xbox Series X" o "Case Apple Watch" hay una marca o equipo en medio: es un accesorio.
   if (shape.leadIndex >= 0 && i !== shape.leadIndex + 1) return false;
+  // Fundas, protectores, cargadores, cables, correas o repuestos nunca son el producto buscado
+  // ("Protector lavadora o secadora" no es una lavadora); sí puede serlo un soporte o un mueble.
+  if (PROTECTIVE_GROUPS.has(shape.group)) return false;
   return !shape.main.slice(0, i).some((t) => L.COMPAT_CONNECTORS.has(t) || t === 'de' || t === 'del');
 }
 

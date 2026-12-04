@@ -324,6 +324,15 @@ ok(describeOperator({ title: 'iPhone 17 + Portabilidad + Postpago + Max Ilimitad
   }
 
   {
+    // "Protector lavadora" (funda) no es una lavadora; "Soporte Rack TV" buscando "rack" sí es un rack.
+    const it = parseIntent('lavadora');
+    const mk = (id, title) => ({ id, title, brand: 'X', price: 70, store: 'S', storeId: 's', url: `https://x.pe/${id}`, variantPriceVerified: true });
+    const res = processItems([mk('p', 'Protector lavadora o secadora Universal'), mk('l', 'Lavadora Samsung 18 kg Carga Superior')], it);
+    ok(res.find((r) => r.id === 'p')?.kind !== 'product', '"Protector lavadora o secadora" no es una lavadora');
+    ok(res.find((r) => r.id === 'l')?.kind === 'product', 'una lavadora sigue siendo lavadora');
+  }
+
+  {
     // Funda de otra marca que menciona el equipo: no es un equipo alternativo.
     const it = parseIntent('iphone 15 pro max');
     const mk = (id, title, brand) => ({ id, title, brand, price: 139, store: 'Mac Center', storeId: 'mac-center', url: `https://x.pe/${id}`, variantPriceVerified: true });

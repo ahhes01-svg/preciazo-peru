@@ -25,6 +25,12 @@ const PATCHES = [
   ['identificación en el servidor',
     'function Im(e,t){return t.filter(t=>$p(e,t.title)).map(t=>({...t,..._m(e,t)}))}',
     'var __OPN={bitel:`Bitel`,claro:`Claro`,entel:`Entel`,movistar:`Movistar`};function Im(e,t){let __ids=new Set;return t.filter(t=>t.id==null||!__ids.has(t.id)&&__ids.add(t.id)).filter(t=>t.engine?!0:$p(e,t.title)).map(t=>t.engine?t:({...t,..._m(e,t)}))}'],
+  // Encabezado de la portada: titular en dos líneas y descripción visible también en celular.
+  // El mismo texto está en public/index.html (HTML ya dibujado); deben coincidir para que React no
+  // vuelva a dibujar la página al hidratarla.
+  ['titular de la portada',
+    'children:[`Encuentra el `,(0,G.jsx)(`span`,{className:`text-[#ff806e]`,children:`mejor precio`}),` del producto que buscas`]}),(0,G.jsx)(`p`,{className:`mt-4 hidden max-w-[760px] text-base leading-7 text-slate-300 sm:block`,children:`Comparamos ofertas del mismo modelo, capacidad y versión para evitar resultados equivocados.`})',
+    'children:[`El mismo producto.`,(0,G.jsx)(`br`,{}),`El mejor precio.`]}),(0,G.jsx)(`p`,{className:`mt-4 max-w-[760px] text-base leading-7 text-slate-300`,children:`Comparamos al instante las principales tiendas del Perú, modelo por modelo, para que pagues menos sin llevarte otro producto.`})'],
   // Una tienda puede devolver el mismo producto dos veces (patrocinado y normal). Con dos tarjetas de
   // igual clave React deja una tarjeta "huérfana" que seguía en pantalla en la búsqueda siguiente
   // (AirPods al buscar un iPhone). Cada lista se deja con ids únicos antes de dibujarla.
