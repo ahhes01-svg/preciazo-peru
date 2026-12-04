@@ -2,7 +2,7 @@
 // comprueba compatibilidad, asocia operadora, prepara la imagen y redacta etiquetas comprensibles.
 
 const { normalizeText, decodeEntities } = require('./normalize');
-const { analyzeTitle, findModelMention } = require('./accessories');
+const { analyzeTitle, findModelMention, sameWord } = require('./accessories');
 const { identifyProduct, TIERS } = require('./identify');
 const L = require('./lexicon');
 const { describeOperator } = require('./operators');
@@ -45,6 +45,11 @@ function processItem(raw, intent) {
     else if (m.status === 'family-only' || (m.status === 'none' && brandHint && !target.models.length)) { tier = 'variant'; compatibility = 'unconfirmed'; }
     else return null;
     matchScore = tier === 'exact' ? 1 : 0.6;
+  } else if (shape.isAccessory && shape.leadTerm && target.family.some((w) => sameWord(w, shape.leadTerm))) {
+    // El usuario busca ese accesorio como producto ("mochila laptop"): "Mochila … Laptop" es lo pedido.
+    const id = identifyProduct({ tokens, main: shape.main, item, intent });
+    if (!id.tier) return null;
+    ({ tier, reasons, unknownSpecs, matchScore } = id);
   } else if (!shape.isAccessory && isForSearched(shape, target)) {
     // "Nillkin Nature TPU Pro Magnetic para iPhone 15": el modelo buscado solo aparece después de
     // "para / compatible con", así que es algo hecho para ese producto, no el producto.
@@ -177,7 +182,9 @@ function addonOfDevice(item, intent) {
 }
 
 function isForSearched(shape, target) {
-  const key = target.family[0] || (target.models[0] && target.models[0].num);
+  // Sin familia ni modelo ("laptop"): la categoría buscada, si es un equipo ("Mesa para laptop").
+  const key = target.family[0] || (target.models[0] && target.models[0].num)
+    || target.categories.find((c) => L.DEVICE_WORDS.has(c));
   if (!key || shape.connector < 1 || !L.COMPAT_CONNECTORS.has(shape.main[shape.connector])) return false;
   const before = shape.main.slice(0, shape.connector);
   const after = shape.main.slice(shape.connector + 1);

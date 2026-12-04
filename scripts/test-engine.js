@@ -285,6 +285,23 @@ ok(describeOperator({ title: 'iPhone 17 + Portabilidad + Postpago + Max Ilimitad
   r = search('celular samsung');
   ok(find(r, /Galaxy A(16|07)/).every((x) => x.tier === 'exact'), 'error de tipeo de la tienda en la marca ("Samsumg") se tolera');
 
+  // Búsqueda por tipo de equipo: solo equipos para comparar (ni juguetes, ni mochilas, ni chocolates).
+  r = search('laptop');
+  ok(/^Laptop (Hyundai|ASUS)/.test(best(r)?.title || ''), '"laptop": el mejor precio es una laptop', best(r)?.title);
+  ok(find(r, /Prende y Aprende|Primer Laptop Aprendizaje/).every((x) => x.tier === 'related'), '"laptop": laptops de juguete son relacionados');
+  ok(find(r, /^(Combo )?Mochila|^Mesa Para Laptop/).every((x) => x.kind === 'accessory' || !x.priceVerified), '"laptop": mochilas portalaptop y mesas no compiten');
+  ok(find(r, /APPLE MACBOOK AIR 13.3 LAPTOP/).every((x) => x.priceVerified), '"laptop": "Apple MacBook Air … Laptop" sí es laptop');
+  r = search('mochila laptop', 'laptop');
+  ok(find(r, /Mochila Arctic Hunter/).every((x) => x.kind === 'product' && x.priceVerified), '"mochila laptop": las mochilas sí son el producto buscado');
+  r = search('laptop para niños', 'laptop');
+  ok(!find(r, /Prende y Aprende/).some((x) => x.tier === 'related' && /juguete/.test(x.matchLabel)), '"laptop para niños": no se descarta el juguete por ser juguete');
+  r = search('celular');
+  ok(/^(CELULAR|Celular) /.test(best(r)?.title || ''), '"celular": el mejor precio es un celular', best(r)?.title);
+  ok(find(r, /Botella Porta|Aro de Luz|Kit de Limpieza|Portacelular/).every((x) => x.kind === 'accessory' || !x.priceVerified), '"celular": botellas, aros de luz y portacelulares no compiten');
+  r = search('tablet');
+  ok(/^Tablet /.test(best(r)?.title || ''), '"tablet": el mejor precio es una tablet, no un chocolate en tableta', best(r)?.title);
+  ok(find(r, /Chocolate|Panadol|Tabletas/).every((x) => !x.priceVerified), '"tablet": "tableta" de chocolate o pastillas no son tablets');
+
   r = search('iphone 16 128gb', 'iphone 16 128gb dedupe');
   ok(r.length < fx['iphone 16 128gb dedupe'].length && r.some((x) => (x.alsoAvailableAt || []).length), 'misma publicación en Falabella y Sodimac: una tarjeta con "también en"');
   r = search('galaxy a56', 'galaxy a56 dedupe');

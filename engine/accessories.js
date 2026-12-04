@@ -35,8 +35,10 @@ function analyzeTitle(tokens, item = {}) {
   if (lead) {
     // "Teclado laptop HP 15-cw", "Mochila laptop 15.6": el accesorio va seguido del equipo al que
     // pertenece, aunque falte el "para". Un término que también es categoría ("audífonos") no cuenta.
-    const forDevice = !L.CATEGORY_WORDS.has(lead.term)
-      && main.slice(lead.index + 1, lead.index + 3).some((t) => L.DEVICE_WORDS.has(t));
+    // También "Mochila Arctic Hunter 0536 Viaje Laptop" y "Mochila PortaLaptop": el equipo puede ir
+    // más adelante o pegado a "porta".
+    const forDevice = lead.group !== 'audio' && !L.CATEGORY_WORDS.has(lead.term)
+      && main.slice(lead.index + 1).some((t) => L.DEVICE_WORDS.has(t) || isPortaDevice(t));
     const standalone = L.STANDALONE_GROUPS.has(lead.group) && connector < 0 && !forDevice;
     isAccessory = !standalone;
     group = lead.group;
@@ -46,6 +48,10 @@ function analyzeTitle(tokens, item = {}) {
   } else if (categoryAcc && connector >= 0 && anyAcc) {
     isAccessory = true;
     group = L.ACCESSORY_TERMS.get(anyAcc);
+  } else if (main.slice(0, 4).some(isPortaDevice)) {
+    // "Portalaptop", "portacelular": hecho para llevar el equipo.
+    isAccessory = true;
+    group = 'mochila';
   } else {
     // Término fuerte de accesorio en cualquier posición ("Redmi Note 14 5G Hidrogel HD Mica"), si el
     // título no empieza por la categoría de un producto principal ("Celular … funda") y el término
@@ -80,6 +86,7 @@ function analyzeTitle(tokens, item = {}) {
     isAccessory,
     group,
     leadIndex: lead ? lead.index : -1,
+    leadTerm: lead ? lead.term : null,
     standaloneGroup: lead && L.STANDALONE_GROUPS.has(lead.group) && connector < 0 ? lead.group : null,
     connector,
     main,
@@ -87,6 +94,11 @@ function analyzeTitle(tokens, item = {}) {
     compatRegion: connector >= 0 ? main.slice(connector + 1) : main.filter((t) => !L.ACCESSORY_TERMS.has(t)),
     bundleItems,
   };
+}
+
+// "portalaptop", "portacelular", "porta laptop" (token "porta" seguido del equipo se cubre aparte).
+function isPortaDevice(t) {
+  return /^porta[a-z]{2,}$/.test(t) && L.DEVICE_WORDS.has(t.slice(5).replace(/s$/, ''));
 }
 
 // Busca en los tokens una mención del modelo buscado y compara sus modificadores.

@@ -92,6 +92,10 @@ const BUNDLE_WORDS = new Set(list('con incluye incluido incluida regalo mas y +'
 // Grupos que son productos por sí mismos cuando no hay "para <otro producto>" en el título.
 const STANDALONE_GROUPS = new Set(['audio', 'teclado', 'mando', 'mochila']);
 
+// Juguetes que imitan un equipo ("Laptop Prende y Aprende", "Primer Laptop Fisher-Price").
+const TOY_BRANDS = new Set(list('vtech fisherprice fisher chicco winfun playskool mattel hasbro bright brightstarts littletikes baby play'));
+const TOY_WORDS = /\b(juguete|juguetes|didactic[oa]s?|aprende|aprendizaje|infantil|ninos?|ninas?|bebes?|kids|preescolar|estimulacion)\b/;
+
 // Equipos: si se buscan, lo que la tienda cataloga como juego, mando o accesorio no es el equipo.
 const DEVICE_WORDS = new Set(list(`
   celular celulares smartphone telefono laptop laptops notebook computadora pc tablet tablets consola
@@ -143,5 +147,5 @@ const COMMON_WORDS = list(`
 
 module.exports = {
   BRANDS, FAMILY_BRANDS, BRAND_ALIASES, GENERIC_BRANDS, REPLICA_WORDS, VARIANT_WORDS, PRE_MODIFIERS, SHORT_VARIANTS, UNITS, CAPACITY_UNITS, ACCESSORY_GROUPS, ACCESSORY_TERMS,
-  STANDALONE_GROUPS, DEVICE_WORDS, ADDON_CATEGORY, STRONG_ACCESSORY_TERMS, BUNDLE_WORDS, COMPAT_CONNECTORS, STOPWORDS, GLUED_PREFIXES, CATEGORY_WORDS, COLORS, COMMON_WORDS,
+  STANDALONE_GROUPS, TOY_BRANDS, TOY_WORDS, DEVICE_WORDS, ADDON_CATEGORY, STRONG_ACCESSORY_TERMS, BUNDLE_WORDS, COMPAT_CONNECTORS, STOPWORDS, GLUED_PREFIXES, CATEGORY_WORDS, COLORS, COMMON_WORDS,
 };

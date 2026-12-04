@@ -6,7 +6,7 @@ const L = require('./lexicon');
 const { describe } = require('./intent');
 const { findModelMention, sameWord } = require('./accessories');
 const { normalizeText, compact, distance } = require('./normalize');
-const { headIndex } = require('./ambiguity');
+const { headIndex, categoryLeaf } = require('./ambiguity');
 
 const TIERS = { exact: 0, variant: 1, alternative: 2, related: 3 };
 
@@ -97,7 +97,25 @@ function identifyProduct({ tokens, main, item, intent }) {
   // Categoría pedida ("celular samsung"): el título o la categoría de la tienda deben confirmarla.
   if (target.categories.length && !target.family.length && !target.models.length) {
     const cat = normalizeText(item.category || '');
-    const catOk = target.categories.some((c) => has(c) || cat.some((x) => x.startsWith(c.slice(0, 5))));
+    let catOk = target.categories.some((c) => has(c) || cat.some((x) => x.startsWith(c.slice(0, 5))));
+    // Equipo buscado por su tipo ("laptop", "celular", "tablet"): debe ser el sujeto del título
+    // ("Celular Samsung…") o estar en esa categoría de la tienda. "Botella Porta Celular", "Kit de
+    // limpieza … Celular" o "Chocolate … Tableta" mencionan la palabra, pero son otra cosa.
+    const devices = target.categories.filter((c) => L.DEVICE_WORDS.has(c));
+    if (catOk && devices.length) {
+      // Se mira la categoría final de la tienda ("Celulares y Smartphones"), no toda la ruta: en
+      // "/Telefonía/Accesorios para celulares/" el producto es un accesorio.
+      const leaf = categoryLeaf(item.category);
+      const inCategory = Boolean(leaf) && !L.ADDON_CATEGORY.test(leaf.tokens.join(' '))
+        && devices.some((c) => headIndex(normalizeText(leaf.text), c) >= 0);
+      // También vale si el título empieza por una línea de ese equipo ("Apple MacBook Air … Laptop").
+      const firstContent = main.find((t) => /^[a-z]{3,}$/.test(t) && !L.BRANDS.has(t) && !L.STOPWORDS.has(t));
+      const isHead = devices.some((c) => headIndex(main, c) >= 0) || Boolean(firstContent && L.FAMILY_BRANDS[firstContent]);
+      if (!inCategory && !isHead) {
+        if (!devices.some((c) => main.some((t) => sameWord(t, c)))) return { tier: null };
+        return result('related', null, [`menciona “${devices[0]}”, pero el producto es otro`]);
+      }
+    }
     if (!catOk) {
       // Solo se conserva como alternativa si el título completo la menciona (p. ej. un regalo incluido).
       const full = normalizeText(item.title);
@@ -145,9 +163,16 @@ function identifyProduct({ tokens, main, item, intent }) {
   // como "exacto" y ganaban el "mejor precio" (AirPods AAA a S/ 84.99, micas a S/ 20).
   const trust = brandTrust(target, item, tokens);
   if (trust) return result('alternative', null, [trust]);
-  // Categoría de juguete cuando no se busca un juguete ("Refrigeradora con luz Mini Brands").
-  if (/juguet/.test(catTokens.join(' ')) && !target.family.some((w) => /juguet|muneca|peluche|lego/.test(w))) {
-    return result('related', null, ['es un juguete']);
+  // Juguete cuando no se busca un juguete: por la categoría de la tienda ("Refrigeradora con luz Mini
+  // Brands") o, si se busca un equipo, por marca o palabras del título ("Laptop Prende y Aprende").
+  const queryText = normalizeText(intent.query).join(' ');
+  if (!/juguet|muneca|peluche|lego/.test(queryText) && !L.TOY_WORDS.test(queryText)) {
+    const cat = catTokens.join(' ');
+    const device = [...target.family, ...target.categories, ...target.brands].some((w) => L.DEVICE_WORDS.has(w));
+    const toyBrand = L.TOY_BRANDS.has(compact(normalizeText(item.brand || '')));
+    if (/juguet|ninos y bebes|mundo bebe|estimulacion/.test(cat) || (device && (toyBrand || L.TOY_WORDS.test(tokens.join(' '))))) {
+      return result('related', null, ['es un juguete']);
+    }
   }
   const specs = compareSpecs(target, describe(main), tokens);
   if (specs.diffs.length) return result('variant', specs, specs.diffs.map((d) => `Variante: ${d}`));

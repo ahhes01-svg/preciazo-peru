@@ -75,8 +75,12 @@ data/                     base local, capturas, caché de imágenes, vocabulario
 8. **Estado** — "reacondicionado", "reempacado", "open box", "grade A+", "semi nuevo" o "usado" no
    compiten con productos nuevos salvo que se busquen.
 9. **Juegos, juguetes y complementos** — si se busca un equipo (consola, celular, laptop…), lo que
-   la tienda cataloga como juego, mando o accesorio va con los accesorios; lo catalogado como
-   juguete es "relacionado".
+   la tienda cataloga como juego, mando o accesorio va con los accesorios; los juguetes (por
+   categoría, marca como Fisher-Price/VTech o palabras como "aprende", "niños", "kids") son
+   "relacionados", salvo que se busquen ("laptop para niños"). Mochilas portalaptop, mesas o
+   soportes "para laptop" son accesorios. Si se busca solo el tipo ("laptop", "celular", "tablet"),
+   el equipo debe ser el sujeto del título o de la categoría de la tienda: "Botella Porta Celular"
+   o "Chocolate … Tableta" no compiten.
 10. **Precio atípico** — en búsquedas específicas, si los precios exactos forman dos grupos
     separados por un salto de 3x (y el barato es minoría), o un precio está por debajo del 40 % de
     la mediana, ese resultado no entra al "mejor precio" y se explica por qué.
