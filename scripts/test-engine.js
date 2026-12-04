@@ -346,6 +346,16 @@ ok(describeOperator({ title: 'iPhone 17 + Portabilidad + Postpago + Max Ilimitad
 }
 
 {
+  console.log('\nConector Entel (enlaces que abren la ficha)');
+  const entel = require('../engine/sources/entel');
+  const rec = { attributes: { displayName: ['iPhone 17 Pro 256GB 5G'], productId: ['prod970038'], seoUrl: ['/personas/producto/equipos/iphone-17-pro/prod970038'],
+    'hasRN-contado': ['1'], priceContadoRN: ['4840'], hasLN: ['1'], priceContadoLN: ['4990'], isLiberated: ['1'], listPrice: ['5799'], inventoryStatus: ['IN_STOCK'] } };
+  const offers = entel.mapRecords([rec]);
+  ok(offers.length === 3 && offers.every((o) => !o.url.includes('?')), 'Entel: el enlace no lleva "?…" (con eso la ficha de Entel no muestra el producto)', offers.map((o) => o.url).join(' '));
+  ok(new Set(offers.map((o) => o.url)).size === 3 && offers.find((o) => o.purchaseMode === 'renewal').url.endsWith('#renovacion'), 'Entel: un enlace distinto por modalidad (#renovacion, #linea-nueva)');
+}
+
+{
   console.log('\nConector Magento (listado con marca antes del nombre, como Hiraoka)');
   const { parseListing } = require('../engine/sources/magento');
   const html = '<li class="item product product-item"><div class="product-item-info"><a href="https://h.pe/x" class="product photo product-item-photo"><img class="product-image-photo" src="https://h.pe/i.jpg"/></a>'
