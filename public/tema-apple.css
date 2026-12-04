@@ -1,0 +1,524 @@
+/* Tema "Apple" de Preciazo Perú.
+   Se carga al final y reemplaza la apariencia del frontend compilado sin tocar su estructura:
+   para volver al diseño anterior basta con quitar el <link> a este archivo.
+
+   Principios (Human Interface Guidelines, traducidos a la web):
+   - Superficies claras y neutras; un solo color de acción (azul). El coral queda en el logo.
+   - Tipografía del sistema, titulares en semibold con tracking negativo, texto pequeño más abierto.
+   - Lo que flota (cabecera, buscador) es material traslúcido con desenfoque; el contenido no
+     lleva sombras ni bordes: se separa por el contraste entre el gris de fondo y el blanco.
+   - Respuesta inmediata al presionar (escala 0.97, 100 ms); nada de animaciones decorativas. */
+
+/* ───────────── Tokens ───────────── */
+:root {
+  --ap-bg: #f5f5f7;
+  --ap-surface: #ffffff;
+  --ap-fill: #e8e8ed;          /* controles secundarios */
+  --ap-ink: #1d1d1f;
+  --ap-ink-2: #6e6e73;         /* texto secundario: 4.9:1 sobre blanco */
+  --ap-line: #d2d2d7;
+  --ap-blue: #0071e3;
+  --ap-blue-hover: #0077ed;
+  --ap-blue-press: #006edb;
+  --ap-blue-text: #0066cc;     /* azul para texto: 5.6:1 sobre blanco */
+  --ap-green: #248a3d;
+  --ap-green-soft: #e8f5ec;
+  --ap-orange: #b64400;        /* ahorro / descuento, como en Apple Store */
+  --ap-orange-soft: #fff1e6;
+  --ap-glass: rgba(255, 255, 255, 0.72);
+  --ap-glass-line: rgba(0, 0, 0, 0.08);
+  --ap-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif;
+
+  /* Variables del frontend original, redirigidas a los tokens. */
+  --brand-navy: var(--ap-ink);
+  --brand-navy-soft: #3a3a3c;
+  --brand-coral: var(--ap-blue);
+  --brand-coral-hover: var(--ap-blue-hover);
+  --brand-coral-active: var(--ap-blue-press);
+  --brand-positive: var(--ap-green);
+  --brand-surface: var(--ap-bg);
+  --background: var(--ap-bg);
+  --foreground: var(--ap-ink);
+  --card: var(--ap-surface);
+  --card-foreground: var(--ap-ink);
+  --popover: var(--ap-surface);
+  --popover-foreground: var(--ap-ink);
+  --primary: var(--ap-ink);
+  --primary-foreground: #fff;
+  --secondary: var(--ap-fill);
+  --secondary-foreground: var(--ap-ink);
+  --muted: var(--ap-bg);
+  --muted-foreground: var(--ap-ink-2);
+  --accent: #e8f1fb;
+  --accent-foreground: var(--ap-blue-text);
+  --border: var(--ap-line);
+  --input: var(--ap-line);
+  --ring: var(--ap-blue);
+  --radius: 0.75rem;
+  --sidebar: transparent;
+  --sidebar-border: transparent;
+  --sidebar-ring: var(--ap-blue);
+}
+
+html.dark {
+  --ap-bg: #000000;
+  --ap-surface: #1c1c1e;
+  --ap-fill: #2c2c2e;
+  --ap-ink: #f5f5f7;
+  --ap-ink-2: #a1a1a6;
+  --ap-line: #38383a;
+  --ap-blue: #0a84ff;
+  --ap-blue-hover: #409cff;
+  --ap-blue-press: #0071e3;
+  --ap-blue-text: #2997ff;
+  --ap-green: #30d158;
+  --ap-green-soft: rgba(48, 209, 88, 0.14);
+  --ap-orange: #ff9f0a;
+  --ap-orange-soft: rgba(255, 159, 10, 0.14);
+  --ap-glass: rgba(22, 22, 23, 0.72);
+  --ap-glass-line: rgba(255, 255, 255, 0.1);
+  --brand-navy-soft: #3a3a3c;
+  --primary: #f5f5f7;
+  --primary-foreground: #000;
+  --accent: rgba(10, 132, 255, 0.16);
+}
+
+/* ───────────── Tipografía ───────────── */
+html,
+body {
+  font-family: var(--ap-font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+body {
+  background: var(--ap-bg);
+  color: var(--ap-ink);
+  letter-spacing: -0.011em;
+}
+/* El "black" (900) del diseño anterior pasa a semibold: la jerarquía la dan tamaño y aire. */
+.font-black,
+.font-extrabold {
+  font-weight: 600;
+}
+h1,
+h2 {
+  letter-spacing: -0.028em;
+  color: var(--ap-ink);
+}
+/* Texto pequeño: tracking ligeramente abierto, como SF Text en tamaños chicos. */
+.text-xs,
+.text-\[10px\],
+.text-\[11px\] {
+  letter-spacing: 0;
+}
+
+/* Grises fijos del diseño anterior → gris secundario de Apple. */
+.text-slate-400,
+.text-slate-500,
+.text-slate-600,
+.text-muted-foreground {
+  color: var(--ap-ink-2) !important;
+}
+.text-slate-700,
+.text-slate-800,
+.text-slate-900,
+.text-slate-950,
+.text-\[\#111827\] {
+  color: var(--ap-ink) !important;
+}
+/* Acentos coral fijos → azul de acción (en texto, el azul con contraste suficiente). */
+.text-\[\#ff4f38\],
+.text-\[\#ff806e\],
+.text-\[var\(--brand-coral\)\] {
+  color: var(--ap-blue-text) !important;
+}
+.hover\:text-\[\#ff4f38\]:hover {
+  color: var(--ap-blue-text) !important;
+}
+.focus-visible\:ring-\[\#ff4f38\]:focus-visible {
+  --tw-ring-color: var(--ap-blue) !important;
+}
+
+/* ───────────── Cabecera: material traslúcido ───────────── */
+header.sticky {
+  background: var(--ap-glass) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--ap-glass-line) !important;
+  box-shadow: none !important;
+}
+/* "Preciazo Perú": la marca en un solo color; el coral vive en el logo. */
+header .text-\[var\(--brand-coral\)\],
+header .text-\[\#ff4f38\] {
+  color: var(--ap-ink) !important;
+}
+
+/* ───────────── Barra lateral ───────────── */
+aside {
+  background: var(--ap-bg) !important;
+  border-right: 0 !important;
+  box-shadow: none !important;
+}
+@media (max-width: 1023px) {
+  /* En celular la barra se abre encima del contenido: ahí sí es una hoja con material. */
+  aside {
+    background: var(--ap-glass) !important;
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18) !important;
+  }
+}
+aside button,
+aside a {
+  border-radius: 10px !important;
+}
+/* Sección activa: relleno gris y texto en tinta (no un bloque azul marino). */
+.bg-\[\#12213a\] {
+  background: var(--ap-fill) !important;
+  color: var(--ap-ink) !important;
+  box-shadow: none !important;
+}
+.bg-\[\#12213a\] svg {
+  color: var(--ap-blue);
+}
+.hover\:bg-\[\#1d3152\]:hover,
+.hover\:bg-\[var\(--brand-navy-soft\)\]:hover {
+  background: var(--ap-fill) !important;
+}
+aside [class*="emerald"] {
+  background: var(--ap-surface) !important;
+  border-color: transparent !important;
+}
+
+/* ───────────── Portada: titular y buscador ───────────── */
+section.bg-\[var\(--brand-navy\)\] {
+  background: transparent !important;
+  color: var(--ap-ink) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  text-align: center;
+  padding-top: clamp(28px, 6vw, 72px) !important;
+  padding-bottom: clamp(20px, 4vw, 44px) !important;
+}
+section.bg-\[var\(--brand-navy\)\] h1 {
+  margin-inline: auto;
+  max-width: 16ch;
+  font-size: clamp(2.125rem, 5.2vw, 3.5rem) !important;
+  line-height: 1.07 !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.035em !important;
+}
+/* Sin una frase resaltada en color dentro del titular. */
+section.bg-\[var\(--brand-navy\)\] h1 span {
+  color: inherit !important;
+}
+section.bg-\[var\(--brand-navy\)\] p,
+section.bg-\[var\(--brand-navy\)\] label,
+section.bg-\[var\(--brand-navy\)\] :not(button):not(a)[class*="text-white"] {
+  color: var(--ap-ink-2) !important;
+}
+/* Ayuda bajo el buscador: discreta. */
+section.bg-\[var\(--brand-navy\)\] p {
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+}
+/* Subtítulo: el párrafo que sigue al titular. */
+section.bg-\[var\(--brand-navy\)\] h1 + p {
+  margin-inline: auto;
+  max-width: 46ch;
+  font-size: clamp(1.0625rem, 1.6vw, 1.3125rem);
+  line-height: 1.4;
+  letter-spacing: -0.016em;
+}
+section.bg-\[var\(--brand-navy\)\] form,
+section.bg-\[var\(--brand-navy\)\] form + p,
+section.bg-\[var\(--brand-navy\)\] label {
+  margin-inline: auto;
+  max-width: 720px;
+}
+section.bg-\[var\(--brand-navy\)\] label {
+  display: block;
+  text-align: center;
+}
+
+/* El buscador: la pieza principal. Una píldora con material que "flota" sobre la página. */
+section.bg-\[var\(--brand-navy\)\] .rounded-2xl.border {
+  background: var(--ap-surface) !important;
+  border: 1px solid var(--ap-glass-line) !important;
+  border-radius: 28px !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 32px rgba(0, 0, 0, 0.08) !important;
+  padding: 8px !important;
+  text-align: left;
+}
+@media (min-width: 640px) {
+  section.bg-\[var\(--brand-navy\)\] .rounded-2xl.border {
+    border-radius: 999px !important;
+    padding: 7px 7px 7px 10px !important;
+  }
+}
+section.bg-\[var\(--brand-navy\)\] .rounded-2xl.border:focus-within {
+  border-color: var(--ap-blue) !important;
+  box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.18), 0 12px 32px rgba(0, 0, 0, 0.08) !important;
+}
+section.bg-\[var\(--brand-navy\)\] input {
+  font-size: 1.1875rem !important;
+  letter-spacing: -0.016em;
+  color: var(--ap-ink) !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+section.bg-\[var\(--brand-navy\)\] input::placeholder {
+  color: #86868b;
+}
+section.bg-\[var\(--brand-navy\)\] .rounded-2xl.border > * {
+  background: transparent;
+}
+
+/* ───────────── Botones: píldoras, un solo color de acción ───────────── */
+.bg-\[var\(--brand-coral\)\] {
+  background: var(--ap-blue) !important;
+  color: #fff !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+section.bg-\[var\(--brand-navy\)\] .bg-\[var\(--brand-coral\)\],
+section.bg-\[var\(--brand-navy\)\] .bg-\[var\(--brand-coral\)\] * {
+  color: #fff !important;
+}
+.hover\:bg-\[var\(--brand-coral-hover\)\]:hover {
+  background: var(--ap-blue-hover) !important;
+}
+.active\:bg-\[var\(--brand-coral-active\)\]:active {
+  background: var(--ap-blue-press) !important;
+}
+.border-\[var\(--brand-coral\)\] {
+  border-color: var(--ap-blue) !important;
+}
+/* Botones secundarios (contorno o gris): relleno gris suave, sin borde. */
+main article button.inline-flex,
+main button[data-slot="button"][class*="border"]:not([class*="brand-coral"]) {
+  border-radius: 999px !important;
+}
+main article button.inline-flex:not([class*="brand-coral"]) {
+  background: var(--ap-fill) !important;
+  border-color: transparent !important;
+  color: var(--ap-ink) !important;
+  box-shadow: none !important;
+}
+main article a.inline-flex {
+  border-radius: 999px !important;
+}
+/* Respuesta al presionar, inmediata (Apple: feedback en el toque, no al soltar). */
+button:not(:disabled):active,
+a.inline-flex:active,
+[role="button"]:active {
+  transform: scale(0.97);
+  transition: transform 100ms ease-out;
+}
+
+/* Desplegables y campos de filtro. */
+main button[role="combobox"],
+main [data-slot="select-trigger"],
+main input[type="number"] {
+  border-radius: 10px !important;
+  background: var(--ap-surface) !important;
+  border-color: var(--ap-line) !important;
+  box-shadow: none !important;
+}
+[role="listbox"],
+[data-slot="select-content"],
+[data-radix-popper-content-wrapper] > * {
+  border-radius: 14px !important;
+  border-color: var(--ap-glass-line) !important;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.14) !important;
+}
+
+/* Fila de tiendas: píldoras limpias. */
+button.rounded-full.border.h-13 {
+  background: var(--ap-surface) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* ───────────── Secciones de resultados ───────────── */
+/* Los contenedores grandes no llevan borde ni sombra: el gris del fondo ya separa. */
+main section.rounded-2xl.border {
+  border-color: transparent !important;
+  box-shadow: none !important;
+  border-radius: 22px !important;
+}
+main section.rounded-2xl.border .border-b,
+main section.rounded-2xl.border .border-t {
+  border-color: var(--ap-bg) !important;
+}
+/* Resumen (productos, tiendas, mejor precio): números grandes y limpios. */
+main .bg-emerald-50 {
+  background: var(--ap-green-soft) !important;
+}
+main .text-emerald-700,
+main .text-emerald-600,
+main .text-emerald-800 {
+  color: var(--ap-green) !important;
+}
+main .bg-emerald-50\/60,
+main .bg-emerald-50\/70,
+main .bg-emerald-50\/40 {
+  background: var(--ap-green-soft) !important;
+}
+
+/* ───────────── Tarjetas de producto ───────────── */
+main article.rounded-xl {
+  border-color: transparent !important;
+  border-radius: 18px !important;
+  box-shadow: none !important;
+  background: var(--ap-surface) !important;
+}
+/* Dentro de la sección blanca, las tarjetas se separan por un fondo gris muy suave. */
+main section article.rounded-xl {
+  background: #fbfbfd !important;
+}
+html.dark main section article.rounded-xl {
+  background: #242426 !important;
+}
+/* Sin elevación al pasar el cursor (efecto genérico); el foco y el toque sí responden. */
+main article.rounded-xl:hover {
+  transform: none !important;
+  box-shadow: none !important;
+}
+/* La tarjeta con el mejor precio: un anillo verde fino, sin relleno. */
+main article.rounded-xl[class*="ring-emerald"],
+main article.rounded-xl[class*="border-emerald"] {
+  box-shadow: 0 0 0 2px var(--ap-green) !important;
+}
+/* Imagen del producto sobre blanco, sin marco. */
+main article .aspect-square,
+main article [class*="aspect-"] {
+  border: 0 !important;
+  border-radius: 14px !important;
+  background: #fff !important;
+}
+/* Recuadro del precio: sin caja, el precio manda. */
+main article .rounded-lg.border.p-2 {
+  background: transparent !important;
+  border-color: transparent !important;
+  padding-inline: 2px !important;
+}
+main article p[class*="text-lg"],
+main article p[class*="text-xl"],
+main article p[class*="text-2xl"],
+main article span[class*="text-lg"],
+main article span[class*="text-xl"] {
+  font-weight: 600 !important;
+  letter-spacing: -0.022em;
+  color: var(--ap-ink);
+}
+main article h3 {
+  font-weight: 600 !important;
+  letter-spacing: -0.016em;
+}
+
+/* Insignias: "Mejor precio" en verde suave y descuentos en naranja (como "Ahorra" de Apple). */
+main [class*="bg-emerald-600"],
+main [class*="bg-emerald-500"] {
+  background: var(--ap-green-soft) !important;
+  color: var(--ap-green) !important;
+  font-weight: 600;
+}
+main [class*="bg-rose-50"],
+main [class*="bg-red-50"],
+main [class*="bg-rose-100"] {
+  background: var(--ap-orange-soft) !important;
+  color: var(--ap-orange) !important;
+  border-color: transparent !important;
+}
+main [class*="text-rose-"],
+main [class*="text-red-6"],
+main [class*="text-red-7"] {
+  color: var(--ap-orange) !important;
+}
+main [class*="bg-sky-100"],
+main [class*="bg-violet-50"],
+main [class*="bg-teal-50"] {
+  background: var(--ap-fill) !important;
+  color: var(--ap-ink) !important;
+}
+
+/* Bloque "Comparar el mismo producto entre tiendas" y similares en verde → neutros. */
+main [class*="border-emerald-"]:not(article) {
+  border-color: transparent !important;
+}
+
+/* ───────────── Ficha de producto (producto.html) ───────────── */
+.ficha-hero,
+.price-card {
+  border-radius: 22px;
+}
+
+/* ───────────── Accesibilidad ───────────── */
+:focus-visible {
+  outline: 3px solid rgba(0, 113, 227, 0.55);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-transparency: reduce) {
+  header.sticky,
+  aside {
+    background: var(--ap-surface) !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-contrast: more) {
+  :root {
+    --ap-ink-2: #3a3a3c;
+    --ap-glass: #ffffff;
+    --ap-glass-line: #6e6e73;
+  }
+  main article.rounded-xl {
+    border: 1px solid var(--ap-line) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button:not(:disabled):active,
+  a.inline-flex:active,
+  [role="button"]:active {
+    transform: none;
+  }
+}
+
+/* ───────────── Grises y verdes fijos del diseño anterior ───────────── */
+/* Bloques de apoyo (p. ej. "Precio que deseas comparar"): gris de sistema, no azul marino. */
+.bg-slate-50,
+.bg-slate-50\/70,
+.bg-slate-100 {
+  background-color: var(--ap-bg) !important;
+}
+html.dark .bg-slate-50,
+html.dark .bg-slate-50\/70,
+html.dark .bg-slate-100 {
+  background-color: var(--ap-fill) !important;
+}
+.border-slate-100,
+.border-slate-200,
+.border-slate-200\/90 {
+  border-color: var(--ap-line) !important;
+}
+html.dark .border-slate-100,
+html.dark .border-slate-200,
+html.dark .border-slate-200\/90 {
+  border-color: var(--ap-line) !important;
+}
+/* Chip "19 tiendas activas" y otros verdes: el verde de sistema, legible en claro y oscuro. */
+.bg-emerald-50 {
+  background-color: var(--ap-green-soft) !important;
+}
+.border-emerald-200 {
+  border-color: transparent !important;
+}
+.text-emerald-700,
+.text-emerald-800 {
+  color: var(--ap-green) !important;
+}
