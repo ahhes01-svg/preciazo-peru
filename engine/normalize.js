@@ -40,6 +40,9 @@ function clean(input) {
   return s.replace(/\s+/g, ' ').trim();
 }
 
+const MEMORY_WORDS = new Set(['ram', 'ssd', 'hdd', 'rom', 'emmc', 'ufs', 'nvme']);
+const MEMORY_SIZES = new Set([1, 2, 3, 4, 6, 8, 12, 16, 18, 24, 32, 36, 48, 64, 96, 128, 256, 512, 1024, 2048]);
+
 function splitVariants(t) {
   if (t.length < 5 || !/^[a-z]+$/.test(t) || L.VARIANT_WORDS.has(t)) return null;
   for (let i = 2; i <= t.length - 2; i++) {
@@ -64,6 +67,10 @@ function tokenize(cleaned) {
     if (/^\d+(\.\d+)?$/.test(t) && next && L.UNITS.has(next)) {
       out.push(t + next);
       i++;
+    } else if (/^\d+$/.test(t) && next && MEMORY_WORDS.has(next) && MEMORY_SIZES.has(Number(t))) {
+      // "laptop 16 ram", "8RAM", "512 ssd": es memoria en GB, no un número de modelo. Antes
+      // "laptop 16 ram" encontraba cualquier título con "16" (cajas de herramientas Nro. 16…).
+      out.push(`${t}gb`);
     } else out.push(t);
   }
   return out;

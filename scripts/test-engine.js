@@ -302,6 +302,26 @@ ok(describeOperator({ title: 'iPhone 17 + Portabilidad + Postpago + Max Ilimitad
 }
 
 {
+  console.log('\nMemoria escrita sin "GB" ("laptop 16 ram")');
+  ok(normalizeQuery('laptop 16 ram').key === normalizeQuery('laptop 16gb ram').key, '"16 ram" = "16gb ram"');
+  ok(parseIntent('celular 8 ram').target.ram[0] === '8gb' && !parseIntent('celular 8 ram').target.models.length, '"8 ram" es RAM, no número de modelo');
+  ok(parseIntent('laptop 512 ssd').target.capacities[0] === '512gb', '"512 ssd" es almacenamiento');
+  ok(parseIntent('iphone 16').target.models[0].num === '16', '"iphone 16" sigue siendo número de modelo');
+  const it = parseIntent('laptop 16 ram');
+  const mk = (id, title, brand) => ({ id, title, brand, price: 2500, store: 'S', storeId: 's', url: `https://s.pe/${id}`, variantPriceVerified: true });
+  const res = processItems([
+    mk('c', 'Caja de Herramientas Nro. 16 Polinplast Negro', 'Polinplast'),
+    mk('z', 'Colchón Espuma Zebra 16 1.5 Plaza', 'PARAISO'),
+    mk('a', 'Audífonos Inalámbricos AirPods Pro 2 Generación', 'GENERICO'),
+    mk('l', 'Laptop Lenovo IdeaPad Slim 3 15AMN8 Ryzen 5 7520U 16Gb Ram 512Gb SSD', 'LENOVO'),
+    mk('v', 'Laptop Lenovo V15 G4 Ryzen 5 8GB RAM 512GB SSD', 'Lenovo'),
+  ], it);
+  const by = (id) => res.find((r) => r.id === id);
+  ok(['c', 'z', 'a'].every((id) => !by(id) || by(id).tier !== 'exact'), '"laptop 16 ram": cajas, colchones o audífonos con "16" no son exactos');
+  ok(by('l')?.tier === 'exact' && by('v')?.tier === 'variant', '"laptop 16 ram": laptop de 16 GB exacta, la de 8 GB es variante');
+}
+
+{
   console.log('\nConector Magento (listado con marca antes del nombre, como Hiraoka)');
   const { parseListing } = require('../engine/sources/magento');
   const html = '<li class="item product product-item"><div class="product-item-info"><a href="https://h.pe/x" class="product photo product-item-photo"><img class="product-image-photo" src="https://h.pe/i.jpg"/></a>'
