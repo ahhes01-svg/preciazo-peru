@@ -3,7 +3,7 @@
 
 const { normalizeText, decodeEntities } = require('./normalize');
 const { analyzeTitle, findModelMention, sameWord } = require('./accessories');
-const { identifyProduct, TIERS } = require('./identify');
+const { identifyProduct, TIERS, wantedBrands, brandTrust } = require('./identify');
 const L = require('./lexicon');
 const { describeOperator } = require('./operators');
 const { quality } = require('./rank');
@@ -88,7 +88,22 @@ function processItem(raw, intent) {
     // Se busca un equipo ("nintendo switch 2") y la tienda cataloga el resultado como juego, mando o
     // accesorio ("Juegos Nintendo", "Mandos"): va con los accesorios compatibles, no compite en precio
     // con la consola. Antes un juego de S/ 119 salía como "mejor precio" de la Switch 2.
-    if ((tier === 'exact' || tier === 'variant') && addonOfDevice(item, intent)) {
+    // Se busca un equipo de una marca ("iphone" → Apple) y la tienda dice que el producto es de otra
+    // marca desconocida ("PW Lumina MagSafe iPhone 14 Pro Max", marca Patchworks): es un accesorio
+    // que menciona el equipo, no un equipo alternativo.
+    const otherMaker = otherMakerFor(intent, item, tokens);
+    if (otherMaker) {
+      // Se decide por el modelo que menciona el título, no por el nivel que dio la marca.
+      // Accesorio para otro modelo (funda de iPhone 14 buscando iPhone 15): no sirve, se descarta.
+      const m = findModelMention(shape.main, { ...target, brands: [] });
+      if (m.status !== 'confirmed' && m.status !== 'family-only') return null;
+      kind = 'accessory';
+      compatibility = m.status === 'confirmed' ? 'confirmed' : 'unconfirmed';
+      tier = compatibility === 'confirmed' ? 'exact' : 'variant';
+      matchScore = compatibility === 'confirmed' ? 0.9 : 0.45;
+      reasons = [];
+      unknownSpecs = [];
+    } else if ((tier === 'exact' || tier === 'variant') && addonOfDevice(item, intent)) {
       kind = 'accessory';
       compatibility = tier === 'exact' ? 'confirmed' : 'unconfirmed';
       matchScore = tier === 'exact' ? 0.9 : 0.45;
@@ -177,6 +192,15 @@ function conditionFrom(title) {
   if (/\b(reacondicionad[oa]s?|refurbished|refurbish|renovad[oa] por|certified pre owned|open box|caja abierta|reempacad[oa]s?|repackaged|exhibicion|grade [abc]|grado [abc]|grade a plus|grado a plus|like new)\b/.test(t)) return 'refurbished';
   if (/\b(usad[oa]s?|seminuev[oa]s?|semi nuev[oa]s?|segunda mano|pre owned)\b/.test(t)) return 'used';
   return 'new';
+}
+
+function otherMakerFor(intent, item, tokens) {
+  const t = intent.target;
+  const device = [...t.family, ...t.brands, ...t.categories, ...t.models.map((m) => m.prefix).filter(Boolean)].some((w) => L.DEVICE_WORDS.has(w));
+  if (!device || !wantedBrands(t).length) return false;
+  const brand = normalizeText(item.brand || '').join('');
+  if (!brand || L.BRANDS.has(brand) || L.GENERIC_BRANDS.has(brand)) return false;
+  return /otra marca/.test(brandTrust(t, item, tokens) || '');
 }
 
 function addonOfDevice(item, intent) {
