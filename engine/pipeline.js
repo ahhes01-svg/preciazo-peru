@@ -10,6 +10,7 @@ const { quality } = require('./rank');
 const { proxiedImage } = require('./images');
 const vocab = require('./vocab');
 const { identityQuery } = require('./product');
+const { categoryLeaf } = require('./ambiguity');
 
 const ENGINE = 'local-v1';
 const INSTALLMENT = /\b(?:desde|cuotas?|mensual(?:es)?|al mes|inicial|anticipo|separacion|reserva|financiad[oa])\b/;
@@ -79,6 +80,16 @@ function processItem(raw, intent) {
     const id = identifyProduct({ tokens, main: shape.main, item, intent });
     if (!id.tier) return null;
     ({ tier, reasons, unknownSpecs, matchScore } = id);
+    // Se busca un equipo ("nintendo switch 2") y la tienda cataloga el resultado como juego, mando o
+    // accesorio ("Juegos Nintendo", "Mandos"): va con los accesorios compatibles, no compite en precio
+    // con la consola. Antes un juego de S/ 119 salía como "mejor precio" de la Switch 2.
+    if ((tier === 'exact' || tier === 'variant') && addonOfDevice(item, intent)) {
+      kind = 'accessory';
+      compatibility = tier === 'exact' ? 'confirmed' : 'unconfirmed';
+      matchScore = tier === 'exact' ? 0.9 : 0.45;
+      reasons = [];
+      unknownSpecs = [];
+    }
   }
 
   const op = describeOperator(item);
@@ -92,7 +103,7 @@ function processItem(raw, intent) {
   const symbolic = priceOk && price < 10 && kind !== 'accessory';
   // Estado del producto: reacondicionado o usado no se compara con nuevo salvo que se busque así.
   const condition = item.condition && item.condition !== 'new' ? item.condition : conditionFrom(title);
-  const wantsCondition = /\b(reacondicionad|refurbish|seminuev|usad|segunda mano|open box|renovad)/.test(normalizeText(intent.query).join(' '));
+  const wantsCondition = /\b(reacondicionad|refurbish|seminuev|semi nuev|usad|segunda mano|open box|renovad|reempacad)/.test(normalizeText(intent.query).join(' '));
   const otherCondition = condition !== 'new' && !wantsCondition;
   const priceVerified = Boolean(priceOk && !installment && !planFee && !symbolic && !otherCondition && item.available !== false && item.variantPriceVerified !== false
     && (kind === 'accessory' || (tier === 'exact' && !unknownSpecs.length) || (intent.accessory && tier === 'exact')));
@@ -148,9 +159,21 @@ function processItem(raw, intent) {
 
 function conditionFrom(title) {
   const t = normalizeText(title).join(' ');
-  if (/\b(reacondicionad[oa]s?|refurbished|refurbish|renovad[oa] por|certified pre owned|open box|caja abierta)\b/.test(t)) return 'refurbished';
-  if (/\b(usad[oa]s?|seminuev[oa]s?|segunda mano)\b/.test(t)) return 'used';
+  // "Reempacado", "open box", "grade A+" (equipos reacondicionados importados) no son nuevos aunque
+  // la tienda los publique en la categoría de nuevos.
+  if (/\b(reacondicionad[oa]s?|refurbished|refurbish|renovad[oa] por|certified pre owned|open box|caja abierta|reempacad[oa]s?|repackaged|exhibicion|grade [abc]|grado [abc]|grade a plus|grado a plus|like new)\b/.test(t)) return 'refurbished';
+  if (/\b(usad[oa]s?|seminuev[oa]s?|semi nuev[oa]s?|segunda mano|pre owned)\b/.test(t)) return 'used';
   return 'new';
+}
+
+function addonOfDevice(item, intent) {
+  const leaf = categoryLeaf(item.category);
+  if (!leaf || !L.ADDON_CATEGORY.test(leaf.tokens.join(' '))) return false;
+  const q = normalizeText(intent.query).join(' ');
+  if (L.ADDON_CATEGORY.test(q) || /\b(juego|videojuego|control|mando|accesorio)/.test(q)) return false;   // lo pide
+  const t = intent.target;
+  return [...t.family, ...t.brands, ...t.categories, ...t.models.map((m) => m.prefix).filter(Boolean)]
+    .some((w) => L.DEVICE_WORDS.has(w));
 }
 
 function isForSearched(shape, target) {
@@ -166,6 +189,9 @@ function soldAsSearched(shape, target) {
   const word = target.family[0];
   const i = shape.main.indexOf(word);
   if (i < 0 || i > 3) return false;
+  // Solo si lo buscado va justo después del término ("Soporte Rack TV" buscando "rack"). En
+  // "Mando Xbox Series X" o "Case Apple Watch" hay una marca o equipo en medio: es un accesorio.
+  if (shape.leadIndex >= 0 && i !== shape.leadIndex + 1) return false;
   return !shape.main.slice(0, i).some((t) => L.COMPAT_CONNECTORS.has(t) || t === 'de' || t === 'del');
 }
 

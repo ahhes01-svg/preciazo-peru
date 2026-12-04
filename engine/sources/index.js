@@ -3,7 +3,7 @@
 //
 // Tipos de conector:
 //   vtex      API pública de catálogo VTEX (Coolbox, Oechsle, Plaza Vea, Claro, Topitop…)
-//   magento   página pública de búsqueda de Magento 2 (Efe, La Curacao)
+//   magento   página pública de búsqueda de Magento 2 (Hiraoka; Efe y La Curacao están desactivadas)
 //   falabella búsqueda de la plataforma Falabella (Falabella, Tottus, Sodimac)
 //   shopify   búsqueda pública + detalle por variante (Mac Center, iShop)
 //   entel     catálogo público de Entel (búsqueda por texto, precios por modalidad)
@@ -43,7 +43,7 @@ function allSources() {
   const list = [];
   const add = (type, entries, run, probeText = 'samsung galaxy') => {
     for (const c of entries || []) {
-      list.push({ id: `${type}:${c.id}`, type, storeId: c.id, name: c.name, host: c.host, mode: c.mode || 'extra', probeText, run: (text, o) => run(c, text, o) });
+      list.push({ id: `${type}:${c.id}`, type, storeId: c.id, name: c.name, host: c.host, mode: c.mode || 'extra', note: c.note || null, probeText, run: (text, o) => run(c, text, o) });
     }
   };
   add('vtex', cfg.vtex, (c, t, o) => vtex.search(c, t, o));
@@ -53,8 +53,9 @@ function allSources() {
   if (cfg.entel && cfg.entel.mode !== 'off') {
     list.push({ id: 'entel', type: 'entel', storeId: 'entel', name: 'Entel (catálogo público)', host: 'miportal.entel.pe', mode: cfg.entel.mode || 'extra', probeText: 'samsung galaxy', run: (t, o) => entel.search(t, o) });
   }
-  if (cfg.movistar && cfg.movistar.mode !== 'off') {
-    list.push({ id: 'movistar', type: 'movistar', storeId: 'movistar', name: 'Movistar (renovación y liberados)', host: 'tienda.movistar.com.pe', mode: cfg.movistar.mode || 'extra', probeText: 'samsung', run: (t, o) => movistar.search(t, o) });
+  if (cfg.movistar) {
+    // Se lista aunque esté desactivada, para que "Conectores" explique por qué no se consulta.
+    list.push({ id: 'movistar', type: 'movistar', storeId: 'movistar', name: 'Movistar (renovación y liberados)', host: 'tienda.movistar.com.pe', mode: cfg.movistar.mode || 'extra', note: cfg.movistar.note || null, probeText: 'samsung', run: (t, o) => movistar.search(t, o) });
   }
   if (cfg.bitel && cfg.bitel.mode !== 'off') {
     list.push({ id: 'bitel', type: 'bitel', storeId: 'bitel', name: 'Bitel (catálogo público)', host: 'bitel.com.pe', mode: cfg.bitel.mode || 'extra', probeText: 'samsung', run: (t, o) => bitel.search(t, o) });
@@ -118,8 +119,10 @@ function connectors() {
   const list = allSources().map((s) => {
     const last = st[s.id];
     const b = breakerState(s.id);
-    const status = s.needsCredentials ? 'needs_credentials' : (b && b.pausedUntil) || (last && last.ok === false) ? 'limited' : 'available';
+    const off = s.mode === 'off';
+    const status = s.needsCredentials ? 'needs_credentials' : off || (b && b.pausedUntil) || (last && last.ok === false) ? 'limited' : 'available';
     const detail = s.needsCredentials ? 'API oficial: requiere configurar credenciales (ver .env.example).'
+      : off ? (s.note || 'Desactivada en config/sources.json.')
       : status === 'limited' ? `No respondió en la última consulta${last?.error ? ` (${last.error})` : ''}.`
       : ({ vtex: 'Catálogo público de la tienda (VTEX).', magento: 'Búsqueda pública de la tienda.', falabella: 'Búsqueda pública con precio normal, internet y CMR.', shopify: 'Búsqueda pública con precio por variante.', entel: 'Catálogo público por modalidad (renovación, línea nueva, migración).', movistar: 'Catálogos públicos de renovación y liberados.', bitel: 'Catálogo público con su estado de stock.' }[s.type] || 'Fuente pública.');
     return { id: s.storeId, name: s.name.replace(/\s*\(.*\)$/, ''), domains: [s.host], mode: s.type === 'mercadolibre' ? 'api' : 'public_metadata', status, detail };

@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const { parseIntent } = require('./intent');
 const { processItems, ENGINE } = require('./pipeline');
-const { rank } = require('./rank');
+const { rank, flagPriceOutliers } = require('./rank');
 const { dedupe } = require('./dedupe');
 const vocab = require('./vocab');
 const sources = require('./sources');
@@ -78,7 +78,7 @@ function applyAmbiguity(intent, results) {
 }
 
 function finalize(intent, processed, checks, t0, extra = {}) {
-  const amb = applyAmbiguity(intent, dedupe(rank(processed)));
+  const amb = applyAmbiguity(intent, dedupe(rank(flagPriceOutliers(processed, intent))));
   const results = amb.results;
   extra = { ...extra, clarify: amb.clarify, interpretation: amb.interpretation, ambiguityCheck: amb.debug || null };
   const checkList = [...checks.values()];

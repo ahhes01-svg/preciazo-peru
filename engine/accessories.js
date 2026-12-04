@@ -33,7 +33,11 @@ function analyzeTitle(tokens, item = {}) {
   let isAccessory = false;
   let group = null;
   if (lead) {
-    const standalone = L.STANDALONE_GROUPS.has(lead.group) && connector < 0;
+    // "Teclado laptop HP 15-cw", "Mochila laptop 15.6": el accesorio va seguido del equipo al que
+    // pertenece, aunque falte el "para". Un término que también es categoría ("audífonos") no cuenta.
+    const forDevice = !L.CATEGORY_WORDS.has(lead.term)
+      && main.slice(lead.index + 1, lead.index + 3).some((t) => L.DEVICE_WORDS.has(t));
+    const standalone = L.STANDALONE_GROUPS.has(lead.group) && connector < 0 && !forDevice;
     isAccessory = !standalone;
     group = lead.group;
   } else if (accBeforeConnector) {
@@ -42,6 +46,18 @@ function analyzeTitle(tokens, item = {}) {
   } else if (categoryAcc && connector >= 0 && anyAcc) {
     isAccessory = true;
     group = L.ACCESSORY_TERMS.get(anyAcc);
+  } else {
+    // Término fuerte de accesorio en cualquier posición ("Redmi Note 14 5G Hidrogel HD Mica"), si el
+    // título no empieza por la categoría de un producto principal ("Celular … funda") y el término
+    // no va como regalo ("con funda", "funda de regalo").
+    const startsAsProduct = main.slice(0, 2).some((t) => L.CATEGORY_WORDS.has(t));
+    const strong = main.findIndex((t, i) => L.STRONG_ACCESSORY_TERMS.has(t)
+      && !main.slice(Math.max(0, i - 2), i).some((x) => L.BUNDLE_WORDS.has(x))
+      && !/\b(regalo|gratis|incluid[oa])\b/.test(main.slice(i + 1, i + 4).join(' ')));
+    if (strong >= 0 && !startsAsProduct) {
+      isAccessory = true;
+      group = L.ACCESSORY_TERMS.get(main[strong]);
+    }
   }
 
   // Producto con regalos: "iPhone 17 Pro Max + cargador + case" sigue siendo el teléfono.
@@ -63,6 +79,7 @@ function analyzeTitle(tokens, item = {}) {
   return {
     isAccessory,
     group,
+    leadIndex: lead ? lead.index : -1,
     standaloneGroup: lead && L.STANDALONE_GROUPS.has(lead.group) && connector < 0 ? lead.group : null,
     connector,
     main,
@@ -97,10 +114,11 @@ function findModelMention(region, target) {
   let sawNumber = false; let confirmed = false; let otherMods = null;
   for (const model of target.models) {
     region.forEach((t, i) => {
-      if (t !== model.num) return;
+      // "ipad air 11" y el título dice 11" (pulgadas): el número buscado es el tamaño.
+      if (t !== model.num && !(t === `${model.num}pulg` && !model.prefix)) return;
       if (model.prefix && !prefixMatches(region[i - 1], model.prefix)) return;
       sawNumber = true;
-      const mods = modifiersAfter(region, i);
+      const mods = [...modifiersBefore(region, i, model.prefix, [...target.family, ...target.brands]), ...modifiersAfter(region, i)];
       if (mods.join(' ') === wanted) confirmed = true;
       else otherMods = mods;
     });
@@ -109,6 +127,23 @@ function findModelMention(region, target) {
   if (sawNumber) return { status: 'other-variant', mods: otherMods };
   const otherNumber = region.some((t) => isNum(t));
   return { status: otherNumber ? 'other-model' : 'family-only' };
+}
+
+// Variantes escritas antes del número ("AirPods Pro 2", "iPad Air M4 11", "Watch Ultra, Ultra 2").
+// Se toman las de PRE_MODIFIERS que siguen inmediatamente al nombre del producto buscado más cercano
+// (a 6 palabras como máximo), para que "Redmi Note 14" no tome "note", "The Frame Pro 65" no tome
+// "pro" y "iPhone 16 Pro / 16 Pro Max" no mezcle los dos modelos.
+function modifiersBefore(tokens, i, prefix, anchors = []) {
+  if (!anchors.length) return [];
+  for (let k = i - 1; k >= Math.max(0, i - 6); k--) {
+    if (!anchors.some((a) => sameWord(tokens[k], a))) continue;
+    const out = [];
+    for (let j = k + 1; j < i && L.PRE_MODIFIERS.has(tokens[j]); j++) if (!out.includes(tokens[j])) out.push(tokens[j]);
+    // Repetición en listas de compatibilidad: "Ultra, Ultra 2 y Ultra 3".
+    if (!out.length && L.PRE_MODIFIERS.has(tokens[i - 1])) out.push(tokens[i - 1]);
+    return out;
+  }
+  return [];
 }
 
 // Modificadores tras el ancla; se tolera una palabra intermedia ("watch series se").
@@ -146,4 +181,4 @@ function prefixMatches(token, prefix) {
   return k === prefix.length;
 }
 
-module.exports = { analyzeTitle, findModelMention, modifiersAfter, prefixMatches, sameWord };
+module.exports = { analyzeTitle, findModelMention, modifiersAfter, modifiersBefore, prefixMatches, sameWord };

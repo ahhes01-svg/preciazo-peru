@@ -27,6 +27,10 @@ function clean(input) {
     .replace(/ñ/g, 'n');
   // Pulgadas escritas con comillas o palabras: 6.9" -> 6.9 pulg
   s = s.replace(/(\d)\s*(?:"|''|”|″|pulgadas?\b|pulg\b\.?|inch(?:es)?\b|in\b(?=\s|$))/g, '$1 pulg ');
+  // Unidades escritas como palabra: "19 Kilos" -> 19 kg, "1.5 Litros" / "1.5 Lt" -> 1.5 l.
+  // Sin esto, "lavadora 19 kilos" no se comparaba con "18kg" y pasaba como exacta.
+  s = s.replace(/(\d)\s*(?:kilogramos?|kilos?|kgs)\b/g, '$1 kg ');
+  s = s.replace(/(\d)\s*(?:litros?|lts?)\b\.?/g, '$1 l ');
   // "S25+" / "Galaxy A55+": el + pegado a un modelo es la variante "plus", no un combo.
   s = s.replace(/([a-z]*\d+)\+(?=\s|$|[^\w])/gi, '$1 plus ');
   s = s.replace(/\+/g, ' + ');

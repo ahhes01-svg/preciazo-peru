@@ -5,7 +5,7 @@
 const L = require('./lexicon');
 const { describe } = require('./intent');
 const { findModelMention, sameWord } = require('./accessories');
-const { normalizeText, compact } = require('./normalize');
+const { normalizeText, compact, distance } = require('./normalize');
 const { headIndex } = require('./ambiguity');
 
 const TIERS = { exact: 0, variant: 1, alternative: 2, related: 3 };
@@ -140,6 +140,15 @@ function identifyProduct({ tokens, main, item, intent }) {
   }
 
   if (brandUnconfirmed) return result('alternative', null, ['La tienda no indica la marca']);
+  // Marca pedida (o implícita: "airpods" es Apple) y la ficha de la tienda declara una genérica u
+  // otra marca, o el título dice "AAA / réplica": no es el original. Antes estos productos salían
+  // como "exacto" y ganaban el "mejor precio" (AirPods AAA a S/ 84.99, micas a S/ 20).
+  const trust = brandTrust(target, item, tokens);
+  if (trust) return result('alternative', null, [trust]);
+  // Categoría de juguete cuando no se busca un juguete ("Refrigeradora con luz Mini Brands").
+  if (/juguet/.test(catTokens.join(' ')) && !target.family.some((w) => /juguet|muneca|peluche|lego/.test(w))) {
+    return result('related', null, ['es un juguete']);
+  }
   const specs = compareSpecs(target, describe(main), tokens);
   if (specs.diffs.length) return result('variant', specs, specs.diffs.map((d) => `Variante: ${d}`));
   return result('exact', specs, reasons);
@@ -151,4 +160,37 @@ function identifyProduct({ tokens, main, item, intent }) {
   }
 }
 
-module.exports = { identifyProduct, TIERS, makeHas };
+// Marca que la consulta pide de forma explícita o implícita ("iphone" -> apple).
+function wantedBrands(target) {
+  const out = new Set(target.brands);
+  for (const w of target.family) if (L.FAMILY_BRANDS[w]) out.add(L.FAMILY_BRANDS[w]);
+  for (const m of target.models) if (m.prefix && L.FAMILY_BRANDS[m.prefix]) out.add(L.FAMILY_BRANDS[m.prefix]);
+  // "redmi" es una línea de Xiaomi: no exigir las dos como marcas distintas.
+  for (const b of [...out]) if (L.FAMILY_BRANDS[b]) { out.delete(b); out.add(L.FAMILY_BRANDS[b]); }
+  return [...out];
+}
+
+// Devuelve un motivo si el producto no es de la marca pedida (o es réplica); null si está bien.
+function brandTrust(target, item, tokens) {
+  const wanted = wantedBrands(target);
+  const brandRaw = compact(normalizeText(item.brand || ''));
+  const titleText = tokens.join(' ');
+  if (L.REPLICA_WORDS.test(titleText) && !wanted.some((b) => L.GENERIC_BRANDS.has(b))) {
+    return 'La publicación indica que es réplica o genérico, no el original';
+  }
+  if (!wanted.length || !brandRaw) return null;
+  if (L.GENERIC_BRANDS.has(brandRaw)) return 'Marca genérica según la tienda: no es el producto original';
+  // La ficha dice otra marca conocida ("LG") pero el título nombra la pedida ("Lavadora Samsung"):
+  // es un error de carga de la tienda; manda el título. Una marca desconocida en la ficha ("USAMS"
+  // en "Case Apple Watch") sí indica que es un producto de otro fabricante.
+  const titleNamesWanted = wanted.some((b) => (L.BRAND_ALIASES[b] || [b]).some((a) => tokens.slice(0, 6).includes(a)));
+  if (titleNamesWanted && L.BRANDS.has(brandRaw)) return null;
+  // Se toleran errores de tipeo de la tienda en marcas de 5+ letras ("Samsumg").
+  const ok = wanted.some((b) => (L.BRAND_ALIASES[b] || [b]).some((a) => brandRaw === a || brandRaw.startsWith(a) || brandRaw.endsWith(a)
+      || (a.length >= 5 && distance(brandRaw, a, 2) <= 2)))
+    || target.family.some((w) => w.length >= 4 && brandRaw.includes(w));
+  if (ok) return null;
+  return `La tienda indica otra marca (${String(item.brand).trim()})`;
+}
+
+module.exports = { identifyProduct, TIERS, makeHas, wantedBrands, brandTrust };

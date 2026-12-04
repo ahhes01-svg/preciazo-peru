@@ -232,5 +232,85 @@ ok(describeOperator({ title: 'iPhone 17 + Portabilidad + Postpago + Max Ilimitad
   ok(normalizeText('Galaxy S25+ 5G').join(' ') === 'galaxy s 25 plus 5g' && normalizeText('iPhone 16 + Cargador').includes('+'), '"S25+" es la variante plus; "+ Cargador" sigue siendo combo');
 }
 
+{
+  // Casos reales que antes daban un "mejor precio" equivocado (capturas del 4 dic 2026).
+  console.log('\nPrecisión: el "mejor precio" debe ser el producto buscado');
+  const fx = require('../data/test-fixtures/precision.json');
+  const { rank, flagPriceOutliers } = require('../engine/rank');
+  const { dedupe } = require('../engine/dedupe');
+  const search = (q, key = q) => { const it = parseIntent(q); return dedupe(rank(flagPriceOutliers(processItems(fx[key].map((x) => ({ ...x })), it), it))); };
+  const best = (res) => res.filter((r) => r.kind === 'product' && r.priceVerified).sort((a, b) => a.price - b.price)[0];
+  const find = (res, re) => res.filter((r) => re.test(r.title));
+
+  let r = search('xiaomi redmi note 14');
+  ok(/^CELULAR XIAOMI REDMI NOTE 14/.test(best(r)?.title || ''), 'Redmi Note 14: el mejor precio es el celular, no una mica', best(r)?.title);
+  ok(find(r, /Hidrogel/).every((x) => x.kind === 'accessory' || !x.priceVerified), 'Redmi Note 14: "… Hidrogel HD Mica" es accesorio aunque la mica vaya al final');
+
+  r = search('airpods pro 2');
+  ok(find(r, /AirPods Max 2/).every((x) => x.tier === 'alternative'), 'AirPods Pro 2: los AirPods Max 2 son otro modelo ("pro" antes del número)');
+  ok(find(r, /Aaa|Generico/i).every((x) => !x.priceVerified && x.tier !== 'exact'), 'AirPods Pro 2: réplicas "AAA" o marca genérica no son exactas');
+  ok(best(r) && best(r).brand.toLowerCase() === 'apple', 'AirPods Pro 2: el mejor precio es de Apple', best(r)?.title);
+  ok(find(r, /Almohadillas.*Pro 1 - 2/).length > 0, 'AirPods Pro 2: accesorios "AirPods Pro 1 - 2" se conservan');
+
+  r = search('apple watch');
+  ok(find(r, /^Case Apple Watch/).every((x) => x.kind === 'accessory' || !x.priceVerified), '"Case Apple Watch" (marca USAMS) no compite con el reloj');
+  r = search('ps5 slim');
+  ok(/consola/i.test(best(r)?.title || ''), 'PS5 Slim: el mejor precio es una consola, no una maleta', best(r)?.title);
+  r = search('refrigeradora');
+  ok(find(r, /Mini Brands/).every((x) => x.tier === 'related'), 'Refrigeradora: el juguete "Mini Brands" es relacionado');
+  r = search('lavadora samsung 18kg');
+  ok(find(r, /19 Kilos/).every((x) => x.tier === 'variant'), 'Lavadora 18 kg: "19 Kilos" es variante (kilos = kg)');
+  ok(find(r, /Lavadora Samsung EcoBubble 19Kg/).every((x) => x.tier === 'variant'), 'ficha con otra marca conocida (LG) pero título "Samsung": manda el título');
+  r = search('iphone 16 128gb');
+  ok(find(r, /Reempacado/).every((x) => x.condition === 'refurbished' && !x.priceVerified), '"Reempacado" no compite como nuevo');
+  r = search('iphone 16 pro max 256');
+  ok(find(r, /Semi Nuevos|grade A\+/).every((x) => x.condition !== 'new' && !x.priceVerified), '"Semi Nuevos" y "grade A+" no compiten como nuevos');
+  ok(find(r, /Protector de cámara para iPhone 16 pro/).every((x) => x.kind === 'accessory'), '"iPhone 16 Pro / 16 Pro Max": lista de modelos compatible');
+  r = search('licuadora oster');
+  ok(find(r, /Kit de Accesorios/).every((x) => x.kind === 'accessory'), '"Kit de Accesorios … para Licuadoras" es accesorio');
+  r = search('tv samsung 65');
+  ok(find(r, /The Frame Pro 65/).every((x) => x.tier === 'exact'), '"The Frame Pro 65": "pro" no es variante de la búsqueda');
+  r = search('nintendo switch 2');
+  ok(/consola/i.test(best(r)?.title || ''), 'Switch 2: el mejor precio es la consola, no un juego', best(r)?.title);
+  ok(find(r, /^Juego|Pokémon|Pro Controller|Joy Con/).every((x) => x.kind === 'accessory' || !x.priceVerified), 'Switch 2: juegos y mandos van con los accesorios');
+  r = search('ipad air 11');
+  ok(find(r, /iPad Air M4 11/).every((x) => x.tier === 'exact') && find(r, /iPad A16/).every((x) => x.tier === 'alternative'), 'iPad Air 11: el Air M4 es exacto (también con 11"), el iPad A16 no', JSON.stringify(find(r, /iPad Air M4 11/).map((x) => x.tier)));
+  r = search('apple watch ultra 2');
+  ok(find(r, /Ultra, Ultra 2|Ultra\/Ultra 2/).length > 0 && find(r, /Ultra, Ultra 2|Ultra\/Ultra 2/).every((x) => x.kind === 'accessory'), 'Watch Ultra 2: accesorios "Ultra, Ultra 2 y Ultra 3" se reconocen');
+  r = search('freidora de aire');
+  ok(find(r, /Limpiador de Freidora/).every((x) => x.tier === 'related'), '"Limpiador de freidora" no es una freidora');
+  r = search('laptop hp');
+  ok(find(r, /^Teclado laptop HP/).every((x) => x.kind === 'accessory' || !x.priceVerified), '"Teclado laptop HP" es un repuesto');
+  ok(find(r, /Hewlett/).length === 0 || find(r, /Hewlett/).every((x) => x.tier === 'exact'), 'marca "Hewlett Packard" equivale a HP');
+  r = search('celular samsung');
+  ok(find(r, /Galaxy A(16|07)/).every((x) => x.tier === 'exact'), 'error de tipeo de la tienda en la marca ("Samsumg") se tolera');
+
+  r = search('iphone 16 128gb', 'iphone 16 128gb dedupe');
+  ok(r.length < fx['iphone 16 128gb dedupe'].length && r.some((x) => (x.alsoAvailableAt || []).length), 'misma publicación en Falabella y Sodimac: una tarjeta con "también en"');
+  r = search('galaxy a56', 'galaxy a56 dedupe');
+  ok(r.length === 1 && r[0].alsoAvailableAt.length === 2, 'mismo vendedor en Promart, Plaza Vea y Oechsle: una tarjeta');
+
+  // Precio atípico: una "coincidencia exacta" a una fracción del resto no gana el mejor precio.
+  const it = parseIntent('galaxy s25 256gb');
+  const mk = (id, price, storeId) => ({ id, title: 'Samsung Galaxy S25 256GB Negro', brand: 'Samsung', price, store: storeId, storeId, url: `https://${storeId}.pe/${id}`, variantPriceVerified: true });
+  const out = flagPriceOutliers(processItems([mk('a', 3299, 'x'), mk('b', 3399, 'y'), mk('c', 3499, 'z'), mk('d', 3199, 'w'), mk('e', 499, 'v')], it), it);
+  ok(out.find((x) => x.id === 'e').priceVerified === false && out.find((x) => x.id === 'd').priceVerified, 'precio muy por debajo del resto no entra al mejor precio');
+  const lap = parseIntent('laptop lenovo ideapad');
+  const mk2 = (id, price, storeId) => ({ id, title: 'Laptop Lenovo IdeaPad Slim 3 15.6 8GB 512GB', brand: 'Lenovo', price, store: storeId, storeId, url: `https://${storeId}.pe/${id}`, variantPriceVerified: true });
+  const out2 = flagPriceOutliers(processItems([mk2('a', 1899, 'x'), mk2('b', 1999, 'y'), mk2('c', 2199, 'z'), mk2('d', 29445, 'v'), mk2('e', 29909, 'w')], lap), lap);
+  ok(out2.filter((x) => x.priceVerified).length === 5, 'un precio mal cargado muy alto no vuelve "sospechosos" a los normales');
+}
+
+{
+  console.log('\nConector Magento (listado con marca antes del nombre, como Hiraoka)');
+  const { parseListing } = require('../engine/sources/magento');
+  const html = '<li class="item product product-item"><div class="product-item-info"><a href="https://h.pe/x" class="product photo product-item-photo"><img class="product-image-photo" src="https://h.pe/i.jpg"/></a>'
+    + '<strong class="product brand product-item-brand"><a href="https://h.pe/x" class="product-item-link"> HISENSE </a></strong>'
+    + '<strong class="product name product-item-name"><a class="product-item-link" href="https://h.pe/x" title="Lavadora Hisense 22 Kg"> Lavadora Hisense 22 Kg </a></strong>'
+    + '<div class="price-box" data-product-id="93912"><span data-price-amount="1299" data-price-type="finalPrice"></span><span data-price-amount="2299" data-price-type="oldPrice"></span></div></div></li>';
+  const items = parseListing(html, { id: 'hiraoka', name: 'Hiraoka' });
+  ok(items.length === 1 && items[0].title === 'Lavadora Hisense 22 Kg' && items[0].brand === 'HISENSE' && items[0].price === 1299 && items[0].listPrice === 2299 && items[0].id === 'hiraoka:93912', 'lee nombre, marca, precio e id del listado');
+}
+
 console.log(`\n${pass} pruebas correctas, ${fail} con error`);
 process.exit(fail ? 1 : 0);
