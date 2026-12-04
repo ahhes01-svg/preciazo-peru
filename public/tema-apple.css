@@ -168,6 +168,10 @@ aside {
     backdrop-filter: saturate(180%) blur(20px);
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18) !important;
   }
+  /* Menú cerrado (fuera de la pantalla): sin sombra, que se asomaba como un brillo en el borde. */
+  aside.-translate-x-full {
+    box-shadow: none !important;
+  }
 }
 aside button,
 aside a {
@@ -521,4 +525,204 @@ html.dark .border-slate-200\/90 {
 .text-emerald-700,
 .text-emerald-800 {
   color: var(--ap-green) !important;
+}
+
+/* ───────────── Portada: "Lo más buscado" y "Comparados hoy" (public/portada.js) ───────────── */
+html[data-busqueda] #pz-portada,
+html:not([data-busqueda]) section[data-pz-vacio] {
+  display: none !important;
+}
+#pz-portada {
+  margin: 0 auto clamp(28px, 5vw, 56px);
+  max-width: 1180px;
+}
+.pz-popular {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin: 4px auto 0;
+  max-width: 760px;
+}
+.pz-popular-label {
+  width: 100%;
+  text-align: center;
+  font-size: 0.8125rem;
+  color: var(--ap-ink-2);
+  margin-bottom: 2px;
+}
+.pz-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--ap-surface);
+  color: var(--ap-ink);
+  font-size: 0.875rem;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  transition: background-color 180ms ease, transform 100ms ease-out;
+}
+.pz-chip:hover {
+  background: var(--ap-fill);
+}
+.pz-chip:active {
+  transform: scale(0.97);
+}
+.pz-section-head {
+  margin: clamp(40px, 7vw, 72px) 0 20px;
+}
+.pz-section-title {
+  font-size: clamp(1.625rem, 3vw, 2.25rem);
+  font-weight: 600;
+  letter-spacing: -0.028em;
+  line-height: 1.1;
+  color: var(--ap-ink);
+}
+.pz-section-sub {
+  margin-top: 6px;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  color: var(--ap-ink-2);
+  max-width: 60ch;
+}
+.pz-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+@media (max-width: 1100px) {
+  .pz-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* Celular: carrusel horizontal con imán, como las filas de productos de Apple Store. */
+@media (max-width: 639px) {
+  /* Sugerencias en una sola fila deslizable, en vez de cuatro filas de píldoras. */
+  .pz-popular {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    margin-inline: -12px;
+    padding: 2px 12px 6px;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 24px), transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 24px), transparent 100%);
+  }
+  .pz-popular::-webkit-scrollbar {
+    display: none;
+  }
+  .pz-popular-label {
+    display: none;
+  }
+  .pz-popular .pz-chip {
+    min-height: 44px;
+    flex: none;
+    white-space: nowrap;
+  }
+  .pz-grid {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 78%;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 14px;
+    margin-inline: -12px;
+    padding: 2px 12px 12px;
+    scrollbar-width: none;
+  }
+  .pz-grid::-webkit-scrollbar {
+    display: none;
+  }
+  .pz-tile {
+    scroll-snap-align: start;
+  }
+}
+.pz-tile {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: 22px 22px 24px;
+  border-radius: 22px;
+  background: var(--ap-surface);
+  color: var(--ap-ink);
+  text-decoration: none;
+  transition: transform 100ms ease-out;
+}
+.pz-tile:active {
+  transform: scale(0.98);
+}
+.pz-tile:focus-visible {
+  outline: 3px solid rgba(0, 113, 227, 0.55);
+  outline-offset: 3px;
+}
+.pz-tile-media {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  margin-bottom: 18px;
+  border-radius: 14px;
+  background: #fff;
+  overflow: hidden;
+}
+.pz-tile[aria-busy] .pz-tile-media {
+  background: var(--ap-bg);
+}
+.pz-tile-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 10px;
+}
+.pz-tile-name {
+  font-size: 1.3125rem;
+  font-weight: 600;
+  letter-spacing: -0.022em;
+  line-height: 1.2;
+}
+.pz-tile-detail {
+  margin-top: 2px;
+  font-size: 0.875rem;
+  color: var(--ap-ink-2);
+}
+.pz-tile-price {
+  margin-top: 14px;
+  font-size: 1.1875rem;
+  font-weight: 600;
+  letter-spacing: -0.018em;
+}
+.pz-tile[aria-busy] .pz-tile-price {
+  font-weight: 400;
+  font-size: 0.9375rem;
+  color: var(--ap-ink-2);
+}
+.pz-tile-meta {
+  margin-top: 4px;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--ap-ink-2);
+}
+.pz-tile-saving {
+  margin-top: 4px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ap-orange);
+}
+.pz-tile-link {
+  margin-top: auto;
+  padding-top: 16px;
+  font-size: 0.9375rem;
+  color: var(--ap-blue-text);
+}
+.pz-tile:hover .pz-tile-link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pz-tile:active,
+  .pz-chip:active {
+    transform: none;
+  }
 }
