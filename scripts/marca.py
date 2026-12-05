@@ -22,20 +22,19 @@ def run(font, text, x, track):
 XH=F800['OS/2'].sxHeight*EM/F800['head'].unitsPerEm
 print('x-height',XH)
 SW=19.5
+# La z del nombre es la misma del ícono (mismo dibujo y proporciones), escalada a la altura x.
+ZK=XH/33.0   # en el ícono la z mide 33 unidades de alto (de 15.5 a 48.5)
 def zglyph(x):
-    w=56; top=-XH+SW/2; bot=-SW/2
-    # La línea de abajo se alarga: la flecha sale más allá del borde derecho de la z.
-    path=f'M{x+SW/2:.1f} {top:.1f}H{x+w-SW/2:.1f}L{x+SW/2:.1f} {bot:.1f}H{x+w+2:.1f}'
-    head=f'M{x+w:.1f} {bot-14:.1f}L{x+w+20:.1f} {bot:.1f}L{x+w:.1f} {bot+14:.1f}Z'
-    return path, head, x+w+20
+    t=f'translate({x-14.5*ZK:.2f} {-XH-15.5*ZK:.2f}) scale({ZK:.4f})'
+    return t, x+40.5*ZK
 def wordmark(ink, z, gray, peru=True):
     T=-2
     d1,x=run(F800,'precia',0,T)
-    zp,zh,x=zglyph(x+1.5)
-    d2,x=run(F800,'o',x+1,T)
+    zt,x=zglyph(x+2)
+    d2,x=run(F800,'o',x+3,T)
     parts=[f'<path d="{d1}{d2}" fill="{ink}"/>',
-           f'<path d="{zp}" fill="none" stroke="{z}" stroke-width="{SW}" stroke-linecap="round" stroke-linejoin="round"/>',
-           f'<path d="{zh}" fill="{z}" stroke="{z}" stroke-width="4" stroke-linejoin="round"/>']
+           f'<g transform="{zt}"><path d="M18 19h26L21 45h26" fill="none" stroke="{z}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'
+           f'<path d="M44 37.5 54 45l-10 7.5Z" fill="{z}" stroke="{z}" stroke-width="2" stroke-linejoin="round"/></g>']
     if peru:
         d3,x=run(F500,'Perú',x+22,-1.5)
         parts.append(f'<path d="{d3}" fill="{gray}"/>')
