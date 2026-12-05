@@ -54,7 +54,7 @@ if (require.main === module) {
 function getEngine() {
   if (engineDirty || !engine) {
     for (const k of Object.keys(require.cache)) if (k.startsWith(ENGINE_DIR)) delete require.cache[k];
-    engine = { search: require('./engine'), images: require('./engine/images'), routes: require('./engine/routes'), monitor: require('./engine/monitor') };
+    engine = { search: require('./engine'), images: require('./engine/images'), routes: require('./engine/routes'), monitor: require('./engine/monitor'), auth: require('./engine/auth') };
     engineDirty = false;
   }
   return engine;
@@ -73,7 +73,10 @@ function visitorId(req, res) {
   const m = /(?:^|;\s*)pz_uid=([^;]+)/.exec(req.headers.cookie || '');
   const id = m && VISITOR_RE.test(m[1]) ? m[1] : crypto.randomUUID();
   const secure = process.env.VERCEL ? '; Secure' : '';
-  res.setHeader('Set-Cookie', `pz_uid=${id}; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax${secure}`);
+  const prev = res.getHeader('Set-Cookie');
+  const value = `pz_uid=${id}; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax${secure}`;
+  const list = Array.isArray(prev) ? prev : prev ? [prev] : [];
+  if (!list.some((c) => String(c).startsWith('pz_uid='))) res.setHeader('Set-Cookie', [...list, value]);
   return id;
 }
 function readBody(req) {
@@ -148,9 +151,34 @@ async function api(req, res, u) {
   }
 
   if (p === '/api/monitor/estado') return send(res, 200, await getEngine().monitor.status(), { 'Cache-Control': 'no-store' });
-  // Productos monitoreados: una lista por visitante (cookie anónima), guardada en la base de datos.
+  // Cuentas con Google
+  if (p.startsWith('/api/auth/')) {
+    const auth = getEngine().auth;
+    const ctx = { visitorId, monitor: getEngine().monitor };
+    try {
+      if (p === '/api/auth/google' && req.method === 'GET') return auth.start(req, res, u);
+      if (p === '/api/auth/google/callback' && req.method === 'GET') return await auth.callback(req, res, u, ctx);
+      if (p === '/api/auth/me' && req.method === 'GET') return send(res, 200, await auth.me(req), { 'Cache-Control': 'no-store' });
+      if (p === '/api/auth/logout' && req.method === 'POST') return send(res, 200, await auth.logout(req, res));
+      if (p === '/api/auth/delete' && req.method === 'POST') return send(res, 200, await auth.deleteAccount(req, res, ctx));
+      return send(res, 404, { error: 'No encontrado' });
+    } catch (e) {
+      if (!e.status) console.error('[auth]', e);
+      if (p === '/api/auth/google/callback') { res.writeHead(302, { Location: '/?cuenta=error' }); return res.end(); }
+      return send(res, e.status || 500, { error: e.status ? e.message : 'No se pudo completar. Intenta de nuevo.' });
+    }
+  }
+
+  // Productos monitoreados: una lista por cuenta, o por visitante si no inició sesión.
   if (p === '/api/products' || p === '/api/refresh') {
-    const owner = visitorId(req, res);
+    let owner;
+    try {
+      const user = await getEngine().auth.currentUser(req);
+      owner = user ? `user:${user.id}` : visitorId(req, res);
+    } catch (e) {
+      console.error('[auth] sesión', e.message);
+      owner = visitorId(req, res);
+    }
     const monitor = getEngine().monitor;
     try {
       if (p === '/api/refresh') {
@@ -226,6 +254,7 @@ async function serveStatic(req, res, u) {
   if (versioned) rel = versioned[1];
   if (rel === '/producto' || rel === '/producto/') rel = '/producto.html';
   if (rel === '/terminos' || rel === '/terminos/') rel = '/terminos.html';
+  if (rel === '/privacidad' || rel === '/privacidad/') rel = '/privacidad.html';
   if (rel === '/' || !path.extname(rel)) rel = '/index.html';
   const file = path.normalize(path.join(PUBLIC, rel));
   if (!file.startsWith(PUBLIC)) return send(res, 403, 'Prohibido');

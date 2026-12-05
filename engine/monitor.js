@@ -20,29 +20,7 @@ const DUE_MS = 6 * 60 * 60 * 1000;   // «actualizar al abrir» solo si pasaron 
 const REFRESH_BATCH = 4;          // productos por solicitud (cada uno consulta todas las tiendas)
 
 // ───────────── almacenamiento ─────────────
-function connectionString() {
-  return process.env.DATABASE_URL || process.env.POSTGRES_URL || '';
-}
-
-// Neon responde consultas SQL por HTTPS, sin controlador ni dependencias.
-async function sql(query, params = []) {
-  const conn = connectionString();
-  const host = new URL(conn).hostname;
-  const r = await fetch(`https://${host}/sql`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Neon-Connection-String': conn,
-      'Neon-Raw-Text-Output': 'true',
-      'Neon-Array-Mode': 'true',
-    },
-    body: JSON.stringify({ query, params }),
-    signal: AbortSignal.timeout(15000),
-  });
-  const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(`Base de datos: ${data.message || r.status}`);
-  return data.rows || [];
-}
+const { sql, connectionString } = require('./db');
 
 let schemaReady = null;
 function ensureSchema() {
@@ -214,6 +192,36 @@ async function refresh(owner, b, search) {
   return { result: { status: first ? first.status : 'ok' }, refreshed: results.length, pending, results };
 }
 
+// Al iniciar sesión: pasa la lista anónima del navegador a la cuenta, sin duplicar productos.
+async function merge(fromOwner, toOwner) {
+  if (!fromOwner || fromOwner === toOwner) return { moved: 0 };
+  const from = await load(fromOwner);
+  if (!from.products.length && !from.alerts.length) return { moved: 0 };
+  const to = await load(toOwner);
+  let moved = 0;
+  for (const p of from.products) {
+    if (to.products.some((x) => sameUrl(x.url, p.url))) continue;
+    to.products.push(p);
+    moved++;
+  }
+  const ids = new Set(to.products.map((p) => p.id));
+  to.alerts = [...from.alerts.filter((a) => ids.has(a.productId)), ...to.alerts]
+    .sort((a, b) => Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0));
+  await save(toOwner, to);
+  await drop(fromOwner);
+  return { moved };
+}
+
+// Borra por completo una lista (al eliminar la cuenta).
+async function drop(owner) {
+  if (connectionString()) {
+    await ensureSchema();
+    await sql('DELETE FROM pz_monitor WHERE owner = $1', [owner]);
+  } else {
+    await save(owner, empty());
+  }
+}
+
 // Diagnóstico: escribe, lee y borra un registro de prueba. No muestra datos ni credenciales.
 async function status() {
   const out = { backend: backend(), ok: false };
@@ -232,4 +240,4 @@ async function status() {
   return out;
 }
 
-module.exports = { list, add, remove, refresh, backend, canonical, status };
+module.exports = { list, add, remove, refresh, backend, canonical, status, merge, drop };

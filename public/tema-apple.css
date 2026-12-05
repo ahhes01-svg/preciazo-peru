@@ -1352,3 +1352,157 @@ aside a.pz-terminos svg {
   height: 16px;
   flex: none;
 }
+
+/* ───────────── Cuenta (public/cuenta.js) ───────────── */
+.pz-cuenta {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.pz-login {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px 0 12px;
+  border: 1px solid var(--ap-line);
+  border-radius: 999px;
+  background: var(--ap-surface);
+  color: var(--ap-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 180ms ease, transform 100ms ease-out;
+}
+.pz-login:hover { background: var(--ap-fill); }
+.pz-login:active { transform: scale(0.97); }
+.pz-login svg { flex: none; }
+.pz-login-short { display: none; }
+@media (max-width: 639px) {
+  .pz-login { padding: 0 12px 0 10px; }
+  .pz-login-long { display: none; }
+  .pz-login-short { display: inline; }
+}
+.pz-avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 100ms ease-out;
+}
+.pz-avatar:active { transform: scale(0.95); }
+.pz-avatar img,
+.pz-avatar-letter {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 2px var(--ap-surface), 0 0 0 3px var(--ap-line);
+}
+.pz-avatar-letter {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #0071e3, #22a06b);
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+.pz-login:focus-visible,
+.pz-avatar:focus-visible,
+.pz-menu-item:focus-visible {
+  outline: 3px solid rgba(0, 113, 227, 0.5);
+  outline-offset: 2px;
+}
+.pz-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 60;
+  width: min(300px, calc(100vw - 24px));
+  padding: 8px;
+  border-radius: 18px;
+  background: var(--ap-surface);
+  box-shadow: 0 0 0 1px var(--ap-line), 0 18px 40px -12px rgba(0, 0, 0, 0.28);
+  transform-origin: top right;
+  animation: pz-menu-in 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pz-menu[hidden] { display: none; }
+@keyframes pz-menu-in {
+  from { opacity: 0; transform: scale(0.96) translateY(-4px); }
+}
+.pz-menu-head { padding: 10px 12px 6px; }
+.pz-menu-name {
+  margin: 0;
+  color: var(--ap-ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.pz-menu-email {
+  margin: 2px 0 0;
+  color: var(--ap-ink-2);
+  font-size: 0.8125rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pz-menu-note {
+  margin: 4px 12px 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--ap-line);
+  color: var(--ap-ink-2);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+.pz-menu-item {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ap-ink);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+.pz-menu-item:hover { background: var(--ap-fill); }
+.pz-menu-item.is-danger { color: #d70015; }
+html.dark .pz-menu-item.is-danger { color: #ff6961; }
+.pz-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 100;
+  max-width: min(460px, calc(100vw - 32px));
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: #1d1d1f;
+  color: #f5f5f7;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  transition: opacity 220ms ease, transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pz-toast.is-in { opacity: 1; transform: translate(-50%, 0); }
+html.dark .pz-toast { background: #f5f5f7; color: #1d1d1f; }
+@media (prefers-reduced-motion: reduce) {
+  .pz-menu { animation: none; }
+  .pz-toast { transition: opacity 200ms ease; transform: translate(-50%, 0); }
+}
+/* En celular la cabecera es angosta: la etiqueta de tiendas activas cede su lugar. */
+@media (max-width: 479px) {
+  header .ml-auto { gap: 6px; }
+}

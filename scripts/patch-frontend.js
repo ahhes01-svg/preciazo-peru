@@ -158,4 +158,6 @@ for (const [name, from, to, times = 1] of PATCHES) {
 // Enlaces a tiendas: siempre en otra pestaña (algunos navegadores integrados ignoran target=_blank).
 src += `\n;try{document.addEventListener('click',function(ev){var a=ev.target&&ev.target.closest&&ev.target.closest('a[href^="http"]');if(!a||a.origin===location.origin||ev.button!==0||ev.defaultPrevented)return;ev.preventDefault();window.open(a.href,'_blank','noopener')},false)}catch(e){}\n`;
 fs.writeFileSync(TARGET, src);
+// La política también como página pública (/privacidad), con el mismo texto.
+require('./privacidad-html');
 console.log(`✓ ${applied} ajustes aplicados a ${path.relative(process.cwd(), TARGET)} (original en ${path.basename(ORIGINAL)})`);
