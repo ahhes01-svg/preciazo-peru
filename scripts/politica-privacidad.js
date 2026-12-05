@@ -27,7 +27,7 @@ module.exports = {
             'Precios y fichas de productos: el servidor guarda los precios que encuentra para cada producto, para mostrar cómo cambian, y las fichas técnicas hasta 24 horas. Esta información describe productos, no personas.',
             'Imágenes de productos: las fotos se descargan a través de nuestro servidor y se guardan en su caché. Así, tu navegador no se conecta con las tiendas solo para mostrarlas.',
             'En tu navegador: tus últimas búsquedas, si usas el tema claro u oscuro y el estado de la precarga de búsquedas populares se guardan en el almacenamiento local de este navegador. No salen de tu dispositivo ni se sincronizan con otros.',
-            'Productos monitoreados: si agregas uno, se guardan su nombre, enlace, tienda, imagen, precio actual y objetivo, historial de precios, estado y alertas.',
+            'Productos monitoreados: si agregas uno, se guardan su nombre, enlace, tienda, imagen, precio actual y objetivo, historial de precios, estado y alertas, junto con un identificador anónimo de tu navegador (ver el punto 6).',
             'Datos técnicos: el proveedor de alojamiento registra datos de cada solicitud, como la dirección IP, el navegador, la fecha y la dirección visitada (que puede incluir el texto de una búsqueda), para operar y proteger el servicio.',
           ],
         },
@@ -35,10 +35,11 @@ module.exports = {
       ],
     },
     {
-      titulo: '3. Los productos monitoreados son públicos',
+      titulo: '3. Tu lista de productos monitoreados',
       bloques: [
-        'El sitio no tiene cuentas individuales. Por eso, los productos monitoreados, sus precios objetivo, historial y alertas se guardan en una lista compartida que cualquier visitante puede ver. No agregues enlaces o información que deban mantenerse privados.',
-        'Además, el servidor guarda esa lista en un almacenamiento temporal que puede vaciarse cuando el servicio se reinicia, así que no garantizamos que se conserve. Al eliminar un producto también se borran su historial y sus alertas.',
+        'Cada navegador tiene su propia lista. Se asocia a un identificador anónimo al azar, no a tu nombre ni a tu correo, y otros visitantes no pueden verla ni modificarla.',
+        'La lista se guarda en nuestra base de datos para que no se pierda. Como no hay cuentas, solo puedes verla desde el mismo navegador: si borras las cookies del sitio o cambias de dispositivo, empezarás una lista nueva. Al eliminar un producto también se borran su historial y sus alertas.',
+        'Al pulsar «Actualizar», el servidor vuelve a buscar el producto en las tiendas para obtener su precio actual.',
       ],
     },
     {
@@ -54,7 +55,7 @@ module.exports = {
           lista: [
             'Tiendas y operadores: para buscar, nuestro servidor les envía el texto de la búsqueda, sin tu dirección IP. Cuando pulsas «Ir», abres la página de la tienda, que recibe tu visita directamente y aplica su propia política de privacidad.',
             'Mercado Libre: cuando esta fuente está activa, el servidor consulta su API oficial con credenciales del propio sitio. No se vincula ninguna cuenta de los visitantes.',
-            'Vercel Inc. (Estados Unidos) aloja el sitio y su servidor, que funciona en São Paulo, Brasil. Por eso los datos descritos se procesan fuera del Perú, con las medidas de seguridad de ese proveedor.',
+            'Vercel Inc. (Estados Unidos) aloja el sitio y su servidor, que funciona en São Paulo, Brasil. Neon Inc. (Estados Unidos) presta la base de datos donde se guardan las listas de monitoreo. Por eso los datos descritos se procesan fuera del Perú, con las medidas de seguridad de esos proveedores.',
           ],
         },
         'La letra del sitio se sirve desde el propio sitio. No usamos servicios externos de analítica, publicidad ni redes sociales.',
@@ -63,7 +64,8 @@ module.exports = {
     {
       titulo: '6. Cookies y almacenamiento local',
       bloques: [
-        'El sitio no usa cookies publicitarias ni de analítica. Solo usa el almacenamiento local de tu navegador descrito en el punto 2. Puedes borrarlo cuando quieras eliminando los datos de este sitio en la configuración de tu navegador.',
+        'El sitio usa una sola cookie propia, «pz_uid», que guarda el identificador anónimo de tu lista de monitoreo durante un año. Es necesaria para esa función, no te identifica y no se comparte. No usamos cookies publicitarias ni de analítica.',
+        'Además usa el almacenamiento local de tu navegador descrito en el punto 2. Puedes borrar la cookie y el almacenamiento cuando quieras, eliminando los datos de este sitio en la configuración de tu navegador.',
       ],
     },
     {
@@ -73,7 +75,8 @@ module.exports = {
           lista: [
             'Resultados de búsqueda en el servidor: hasta 10 minutos.',
             'Fichas técnicas: hasta 24 horas.',
-            'Precios observados, imágenes en caché y productos monitoreados: mientras el servicio no se reinicie, o hasta que elimines el producto.',
+            'Precios observados e imágenes en caché: mientras el servidor no se reinicie.',
+            'Productos monitoreados: hasta que los elimines. Si una lista no se usa durante 12 meses, podemos borrarla.',
             'Datos en tu navegador: hasta que los borres.',
             'Registros técnicos del proveedor de alojamiento: según sus propios plazos.',
           ],
@@ -83,7 +86,7 @@ module.exports = {
     {
       titulo: '8. Seguridad',
       bloques: [
-        'Aplicamos medidas técnicas razonables, como la conexión cifrada (HTTPS) y credenciales que se guardan solo en el servidor, nunca en tu navegador. Ningún sistema conectado a Internet es completamente seguro, y como los productos monitoreados son públicos, no los uses para guardar información personal.',
+        'Aplicamos medidas técnicas razonables, como la conexión cifrada (HTTPS) y credenciales que se guardan solo en el servidor, nunca en tu navegador. Ningún sistema conectado a Internet es completamente seguro, así que no uses el monitoreo para guardar información personal.',
       ],
     },
     {

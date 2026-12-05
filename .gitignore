@@ -17,3 +17,7 @@ data/sources-state.json
 data/vocab.json
 data/products.json
 data/alerts.json
+
+# Datos locales de monitoreo (en Vercel van a la base de datos)
+data/monitor.json
+data/db.json
