@@ -1606,3 +1606,106 @@ main article .aspect-\[16\/10\] img {
   object-fit: contain;
   padding: 6%;
 }
+
+/* ───────────── Aviso de fechas de compra (portada.js) ───────────── */
+.pz-evento {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: min(1060px, 100%);
+  margin: clamp(28px, 4vw, 40px) auto 0;
+  padding: 14px 14px 14px 18px;
+  border-radius: 18px;
+  background:
+    linear-gradient(var(--ap-surface), var(--ap-surface)) padding-box,
+    linear-gradient(120deg, #0071e3, #22a06b) border-box;
+  border: 1.5px solid transparent;
+}
+.pz-evento-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #0071e3, #22a06b);
+  color: #fff;
+}
+.pz-evento-icon svg { width: 22px; height: 22px; }
+.pz-evento-text { min-width: 0; flex: 1; }
+.pz-evento-title { margin: 0; color: var(--ap-ink); font-size: 1rem; font-weight: 700; letter-spacing: -0.01em; }
+.pz-evento-sub { margin: 2px 0 0; color: var(--ap-ink-2); font-size: 0.875rem; line-height: 1.45; }
+.pz-evento-cta {
+  flex: none;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ap-ink);
+  color: var(--ap-surface);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 100ms ease-out, opacity 160ms ease;
+}
+.pz-evento-cta:hover { opacity: 0.88; }
+.pz-evento-cta:active { transform: scale(0.97); }
+.pz-evento-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ap-ink-2);
+  cursor: pointer;
+}
+.pz-evento-close:hover { background: var(--ap-fill); color: var(--ap-ink); }
+.pz-evento-x svg { width: 16px; height: 16px; display: block; }
+.pz-evento-cta:focus-visible,
+.pz-evento-close:focus-visible { outline: 3px solid rgba(0, 113, 227, 0.5); outline-offset: 2px; }
+@media (max-width: 639px) {
+  .pz-evento { flex-wrap: wrap; gap: 12px; padding: 14px; position: relative; margin-top: 24px; }
+  .pz-evento-text { flex-basis: calc(100% - 100px); padding-right: 28px; }
+  .pz-evento-cta { width: 100%; }
+  .pz-evento-close { position: absolute; top: 8px; right: 8px; }
+}
+
+/* ───────────── Franja de tiendas oficiales (portada.js) ───────────── */
+.pz-tiendas { margin: clamp(36px, 5vw, 56px) auto 0; max-width: 1060px; text-align: center; }
+.pz-tiendas[hidden] { display: none; }
+.pz-tiendas-title {
+  margin: 0 0 14px;
+  color: var(--ap-ink-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.pz-tiendas-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 10px;
+  margin: 0 auto;
+  padding: 0;
+  max-width: 920px;
+  list-style: none;
+}
+.pz-tiendas-list li {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--ap-surface);
+  box-shadow: inset 0 0 0 1px var(--ap-line);
+  color: var(--ap-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+@media (max-width: 639px) {
+  .pz-tiendas-list { gap: 6px; }
+  .pz-tiendas-list li { padding: 5px 11px; font-size: 0.8125rem; }
+}

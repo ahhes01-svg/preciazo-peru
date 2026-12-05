@@ -38,6 +38,8 @@
     airfryer: '<path d="M6 6.5A3.5 3.5 0 0 1 9.5 3h5A3.5 3.5 0 0 1 18 6.5V18a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3Z"/><path d="M6 10.5h12M9.5 14.5h5"/>',
     store: '<path d="M3.5 9.5 5 4.5h14l1.5 5"/><path d="M3.5 9.5a2.8 2.8 0 0 0 5.7 0 2.8 2.8 0 0 0 5.6 0 2.8 2.8 0 0 0 5.7 0"/><path d="M5 12v8.5h14V12M10 20.5v-5h4v5"/>',
     match: '<rect x="3" y="4" width="7.5" height="16" rx="2"/><rect x="13.5" y="4" width="7.5" height="16" rx="2"/><path d="M6 15.5l1.2 1.2L9.5 14M16.5 15.5l1.2 1.2L20 14"/>',
+    calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    close: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
     shield: '<path d="M12 2.8 4.5 5.6v5.6c0 4.6 3.1 8.3 7.5 10 4.4-1.7 7.5-5.4 7.5-10V5.6Z"/><path d="m8.8 12 2.2 2.2 4.2-4.4"/>',
     chevronLeft: '<path d="M14.5 5.5 8 12l6.5 6.5"/>',
     chevronRight: '<path d="M9.5 5.5 16 12l-6.5 6.5"/>',
@@ -61,6 +63,18 @@
     { icon: 'match', text: 'Solo el mismo modelo y capacidad' },
     { icon: 'shield', text: 'Cada precio con su tienda de origen' },
   ];
+  // Fechas de compra en Perú. El aviso aparece 21 días antes de «inicio» y se va al terminar «fin».
+  // Solo fechas confirmadas: el Cyber Wow 2027 se agrega cuando IAB Perú anuncie sus fechas
+  // (en 2026 fueron 20–23 de abril, 13–16 de julio y 2–5 de noviembre).
+  //   oferta: true → evento de descuentos (se muestra también mientras dura).
+  var EVENTOS = [
+    { id: 'navidad-2026', nombre: 'Navidad', inicio: '2026-12-25', fin: '2026-12-24', antes: 'Monitorea los regalos que quieres comprar y compra cuando bajen.', cta: 'Buscar un regalo' },
+    { id: 'madre-2027', nombre: 'el Día de la Madre', inicio: '2027-05-09', fin: '2027-05-08', antes: 'Monitorea el regalo que tienes en mente y compra cuando baje.', cta: 'Buscar un regalo' },
+    { id: 'padre-2027', nombre: 'el Día del Padre', inicio: '2027-06-20', fin: '2027-06-19', antes: 'Monitorea el regalo que tienes en mente y compra cuando baje.', cta: 'Buscar un regalo' },
+    { id: 'fiestas-patrias-2027', nombre: 'Fiestas Patrias', inicio: '2027-07-28', fin: '2027-07-27', antes: 'Monitorea lo que quieres comprar y compra cuando baje.', cta: 'Buscar un producto' },
+    { id: 'black-friday-2027', nombre: 'Black Friday', inicio: '2027-11-26', fin: '2027-11-29', oferta: true, antes: 'Monitorea lo que quieres comprar desde ya: así sabrás si el descuento es real.', durante: 'Compara antes de comprar: no todos los descuentos son reales.', cta: 'Buscar un producto' },
+  ];
+
   // Tiendas con fotos de producto limpias (sin banners): se prefieren para las imágenes.
   var CLEAN_IMAGES = ['ishop', 'mac-center', 'coolbox', 'falabella', 'sodimac', 'oechsle', 'promart', 'plaza-vea', 'hiraoka'];
 
@@ -322,10 +336,78 @@
     return sec;
   }
 
+  // Aviso de la próxima fecha de compras (Navidad, Cyber Wow, Black Friday…), con cuenta regresiva
+  // en hora de Lima. Se puede cerrar; no vuelve a salir para ese evento en ese navegador.
+  function hoyLima() {
+    try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima' }).format(new Date()); }
+    catch (e) { return new Date().toISOString().slice(0, 10); }
+  }
+  function dias(desde, hasta) {
+    return Math.round((Date.parse(hasta + 'T00:00:00Z') - Date.parse(desde + 'T00:00:00Z')) / 864e5);
+  }
+  function cerrado(id) { try { return localStorage.getItem('pz-evento-cerrado') === id; } catch (e) { return false; } }
+  function eventBanner() {
+    var hoy = hoyLima();
+    var ev = EVENTOS.find(function (e) {
+      var faltan = dias(hoy, e.inicio);
+      return faltan <= 21 && hoy <= e.fin && !cerrado(e.id);
+    });
+    if (!ev) return null;
+    var faltan = dias(hoy, ev.inicio);
+    var titulo, texto;
+    if (faltan > 1) { titulo = 'Faltan ' + faltan + ' días para ' + ev.nombre; texto = ev.antes; }
+    else if (faltan === 1) { titulo = ev.oferta ? ev.nombre.charAt(0).toUpperCase() + ev.nombre.slice(1) + ' empieza mañana' : 'Mañana es ' + ev.nombre; texto = ev.antes; }
+    else { titulo = ev.oferta ? ev.nombre.charAt(0).toUpperCase() + ev.nombre.slice(1) + ' es hoy' : 'Hoy es ' + ev.nombre; texto = ev.durante || ev.antes; }
+
+    var cta = el('button', { type: 'button', class: 'pz-evento-cta', text: ev.cta });
+    var close = el('button', { type: 'button', class: 'pz-evento-close', 'aria-label': 'Cerrar aviso' }, [icon('close', 'pz-evento-x')]);
+    var box = el('div', { class: 'pz-evento', role: 'note', 'aria-label': 'Próxima fecha de compras' }, [
+      icon('calendar', 'pz-evento-icon'),
+      el('div', { class: 'pz-evento-text' }, [
+        el('p', { class: 'pz-evento-title', text: titulo }),
+        el('p', { class: 'pz-evento-sub', text: texto }),
+      ]),
+      cta,
+      close,
+    ]);
+    cta.addEventListener('click', function () {
+      var input = document.getElementById('product-search');
+      if (!input) return;
+      var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      input.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+      input.focus({ preventScroll: true });
+    });
+    close.addEventListener('click', function () {
+      try { localStorage.setItem('pz-evento-cerrado', ev.id); } catch (e) {}
+      box.remove();
+    });
+    return box;
+  }
+
+  // Franja con las tiendas oficiales que se comparan (las que el motor tiene disponibles ahora).
+  function storesStrip() {
+    var title = el('h2', { class: 'pz-tiendas-title', id: 'pz-tiendas-title', text: 'Tiendas oficiales que comparamos' });
+    var list = el('ul', { class: 'pz-tiendas-list' });
+    var sec = el('section', { class: 'pz-tiendas', 'aria-labelledby': 'pz-tiendas-title', hidden: '' }, [title, list]);
+    fetch('/api/connectors', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        var stores = ((d && d.connectors) || []).filter(function (c) { return c.status === 'available'; });
+        if (!stores.length) return;
+        title.textContent = 'Comparamos ' + stores.length + ' tiendas oficiales';
+        stores.forEach(function (c) { list.appendChild(el('li', { text: c.name })); });
+        sec.removeAttribute('hidden');
+      })
+      .catch(function () {});
+    return sec;
+  }
+
   function build() {
     return el('div', { id: 'pz-portada' }, [
       el('div', { class: 'pz-hero-extra' }, [popular(), trust()]),
+      eventBanner(),
       showcase(),
+      storesStrip(),
       categories(),
       featured(),
     ]);
