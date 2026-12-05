@@ -1873,3 +1873,30 @@ html.dark main article.rounded-xl.group:hover {
 
 /* Al llevar la vista a los resultados, el título queda debajo de la cabecera fija. */
 #results-title { scroll-margin-top: 88px; }
+
+/* Barra de progreso en el aviso «N de M tiendas completadas» (resultados.js). */
+.pz-progreso-box { position: relative; overflow: hidden; }
+.pz-progreso {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: color-mix(in srgb, var(--ap-blue) 14%, transparent);
+}
+.pz-progreso > span {
+  display: block;
+  height: 100%;
+  background: var(--ap-blue);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 400ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pz-progreso > span { transition: none; }
+}
+/* Foto de la tarjeta mientras carga: recuadro gris claro y fundido al llegar (resultados.js). */
+main article .pz-img-cargando { opacity: 0; }
+main article .aspect-\[4\/3\] img,
+main article .aspect-square img { transition: opacity 260ms ease; }
+main article :has(> img.pz-img-cargando) { background: var(--ap-fill) !important; transition: background-color 260ms ease; }
