@@ -5,7 +5,7 @@
 // Cada sección tiene un título y bloques: un texto es un párrafo; { lista: [...] } es una lista.
 // El correo de contacto se convierte en un enlace automáticamente.
 
-const CONTACTO = 'zahir.dev@gmail.com';
+const CONTACTO = 'zahir.dev@hotmail.com';
 
 module.exports = {
   contacto: CONTACTO,
