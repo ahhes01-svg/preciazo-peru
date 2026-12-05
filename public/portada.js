@@ -174,7 +174,7 @@
     var media = el('div', { class: 'pz-live-media' });
     var status = el('span', { text: 'Consultando tiendas…' });
     var title = el('h2', { class: 'pz-live-title', id: 'pz-live-title' });
-    var list = el('ol', { class: 'pz-live-list', id: 'pz-live-panel', role: 'tabpanel', 'aria-labelledby': 'pz-live-title' });
+    var list = el('ol', { class: 'pz-live-list' });
     var foot = el('div', { class: 'pz-live-foot' });
     var tabs = el('div', { class: 'pz-live-tabs', role: 'tablist', 'aria-label': 'Elige un producto' });
     var buttons = LIVE.map(function (idx, n) {
@@ -191,10 +191,12 @@
     });
     var body = el('div', { class: 'pz-live-body' }, [
       tabs,
-      el('p', { class: 'pz-live-status' }, [el('span', { class: 'pz-live-dot', 'aria-hidden': 'true' }), status]),
-      title,
-      list,
-      foot,
+      el('div', { class: 'pz-live-panel', id: 'pz-live-panel', role: 'tabpanel', 'aria-labelledby': 'pz-live-title' }, [
+        el('p', { class: 'pz-live-status' }, [el('span', { class: 'pz-live-dot', 'aria-hidden': 'true' }), status]),
+        title,
+        list,
+        foot,
+      ]),
     ]);
     box.appendChild(media); box.appendChild(body);
 
@@ -384,6 +386,7 @@
     return box;
   }
 
+  var LOGO_EXT = { claro: '.svg', movistar: '.svg', estilos: '.ico' };
   // Franja con las tiendas oficiales que se comparan (las que el motor tiene disponibles ahora).
   function storesStrip() {
     var title = el('h2', { class: 'pz-tiendas-title', id: 'pz-tiendas-title', text: 'Tiendas oficiales que comparamos' });
@@ -395,7 +398,11 @@
         var stores = ((d && d.connectors) || []).filter(function (c) { return c.status === 'available'; });
         if (!stores.length) return;
         title.textContent = 'Comparamos ' + stores.length + ' tiendas oficiales';
-        stores.forEach(function (c) { list.appendChild(el('li', { text: c.name })); });
+        stores.forEach(function (c) {
+          var img = el('img', { src: '/store-logos/' + c.id + (LOGO_EXT[c.id] || '.png'), alt: '', width: '20', height: '20', loading: 'lazy', decoding: 'async' });
+          img.onerror = function () { img.remove(); };
+          list.appendChild(el('li', {}, [img, el('span', { text: c.name })]));
+        });
         sec.removeAttribute('hidden');
       })
       .catch(function () {});

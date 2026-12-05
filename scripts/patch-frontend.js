@@ -136,6 +136,9 @@ const PATCHES = [
     ''],
   ['buscador: descripción sin el texto de ayuda',
     '"aria-describedby":`search-help search-feedback`', '"aria-describedby":`search-feedback`'],
+  // Logos de tiendas junto a su nombre: texto alternativo vacío (el nombre ya se lee al lado).
+  ['logos de tiendas sin texto alternativo repetido',
+    '(0,G.jsx)(`img`,{src:s,alt:r.name,', '(0,G.jsx)(`img`,{src:s,alt:``,'],
 ];
 
 let applied = 0;

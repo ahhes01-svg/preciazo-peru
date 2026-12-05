@@ -39,7 +39,7 @@
   --ap-blue-hover: #0077ed;
   --ap-blue-press: #006edb;
   --ap-blue-text: #0066cc;     /* azul para texto: 5.6:1 sobre blanco */
-  --ap-green: #248a3d;
+  --ap-green: #1f7a35;
   --ap-green-soft: #e8f5ec;
   --ap-orange: #b64400;        /* ahorro / descuento, como en Apple Store */
   --ap-orange-soft: #fff1e6;
@@ -1312,7 +1312,7 @@ html.dark .pz-cat-icon {
   }
 }
 html.dark .pz-tile-badge {
-  background: #248a3d;
+  background: #1f7a35;
 }
 /* Tarjetas angostas (celular, dos columnas): «Monitorear» sin campana para que el texto quepa. */
 @media (max-width: 639px) {
@@ -1559,7 +1559,7 @@ main article [data-slot="badge"] {
 }
 @media (max-width: 639px) {
   main article [data-slot="badge"] {
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     letter-spacing: -0.01em;
     padding-inline: 7px;
   }
@@ -1708,4 +1708,68 @@ main article .aspect-\[16\/10\] img {
 @media (max-width: 639px) {
   .pz-tiendas-list { gap: 6px; }
   .pz-tiendas-list li { padding: 5px 11px; font-size: 0.8125rem; }
+}
+
+/* ───────────── Revisión de UX (accesibilidad, contraste y toque) ───────────── */
+.pz-live-panel { min-width: 0; }
+
+/* Contraste: texto verde de Tailwind (emerald) al mismo verde accesible. */
+main .text-emerald-700,
+main .text-emerald-600 { color: var(--ap-green) !important; }
+html.dark main .text-emerald-700,
+html.dark main .text-emerald-600 { color: #30d158 !important; }
+/* «Exacto» en azul y textos secundarios sobre fondos de color, en oscuro. */
+html.dark main article .text-blue-700 { color: #6cb4ff !important; }
+html.dark main .bg-emerald-50 .text-slate-500,
+html.dark main .bg-emerald-50 p { color: #c7c7cc !important; }
+/* Botones azules en oscuro: blanco sobre #0071e3 (4.7:1); el azul claro daba 3.6:1. */
+html.dark .bg-\[var\(--brand-coral\)\],
+html.dark .pz-live-cta { background: #0071e3 !important; }
+html.dark .bg-\[var\(--brand-coral\)\]:hover,
+html.dark .pz-live-cta:hover { background: #0077ed !important; }
+/* Texto de 11 px en las cifras de resultados: 12 px. */
+main .text-\[10px\],
+main .text-\[11px\],
+main .sm\:text-\[11px\],
+main article [data-slot="badge"] { font-size: 0.75rem !important; }
+
+/* Toque: objetivos de 44 px en pantallas táctiles (móvil y tablet). */
+@media (max-width: 767px), (pointer: coarse) {
+  header .pz-tema { width: 44px; height: 44px; }
+  .pz-live-tab,
+  .pz-chip { min-height: 44px; }
+  .pz-arrow { width: 44px; height: 44px; }
+  .pz-evento-close { width: 44px; height: 44px; top: 4px; right: 4px; }
+  .pz-evento-cta { min-height: 44px; }
+  main article .pz-acciones > * { min-height: 44px !important; }
+  header .ml-auto > button,
+  header button[aria-label="Abrir menú"] { min-width: 44px; min-height: 44px; }
+  aside a.pz-terminos,
+  aside [data-slot="dialog-trigger"] { min-height: 44px; }
+}
+
+/* Con una búsqueda en el móvil, el hero se compacta para que los resultados queden a la vista:
+   se ocultan el titular y la descripción; el buscador sigue arriba para cambiar la consulta. */
+@media (max-width: 639px) {
+  html[data-busqueda] main section h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  html[data-busqueda] main section h1 + p { display: none; }
+}
+
+/* Franja de tiendas con logo. */
+.pz-tiendas-list li { display: inline-flex; align-items: center; gap: 8px; }
+.pz-tiendas-list img {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: contain;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06);
 }
