@@ -144,6 +144,10 @@ const PATCHES = [
   ['ir a los resultados al buscar, en todas las pantallas',
     'i.trim().length>=2&&window.matchMedia(`(max-width: 639px)`).matches&&requestAnimationFrame(()=>document.getElementById(`results-title`)?.scrollIntoView({behavior:`smooth`,block:`start`}))',
     'i.trim().length>=2&&requestAnimationFrame(()=>document.getElementById(`results-title`)?.scrollIntoView({behavior:window.matchMedia(`(prefers-reduced-motion: reduce)`).matches?`auto`:`smooth`,block:`start`}))'],
+  // Navegación lateral: cada botón lleva data-nav con su sección (también en public/index.html),
+  // para poder ocultar secciones desde CSS sin cambiar el orden de los elementos.
+  ['data-nav en la navegación lateral',
+    'Ie.map(n=>(0,G.jsxs)(`button`,{type:`button`,', 'Ie.map(n=>(0,G.jsxs)(`button`,{type:`button`,"data-nav":n.id,'],
 ];
 
 let applied = 0;
