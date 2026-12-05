@@ -1495,7 +1495,7 @@ header .pz-tema {
 header .pz-tema:hover { background: var(--ap-fill); color: var(--ap-ink); }
 html.pz-con-cuenta header .pz-tema { display: none; }
 
-/* «Comparamos N tiendas oficiales», bajo el texto del hero, y el mismo dato en el pie. */
+/* «N tiendas oficiales activas», en el pie de la barra lateral. */
 .pz-punto {
   display: inline-block;
   width: 8px;
@@ -1505,12 +1505,6 @@ html.pz-con-cuenta header .pz-tema { display: none; }
   background: #30d158;
   box-shadow: 0 0 0 3px rgba(48, 209, 88, 0.22);
   vertical-align: 1px;
-}
-.pz-confianza {
-  margin: 12px 0 0;
-  color: rgba(255, 255, 255, 0.86);
-  font-size: 0.875rem;
-  font-weight: 600;
 }
 .pz-pie-tiendas { display: block; margin-top: 4px; }
 .pz-pie-tiendas .pz-punto { width: 6px; height: 6px; margin-right: 6px; box-shadow: none; }
