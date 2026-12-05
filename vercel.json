@@ -20,6 +20,10 @@
     {
       "source": "/producto",
       "destination": "/producto.html"
+    },
+    {
+      "source": "/terminos",
+      "destination": "/terminos.html"
     }
   ],
   "headers": [

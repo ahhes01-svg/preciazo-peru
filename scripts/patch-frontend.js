@@ -109,6 +109,11 @@ const PATCHES = [
   ['nombre de la marca en la cabecera',
     "(0,G.jsxs)(`p`,{className:`truncate text-[17px] font-extrabold tracking-tight`,children:[`Preciazo `,(0,G.jsx)(`span`,{className:`text-[#ff4f38]`,children:`Perú`})]})",
     "(0,G.jsxs)(`p`,{className:`pz-marca truncate text-[17px] font-extrabold tracking-tight`,children:[(0,G.jsx)(`img`,{src:`/marca/nombre.svg`,alt:`Preciazo`,className:`pz-nombre`,width:`112`,height:`26`}),(0,G.jsx)(`img`,{src:`/marca/nombre-oscuro.svg`,alt:``,className:`pz-nombre-oscuro`,width:`112`,height:`26`})]})"],
+  // Enlace a los términos y condiciones (public/terminos.html), debajo de la política de privacidad.
+  ['enlace a términos y condiciones',
+    "children:[(0,G.jsx)(Vm,{}),(0,G.jsx)(`p`,{className:`mt-3 text-xs leading-5 text-slate-400`",
+    "children:[(0,G.jsx)(Vm,{}),(0,G.jsxs)(`a`,{href:`/terminos`,className:`pz-terminos flex min-h-10 w-full items-center gap-2 rounded-lg px-2 text-left text-sm font-semibold text-slate-600 outline-none transition-colors hover:bg-slate-100 hover:text-slate-950 focus-visible:ring-2 focus-visible:ring-[var(--brand-coral)] focus-visible:ring-offset-2`,children:[(0,G.jsxs)(`svg`,{xmlns:`http://www.w3.org/2000/svg`,width:`24`,height:`24`,viewBox:`0 0 24 24`,fill:`none`,stroke:`currentColor`,strokeWidth:`2`,strokeLinecap:`round`,strokeLinejoin:`round`,className:`size-4`,\"aria-hidden\":`true`,children:[(0,G.jsx)(`path`,{d:`M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z`}),(0,G.jsx)(`path`,{d:`M14 2v4a2 2 0 0 0 2 2h4`}),(0,G.jsx)(`path`,{d:`M10 9H8`}),(0,G.jsx)(`path`,{d:`M16 13H8`}),(0,G.jsx)(`path`,{d:`M16 17H8`})]}),` Términos y condiciones`]}),(0,G.jsx)(`p`,{className:`mt-3 text-xs leading-5 text-slate-400`"],
+
 ];
 
 let applied = 0;

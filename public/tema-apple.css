@@ -1340,3 +1340,15 @@ html.dark .pz-tile-badge {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+/* Enlaces legales de la barra lateral: en una línea cada uno (Sora es ancha). */
+aside [data-slot="dialog-trigger"],
+aside a.pz-terminos {
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  letter-spacing: -0.01em;
+}
+aside a.pz-terminos svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}

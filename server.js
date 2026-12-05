@@ -224,6 +224,7 @@ async function serveStatic(req, res, u) {
   const versioned = rel.match(/^\/_v\/[a-z0-9]+(\/.*)$/);
   if (versioned) rel = versioned[1];
   if (rel === '/producto' || rel === '/producto/') rel = '/producto.html';
+  if (rel === '/terminos' || rel === '/terminos/') rel = '/terminos.html';
   if (rel === '/' || !path.extname(rel)) rel = '/index.html';
   const file = path.normalize(path.join(PUBLIC, rel));
   if (!file.startsWith(PUBLIC)) return send(res, 403, 'Prohibido');
