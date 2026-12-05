@@ -103,7 +103,12 @@ const PATCHES = [
   ['marca en la cabecera', 'children:[`PrecioAlerta `,', 'children:[`Preciazo `,'],
   ['marca en el pie', '© 2026 PrecioAlerta Perú', '© 2026 Preciazo Perú'],
   ['marca en el aviso legal', 'PrecioAlerta Perú es un comparador', 'Preciazo Perú es un comparador'],
-  ['logo', '/logo-precioalerta-peru-512.png', '/logo-preciazo-peru-512.png'],
+  ['logo', '/logo-precioalerta-peru-512.png', '/marca/icono.svg'],
+  // Nombre de la marca en la cabecera: «precia↘o Perú» dibujado (la z es la flecha a la baja).
+  // Dos imágenes, una para cada tema; el mismo cambio está en public/index.html y producto.html.
+  ['nombre de la marca en la cabecera',
+    "(0,G.jsxs)(`p`,{className:`truncate text-[17px] font-extrabold tracking-tight`,children:[`Preciazo `,(0,G.jsx)(`span`,{className:`text-[#ff4f38]`,children:`Perú`})]})",
+    "(0,G.jsxs)(`p`,{className:`pz-marca truncate text-[17px] font-extrabold tracking-tight`,children:[(0,G.jsx)(`img`,{src:`/marca/nombre.svg`,alt:`Preciazo Perú`,className:`pz-nombre`,width:`127`,height:`26`}),(0,G.jsx)(`img`,{src:`/marca/nombre-oscuro.svg`,alt:``,className:`pz-nombre-oscuro`,width:`127`,height:`26`})]})"],
 ];
 
 let applied = 0;

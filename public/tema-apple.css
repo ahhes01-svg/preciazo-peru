@@ -150,6 +150,28 @@ header.sticky {
   border-bottom: 1px solid var(--ap-glass-line) !important;
   box-shadow: none !important;
 }
+/* Nombre de la marca: «precia↘o Perú» dibujado; una imagen por tema. */
+.pz-marca {
+  display: flex;
+  align-items: center;
+  line-height: 0;
+}
+.pz-nombre,
+.pz-nombre-oscuro {
+  display: block;
+  height: 26px;
+  width: auto;
+}
+.pz-nombre-oscuro,
+html.dark .pz-nombre {
+  display: none;
+}
+html.dark .pz-nombre-oscuro {
+  display: block;
+}
+header img.size-10 {
+  border-radius: 10px;
+}
 /* "Preciazo Perú": la marca en un solo color; el coral vive en el logo. */
 header .text-\[var\(--brand-coral\)\],
 header .text-\[\#ff4f38\] {
