@@ -1,0 +1,1508 @@
+/* Letra de la marca: Sora (OFL), servida desde el propio sitio. */
+@font-face {
+  font-family: "Sora";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url("/fonts/sora-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Sora";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url("/fonts/sora-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* Tema "Apple" de Preciazo Perú.
+   Se carga al final y reemplaza la apariencia del frontend compilado sin tocar su estructura:
+   para volver al diseño anterior basta con quitar el <link> a este archivo.
+
+   Principios (Human Interface Guidelines, traducidos a la web):
+   - Superficies claras y neutras; un solo color de acción (azul). El coral queda en el logo.
+   - Tipografía del sistema, titulares en semibold con tracking negativo, texto pequeño más abierto.
+   - Lo que flota (cabecera, buscador) es material traslúcido con desenfoque; el contenido no
+     lleva sombras ni bordes: se separa por el contraste entre el gris de fondo y el blanco.
+   - Respuesta inmediata al presionar (escala 0.97, 100 ms); nada de animaciones decorativas. */
+
+/* ───────────── Tokens ───────────── */
+:root {
+  --ap-bg: #f5f5f7;
+  --ap-surface: #ffffff;
+  --ap-fill: #e8e8ed;          /* controles secundarios */
+  --ap-fill-hover: #dcdce1;
+  --ap-ink: #1d1d1f;
+  --ap-ink-2: #6e6e73;         /* texto secundario: 4.9:1 sobre blanco */
+  --ap-line: #d2d2d7;
+  --ap-blue: #0071e3;
+  --ap-blue-hover: #0077ed;
+  --ap-blue-press: #006edb;
+  --ap-blue-text: #0066cc;     /* azul para texto: 5.6:1 sobre blanco */
+  --ap-green: #248a3d;
+  --ap-green-soft: #e8f5ec;
+  --ap-orange: #b64400;        /* ahorro / descuento, como en Apple Store */
+  --ap-orange-soft: #fff1e6;
+  --ap-glass: rgba(255, 255, 255, 0.72);
+  --ap-glass-line: rgba(0, 0, 0, 0.08);
+  --ap-font: "Sora", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+
+  /* Variables del frontend original, redirigidas a los tokens. */
+  --brand-navy: var(--ap-ink);
+  --brand-navy-soft: #3a3a3c;
+  --brand-coral: var(--ap-blue);
+  --brand-coral-hover: var(--ap-blue-hover);
+  --brand-coral-active: var(--ap-blue-press);
+  --brand-positive: var(--ap-green);
+  --brand-surface: var(--ap-bg);
+  --background: var(--ap-bg);
+  --foreground: var(--ap-ink);
+  --card: var(--ap-surface);
+  --card-foreground: var(--ap-ink);
+  --popover: var(--ap-surface);
+  --popover-foreground: var(--ap-ink);
+  --primary: var(--ap-ink);
+  --primary-foreground: #fff;
+  --secondary: var(--ap-fill);
+  --secondary-foreground: var(--ap-ink);
+  --muted: var(--ap-bg);
+  --muted-foreground: var(--ap-ink-2);
+  --accent: #e8f1fb;
+  --accent-foreground: var(--ap-blue-text);
+  --border: var(--ap-line);
+  --input: var(--ap-line);
+  --ring: var(--ap-blue);
+  --radius: 0.75rem;
+  --sidebar: transparent;
+  --sidebar-border: transparent;
+  --sidebar-ring: var(--ap-blue);
+}
+
+html.dark {
+  --ap-bg: #000000;
+  --ap-surface: #1c1c1e;
+  --ap-fill: #2c2c2e;
+  --ap-fill-hover: #3a3a3c;
+  --ap-ink: #f5f5f7;
+  --ap-ink-2: #a1a1a6;
+  --ap-line: #38383a;
+  --ap-blue: #0a84ff;
+  --ap-blue-hover: #409cff;
+  --ap-blue-press: #0071e3;
+  --ap-blue-text: #2997ff;
+  --ap-green: #30d158;
+  --ap-green-soft: rgba(48, 209, 88, 0.14);
+  --ap-orange: #ff9f0a;
+  --ap-orange-soft: rgba(255, 159, 10, 0.14);
+  --ap-glass: rgba(22, 22, 23, 0.72);
+  --ap-glass-line: rgba(255, 255, 255, 0.1);
+  --brand-navy-soft: #3a3a3c;
+  --primary: #f5f5f7;
+  --primary-foreground: #000;
+  --accent: rgba(10, 132, 255, 0.16);
+}
+
+/* ───────────── Tipografía ───────────── */
+html,
+body {
+  font-family: var(--ap-font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+body {
+  background: var(--ap-bg);
+  color: var(--ap-ink);
+  letter-spacing: -0.015em;
+}
+/* El "black" (900) del diseño anterior pasa a semibold: la jerarquía la dan tamaño y aire. */
+.font-black,
+.font-extrabold {
+  font-weight: 600;
+}
+h1,
+h2 {
+  letter-spacing: -0.028em;
+  color: var(--ap-ink);
+}
+/* Texto pequeño: tracking ligeramente abierto, como SF Text en tamaños chicos. */
+.text-xs,
+.text-\[10px\],
+.text-\[11px\] {
+  letter-spacing: 0;
+}
+
+/* Grises fijos del diseño anterior → gris secundario de Apple. */
+.text-slate-400,
+.text-slate-500,
+.text-slate-600,
+.text-muted-foreground {
+  color: var(--ap-ink-2) !important;
+}
+.text-slate-700,
+.text-slate-800,
+.text-slate-900,
+.text-slate-950,
+.text-\[\#111827\] {
+  color: var(--ap-ink) !important;
+}
+/* Acentos coral fijos → azul de acción (en texto, el azul con contraste suficiente). */
+.text-\[\#ff4f38\],
+.text-\[\#ff806e\],
+.text-\[var\(--brand-coral\)\] {
+  color: var(--ap-blue-text) !important;
+}
+.hover\:text-\[\#ff4f38\]:hover {
+  color: var(--ap-blue-text) !important;
+}
+.focus-visible\:ring-\[\#ff4f38\]:focus-visible {
+  --tw-ring-color: var(--ap-blue) !important;
+}
+
+/* ───────────── Cabecera: material traslúcido ───────────── */
+header.sticky {
+  background: var(--ap-glass) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--ap-glass-line) !important;
+  box-shadow: none !important;
+}
+/* Nombre de la marca: «precia↘o» dibujado; una imagen por tema. */
+.pz-marca {
+  display: flex;
+  align-items: center;
+  line-height: 0;
+}
+.pz-nombre,
+.pz-nombre-oscuro {
+  display: block;
+  height: 26px;
+  width: auto;
+}
+.pz-nombre-oscuro,
+html.dark .pz-nombre {
+  display: none;
+}
+html.dark .pz-nombre-oscuro {
+  display: block;
+}
+header img.size-10 {
+  border-radius: 10px;
+}
+/* "Preciazo Perú": la marca en un solo color; el coral vive en el logo. */
+header .text-\[var\(--brand-coral\)\],
+header .text-\[\#ff4f38\] {
+  color: var(--ap-ink) !important;
+}
+
+/* ───────────── Barra lateral ───────────── */
+aside {
+  background: var(--ap-bg) !important;
+  border-right: 0 !important;
+  box-shadow: none !important;
+}
+@media (max-width: 1023px) {
+  /* En celular la barra se abre encima del contenido: ahí sí es una hoja con material. */
+  aside {
+    background: var(--ap-glass) !important;
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18) !important;
+  }
+  /* Menú cerrado (fuera de la pantalla): sin sombra, que se asomaba como un brillo en el borde. */
+  aside.-translate-x-full {
+    box-shadow: none !important;
+  }
+}
+aside button,
+aside a {
+  border-radius: 10px !important;
+}
+/* Sección activa: relleno gris y texto en tinta (no un bloque azul marino). */
+.bg-\[\#12213a\] {
+  background: var(--ap-fill) !important;
+  color: var(--ap-ink) !important;
+  box-shadow: none !important;
+}
+.bg-\[\#12213a\] svg {
+  color: var(--ap-blue);
+}
+.hover\:bg-\[\#1d3152\]:hover,
+.hover\:bg-\[var\(--brand-navy-soft\)\]:hover {
+  background: var(--ap-fill) !important;
+}
+aside [class*="emerald"] {
+  background: var(--ap-surface) !important;
+  border-color: transparent !important;
+}
+
+/* ───────────── Portada: titular y buscador ───────────── */
+section.bg-\[var\(--brand-navy\)\] {
+  background: transparent !important;
+  color: var(--ap-ink) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  text-align: center;
+  padding-top: clamp(28px, 6vw, 72px) !important;
+  padding-bottom: clamp(20px, 4vw, 44px) !important;
+}
+section.bg-\[var\(--brand-navy\)\] h1 {
+  margin-inline: auto;
+  max-width: 16ch;
+  font-size: clamp(2.125rem, 5.2vw, 3.5rem) !important;
+  line-height: 1.07 !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.035em !important;
+}
+/* Sin una frase resaltada en color dentro del titular. */
+section.bg-\[var\(--brand-navy\)\] h1 span {
+  color: inherit !important;
+}
+section.bg-\[var\(--brand-navy\)\] p,
+section.bg-\[var\(--brand-navy\)\] label,
+section.bg-\[var\(--brand-navy\)\] :not(button):not(a)[class*="text-white"] {
+  color: var(--ap-ink-2) !important;
+}
+/* Ayuda bajo el buscador: discreta. */
+section.bg-\[var\(--brand-navy\)\] p {
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+}
+/* Subtítulo: el párrafo que sigue al titular. */
+section.bg-\[var\(--brand-navy\)\] h1 + p {
+  margin-inline: auto;
+  max-width: 46ch;
+  font-size: clamp(1.0625rem, 1.6vw, 1.3125rem);
+  line-height: 1.4;
+  letter-spacing: -0.016em;
+}
+section.bg-\[var\(--brand-navy\)\] form,
+section.bg-\[var\(--brand-navy\)\] form + p,
+section.bg-\[var\(--brand-navy\)\] label {
+  margin-inline: auto;
+  max-width: 720px;
+}
+section.bg-\[var\(--brand-navy\)\] label {
+  display: block;
+  text-align: center;
+}
+
+/* El buscador: la pieza principal. Una píldora con material que "flota" sobre la página. */
+section.bg-\[var\(--brand-navy\)\] .rounded-2xl.border {
+  background: var(--ap-surface) !important;
+  border: 1px solid var(--ap-glass-line) !important;
+  border-radius: 28px !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 32px rgba(0, 0, 0, 0.08) !important;
+  padding: 8px !important;
+  text-align: left;
+}
+@media (min-width: 640px) {
+  section.bg-\[var\(--brand-navy\)\] .rounded-2xl.border {
+    border-radius: 999px !important;
+    padding: 7px 7px 7px 10px !important;
+  }
+}
+section.bg-\[var\(--brand-navy\)\] .rounded-2xl.border:focus-within {
+  border-color: var(--ap-blue) !important;
+  box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.18), 0 12px 32px rgba(0, 0, 0, 0.08) !important;
+}
+section.bg-\[var\(--brand-navy\)\] input {
+  font-size: 1.1875rem !important;
+  letter-spacing: -0.016em;
+  color: var(--ap-ink) !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+section.bg-\[var\(--brand-navy\)\] input::placeholder {
+  color: #86868b;
+}
+section.bg-\[var\(--brand-navy\)\] .rounded-2xl.border > * {
+  background: transparent;
+}
+
+/* ───────────── Botones: píldoras, un solo color de acción ───────────── */
+.bg-\[var\(--brand-coral\)\] {
+  background: var(--ap-blue) !important;
+  color: #fff !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+section.bg-\[var\(--brand-navy\)\] .bg-\[var\(--brand-coral\)\],
+section.bg-\[var\(--brand-navy\)\] .bg-\[var\(--brand-coral\)\] * {
+  color: #fff !important;
+}
+.hover\:bg-\[var\(--brand-coral-hover\)\]:hover {
+  background: var(--ap-blue-hover) !important;
+}
+.active\:bg-\[var\(--brand-coral-active\)\]:active {
+  background: var(--ap-blue-press) !important;
+}
+.border-\[var\(--brand-coral\)\] {
+  border-color: var(--ap-blue) !important;
+}
+/* Botones secundarios (contorno o gris): relleno gris suave, sin borde. */
+main article button.inline-flex,
+main button[data-slot="button"][class*="border"]:not([class*="brand-coral"]) {
+  border-radius: 999px !important;
+}
+main article button.inline-flex:not([class*="brand-coral"]) {
+  background: var(--ap-fill) !important;
+  border-color: transparent !important;
+  color: var(--ap-ink) !important;
+  box-shadow: none !important;
+}
+main article a.inline-flex {
+  border-radius: 999px !important;
+}
+/* Acciones de la tarjeta: «Ir» ocupa toda la fila (acción principal, abre la tienda);
+   «Detalles» y «Monitorear» comparten la fila de abajo como acciones secundarias. */
+.pz-acciones > .pz-ir {
+  grid-column: 1 / -1;
+  gap: 6px;
+  font-size: 0.875rem !important;
+  min-height: 44px !important;
+}
+.pz-acciones > :last-child:nth-child(2) {
+  grid-column: 1 / -1;
+}
+.pz-acciones > .pz-detalles,
+.pz-acciones > button {
+  min-height: 40px !important;
+}
+main article a.pz-detalles {
+  background: var(--ap-fill) !important;
+  border-color: transparent !important;
+  color: var(--ap-ink) !important;
+  box-shadow: none !important;
+  text-decoration: none;
+}
+main article a.pz-detalles:hover,
+main article .pz-acciones > button:hover {
+  background: var(--ap-fill-hover, rgba(120,120,128,0.2)) !important;
+}
+.pz-acciones > * {
+  transition: background-color 180ms ease, transform 100ms ease-out;
+}
+/* Respuesta al presionar, inmediata (Apple: feedback en el toque, no al soltar). */
+button:not(:disabled):active,
+a.inline-flex:active,
+[role="button"]:active {
+  transform: scale(0.97);
+  transition: transform 100ms ease-out;
+}
+
+/* Desplegables y campos de filtro. */
+main button[role="combobox"],
+main [data-slot="select-trigger"],
+main input[type="number"] {
+  border-radius: 10px !important;
+  background: var(--ap-surface) !important;
+  border-color: var(--ap-line) !important;
+  box-shadow: none !important;
+}
+[role="listbox"],
+[data-slot="select-content"],
+[data-radix-popper-content-wrapper] > * {
+  border-radius: 14px !important;
+  border-color: var(--ap-glass-line) !important;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.14) !important;
+}
+
+/* Fila de tiendas: píldoras limpias. */
+button.rounded-full.border.h-13 {
+  background: var(--ap-surface) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* ───────────── Secciones de resultados ───────────── */
+/* Los contenedores grandes no llevan borde ni sombra: el gris del fondo ya separa. */
+main section.rounded-2xl.border {
+  border-color: transparent !important;
+  box-shadow: none !important;
+  border-radius: 22px !important;
+}
+main section.rounded-2xl.border .border-b,
+main section.rounded-2xl.border .border-t {
+  border-color: var(--ap-bg) !important;
+}
+/* Resumen (productos, tiendas, mejor precio): números grandes y limpios. */
+main .bg-emerald-50 {
+  background: var(--ap-green-soft) !important;
+}
+main .text-emerald-700,
+main .text-emerald-600,
+main .text-emerald-800 {
+  color: var(--ap-green) !important;
+}
+main .bg-emerald-50\/60,
+main .bg-emerald-50\/70,
+main .bg-emerald-50\/40 {
+  background: var(--ap-green-soft) !important;
+}
+
+/* ───────────── Tarjetas de producto ───────────── */
+main article.rounded-xl {
+  border-color: transparent !important;
+  border-radius: 18px !important;
+  box-shadow: none !important;
+  background: var(--ap-surface) !important;
+}
+/* Dentro de la sección blanca, las tarjetas se separan por un fondo gris muy suave. */
+main section article.rounded-xl {
+  background: #fbfbfd !important;
+}
+html.dark main section article.rounded-xl {
+  background: #242426 !important;
+}
+/* Sin elevación al pasar el cursor (efecto genérico); el foco y el toque sí responden. */
+main article.rounded-xl:hover {
+  transform: none !important;
+  box-shadow: none !important;
+}
+/* La tarjeta con el mejor precio: un anillo verde fino, sin relleno. */
+main article.rounded-xl[class*="ring-emerald"],
+main article.rounded-xl[class*="border-emerald"] {
+  box-shadow: 0 0 0 2px var(--ap-green) !important;
+}
+/* Imagen del producto sobre blanco, sin marco. */
+main article .aspect-square,
+main article [class*="aspect-"] {
+  border: 0 !important;
+  border-radius: 14px !important;
+  background: #fff !important;
+}
+/* Recuadro del precio: sin caja, el precio manda. */
+main article .rounded-lg.border.p-2 {
+  background: transparent !important;
+  border-color: transparent !important;
+  padding-inline: 2px !important;
+}
+main article p[class*="text-lg"],
+main article p[class*="text-xl"],
+main article p[class*="text-2xl"],
+main article span[class*="text-lg"],
+main article span[class*="text-xl"] {
+  font-weight: 600 !important;
+  letter-spacing: -0.022em;
+  color: var(--ap-ink);
+}
+main article h3 {
+  font-weight: 600 !important;
+  letter-spacing: -0.016em;
+}
+
+/* Insignias: "Mejor precio" en verde suave y descuentos en naranja (como "Ahorra" de Apple). */
+main [class*="bg-emerald-600"],
+main [class*="bg-emerald-500"] {
+  background: var(--ap-green-soft) !important;
+  color: var(--ap-green) !important;
+  font-weight: 600;
+}
+main [class*="bg-rose-50"],
+main [class*="bg-red-50"],
+main [class*="bg-rose-100"] {
+  background: var(--ap-orange-soft) !important;
+  color: var(--ap-orange) !important;
+  border-color: transparent !important;
+}
+main [class*="text-rose-"],
+main [class*="text-red-6"],
+main [class*="text-red-7"] {
+  color: var(--ap-orange) !important;
+}
+main [class*="bg-sky-100"],
+main [class*="bg-violet-50"],
+main [class*="bg-teal-50"] {
+  background: var(--ap-fill) !important;
+  color: var(--ap-ink) !important;
+}
+
+/* Bloque "Comparar el mismo producto entre tiendas" y similares en verde → neutros. */
+main [class*="border-emerald-"]:not(article) {
+  border-color: transparent !important;
+}
+
+/* ───────────── Ficha de producto (producto.html) ───────────── */
+.ficha-hero,
+.price-card {
+  border-radius: 22px;
+}
+
+/* ───────────── Accesibilidad ───────────── */
+:focus-visible {
+  outline: 3px solid rgba(0, 113, 227, 0.55);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-transparency: reduce) {
+  header.sticky,
+  aside {
+    background: var(--ap-surface) !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-contrast: more) {
+  :root {
+    --ap-ink-2: #3a3a3c;
+    --ap-glass: #ffffff;
+    --ap-glass-line: #6e6e73;
+  }
+  main article.rounded-xl {
+    border: 1px solid var(--ap-line) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button:not(:disabled):active,
+  a.inline-flex:active,
+  [role="button"]:active {
+    transform: none;
+  }
+}
+
+/* ───────────── Grises y verdes fijos del diseño anterior ───────────── */
+/* Bloques de apoyo (p. ej. "Precio que deseas comparar"): gris de sistema, no azul marino. */
+.bg-slate-50,
+.bg-slate-50\/70,
+.bg-slate-100 {
+  background-color: var(--ap-bg) !important;
+}
+html.dark .bg-slate-50,
+html.dark .bg-slate-50\/70,
+html.dark .bg-slate-100 {
+  background-color: var(--ap-fill) !important;
+}
+.border-slate-100,
+.border-slate-200,
+.border-slate-200\/90 {
+  border-color: var(--ap-line) !important;
+}
+html.dark .border-slate-100,
+html.dark .border-slate-200,
+html.dark .border-slate-200\/90 {
+  border-color: var(--ap-line) !important;
+}
+/* Chip "19 tiendas activas" y otros verdes: el verde de sistema, legible en claro y oscuro. */
+.bg-emerald-50 {
+  background-color: var(--ap-green-soft) !important;
+}
+.border-emerald-200 {
+  border-color: transparent !important;
+}
+.text-emerald-700,
+.text-emerald-800 {
+  color: var(--ap-green) !important;
+}
+
+/* ───────────── Portada (public/portada.js) ───────────── */
+html[data-busqueda] #pz-portada,
+html:not([data-busqueda]) section[data-pz-vacio] {
+  display: none !important;
+}
+/* Encabezado: titular en dos líneas, grande y compacto. */
+section.bg-\[var\(--brand-navy\)\] h1 {
+  max-width: none !important;
+  font-size: clamp(2.5rem, 6.6vw, 4.75rem) !important;
+  line-height: 1.04 !important;
+  letter-spacing: -0.04em !important;
+}
+section.bg-\[var\(--brand-navy\)\] h1 + p {
+  margin-top: 18px !important;
+  max-width: 50ch !important;
+  text-wrap: balance;
+}
+/* Fondo del encabezado: dos luces suaves (azul de acción y verde de ahorro), sin movimiento. */
+section.bg-\[var\(--brand-navy\)\] {
+  position: relative;
+  isolation: isolate;
+  overflow: visible !important;
+}
+section.bg-\[var\(--brand-navy\)\]::before {
+  content: "";
+  position: absolute;
+  inset: -40px 0 -120px;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(42% 46% at 26% 18%, rgba(0, 113, 227, 0.16), transparent 70%),
+    radial-gradient(38% 42% at 78% 30%, rgba(48, 177, 88, 0.15), transparent 72%),
+    radial-gradient(30% 30% at 52% 70%, rgba(94, 92, 230, 0.08), transparent 70%);
+  filter: blur(8px);
+}
+html.dark section.bg-\[var\(--brand-navy\)\]::before {
+  background:
+    radial-gradient(42% 46% at 26% 18%, rgba(41, 151, 255, 0.22), transparent 70%),
+    radial-gradient(38% 42% at 78% 30%, rgba(48, 209, 88, 0.16), transparent 72%),
+    radial-gradient(30% 30% at 52% 70%, rgba(94, 92, 230, 0.14), transparent 70%);
+}
+/* La segunda línea del titular lleva el degradado: del azul de acción al verde del ahorro. */
+section.bg-\[var\(--brand-navy\)\] h1 span.pz-grad {
+  background: linear-gradient(92deg, #0071e3 0%, #1a8fd8 38%, #22a06b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+  padding-bottom: 0.06em;
+}
+html.dark section.bg-\[var\(--brand-navy\)\] h1 span.pz-grad {
+  background-image: linear-gradient(92deg, #2997ff 0%, #40b4ff 40%, #30d158 100%);
+}
+@media (prefers-contrast: more) {
+  section.bg-\[var\(--brand-navy\)\] h1 span.pz-grad {
+    background: none;
+    color: inherit !important;
+    -webkit-text-fill-color: currentColor;
+  }
+}
+#pz-portada {
+  margin: 0 auto clamp(32px, 5vw, 64px);
+  max-width: 1180px;
+}
+.pz-block {
+  margin-top: clamp(52px, 7vw, 96px);
+}
+
+/* Sugerencias bajo el buscador */
+.pz-popular {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin: 2px auto 0;
+  max-width: 760px;
+}
+.pz-popular-label {
+  width: 100%;
+  text-align: center;
+  font-size: 0.8125rem;
+  color: var(--ap-ink-2);
+  margin-bottom: 2px;
+}
+.pz-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--ap-surface);
+  color: var(--ap-ink);
+  font-size: 0.875rem;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  transition: background-color 180ms ease, transform 100ms ease-out;
+}
+.pz-chip:hover {
+  background: var(--ap-fill);
+}
+
+/* Garantías: tres hechos breves con ícono */
+.pz-trust {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 32px;
+  margin: 28px auto 0;
+  padding: 0;
+  list-style: none;
+}
+.pz-trust li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  color: var(--ap-ink-2);
+}
+.pz-trust-icon {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  color: var(--ap-ink);
+}
+.pz-trust-icon svg,
+.pz-cat-icon svg,
+.pz-arrow-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Comparación en vivo: la pieza principal del encabezado */
+.pz-live {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 56px);
+  max-width: 1060px;
+  margin: clamp(36px, 5vw, 60px) auto 0;
+  padding: clamp(22px, 4vw, 48px);
+  border-radius: 30px;
+  background: var(--ap-surface);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 24px 60px -24px rgba(0, 40, 90, 0.18);
+}
+html.dark .pz-live {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+.pz-live-media {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1;
+  max-width: 380px;
+  width: 100%;
+  margin-inline: auto;
+  border-radius: 22px;
+  background: #fff;
+  overflow: hidden;
+}
+.pz-live[aria-busy] .pz-live-media {
+  background: var(--ap-bg);
+}
+.pz-live-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 6%;
+  transition: opacity 260ms ease, transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pz-live-media.is-loading img {
+  opacity: 0;
+  transform: scale(0.96);
+}
+/* Pestañas de la comparación en vivo: control segmentado */
+.pz-live-tabs {
+  display: flex;
+  gap: 2px;
+  width: max-content;
+  max-width: 100%;
+  margin-bottom: 18px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--ap-bg);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.pz-live-tabs::-webkit-scrollbar {
+  display: none;
+}
+.pz-live-tab {
+  flex: none;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ap-ink-2);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 200ms ease, color 200ms ease, box-shadow 200ms ease;
+}
+.pz-live-tab:hover {
+  color: var(--ap-ink);
+}
+.pz-live-tab[aria-selected="true"] {
+  background: var(--ap-surface);
+  color: var(--ap-ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+}
+html.dark .pz-live-tab[aria-selected="true"] {
+  background: #3a3a3c;
+}
+.pz-live-tab:focus-visible {
+  outline: 3px solid rgba(0, 113, 227, 0.55);
+  outline-offset: 1px;
+}
+.pz-live-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8125rem;
+  color: var(--ap-ink-2);
+}
+.pz-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ap-green);
+  box-shadow: 0 0 0 0 rgba(36, 138, 61, 0.45);
+  animation: pz-pulse 2.4s ease-out infinite;
+}
+.pz-live[aria-busy] .pz-live-dot {
+  background: var(--ap-ink-2);
+  animation: none;
+}
+@keyframes pz-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(36, 138, 61, 0.45); }
+  70%, 100% { box-shadow: 0 0 0 8px rgba(36, 138, 61, 0); }
+}
+.pz-live-title {
+  margin-top: 8px;
+  font-size: clamp(1.5rem, 2.6vw, 2.125rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--ap-ink);
+}
+.pz-live-list {
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pz-live-row {
+  display: grid;
+  grid-template-columns: minmax(92px, 9.5rem) minmax(60px, 1fr) 5.75rem;
+  align-items: center;
+  gap: 14px;
+  min-height: 48px;
+  border-top: 1px solid var(--ap-bg);
+}
+.pz-live-row:first-child {
+  border-top: 0;
+}
+.pz-live-row.is-placeholder {
+  min-height: 0;
+  height: 14px;
+  margin: 15px 0;
+  border: 0;
+  border-radius: 7px;
+  background: var(--ap-bg);
+}
+.pz-live-store {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 0.9375rem;
+  color: var(--ap-ink);
+}
+.pz-live-store-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pz-live-tag {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ap-green);
+}
+.pz-live-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--ap-bg);
+  overflow: hidden;
+}
+.pz-live-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: #c7c7cc;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pz-live-bar > span.is-in {
+  transform: scaleX(1);
+}
+html.dark .pz-live-bar > span {
+  background: #48484a;
+}
+.pz-live-row.is-best .pz-live-bar > span {
+  background: var(--ap-green);
+}
+.pz-live-price {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  text-align: right;
+  color: var(--ap-ink);
+  white-space: nowrap;
+}
+.pz-live-row.is-best .pz-live-price {
+  color: var(--ap-green);
+}
+.pz-live-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+  margin-top: 22px;
+}
+.pz-live-saving {
+  font-size: 0.875rem;
+  color: var(--ap-ink-2);
+  max-width: 34ch;
+}
+.pz-live-saving strong {
+  display: inline-block;
+  margin-right: 2px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(36, 138, 61, 0.12);
+  color: var(--ap-green);
+  font-weight: 600;
+}
+html.dark .pz-live-saving strong {
+  background: rgba(48, 209, 88, 0.16);
+}
+.pz-live-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--ap-blue);
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 180ms ease, transform 100ms ease-out;
+}
+.pz-live-cta:hover {
+  background: var(--ap-blue-hover);
+}
+
+/* Encabezados de sección */
+.pz-section-head {
+  margin-bottom: 20px;
+}
+.pz-head-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.pz-section-title {
+  font-size: clamp(1.625rem, 3vw, 2.25rem);
+  font-weight: 600;
+  letter-spacing: -0.028em;
+  line-height: 1.1;
+  color: var(--ap-ink);
+}
+.pz-section-sub {
+  margin-top: 6px;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  color: var(--ap-ink-2);
+  max-width: 60ch;
+}
+
+/* Categorías */
+.pz-cats {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 12px;
+}
+.pz-cat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 6px 14px;
+  border-radius: 20px;
+  background: var(--ap-surface);
+  color: var(--ap-ink);
+  text-decoration: none;
+  transition: background-color 180ms ease, transform 100ms ease-out;
+}
+.pz-cat:hover {
+  background: var(--ap-fill);
+}
+.pz-cat-icon {
+  display: inline-flex;
+  width: 52px;
+  height: 52px;
+  padding: 12px;
+  border-radius: 50%;
+  color: var(--tint, var(--ap-ink));
+  background: color-mix(in srgb, var(--tint, #888) 12%, transparent);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms ease;
+}
+html.dark .pz-cat-icon {
+  color: color-mix(in srgb, var(--tint, #fff) 55%, #fff);
+  background: color-mix(in srgb, var(--tint, #888) 26%, transparent);
+}
+@media (hover: hover) {
+  .pz-cat:hover .pz-cat-icon {
+    transform: translateY(-2px) scale(1.06);
+    background: color-mix(in srgb, var(--tint, #888) 18%, transparent);
+  }
+}
+.pz-cat-label {
+  font-size: 0.8125rem;
+  line-height: 1.25;
+  text-align: center;
+  letter-spacing: -0.005em;
+}
+@media (max-width: 1180px) {
+  .pz-cats {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    margin-inline: -12px;
+    padding: 2px 12px 8px;
+    scrollbar-width: none;
+  }
+  .pz-cats::-webkit-scrollbar {
+    display: none;
+  }
+  .pz-cat {
+    flex: 0 0 108px;
+    scroll-snap-align: start;
+  }
+}
+
+/* Carrusel "Comparados hoy" */
+.pz-arrows {
+  display: flex;
+  gap: 10px;
+  flex: none;
+}
+.pz-arrow {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ap-fill);
+  color: var(--ap-ink);
+  transition: background-color 180ms ease, opacity 180ms ease, transform 100ms ease-out;
+}
+.pz-arrow:hover:not(:disabled) {
+  background: var(--ap-line);
+}
+.pz-arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.pz-arrow-icon {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+}
+.pz-track {
+  display: grid;
+  grid-auto-flow: column;
+  /* Tres tarjetas y un borde de la cuarta: indica que hay más. */
+  grid-auto-columns: calc((100% - 3 * 20px) / 3.25);
+  gap: 20px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 2px;
+  padding: 2px 2px 14px;
+  scrollbar-width: none;
+}
+.pz-track::-webkit-scrollbar {
+  display: none;
+}
+.pz-track:focus-visible {
+  outline: 3px solid rgba(0, 113, 227, 0.55);
+  outline-offset: 4px;
+  border-radius: 24px;
+}
+@media (max-width: 1100px) {
+  .pz-track {
+    grid-auto-columns: calc((100% - 20px) / 2.2);
+  }
+}
+.pz-tile {
+  display: flex;
+  flex-direction: column;
+  padding: 22px 22px 24px;
+  border-radius: 24px;
+  background: var(--ap-surface);
+  color: var(--ap-ink);
+  text-decoration: none;
+  scroll-snap-align: start;
+  transition: transform 100ms ease-out;
+}
+.pz-tile:focus-visible,
+.pz-cat:focus-visible,
+.pz-chip:focus-visible,
+.pz-live-cta:focus-visible {
+  outline: 3px solid rgba(0, 113, 227, 0.55);
+  outline-offset: 3px;
+}
+.pz-tile-media {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  margin-bottom: 18px;
+  border-radius: 16px;
+  background: #fff;
+  overflow: hidden;
+}
+.pz-tile-media {
+  position: relative;
+}
+.pz-tile-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--ap-green);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 4px 12px -4px rgba(36, 138, 61, 0.55);
+}
+@media (hover: hover) {
+  .pz-tile .pz-tile-media img {
+    transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .pz-tile:hover .pz-tile-media img {
+    transform: scale(1.04);
+  }
+}
+.pz-tile[aria-busy] .pz-tile-media {
+  background: var(--ap-bg);
+}
+.pz-tile-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 10px;
+}
+.pz-tile-name {
+  font-size: 1.3125rem;
+  font-weight: 600;
+  letter-spacing: -0.022em;
+  line-height: 1.2;
+}
+.pz-tile-detail {
+  margin-top: 2px;
+  font-size: 0.875rem;
+  color: var(--ap-ink-2);
+}
+.pz-tile-price {
+  margin-top: 14px;
+  font-size: 1.1875rem;
+  font-weight: 600;
+  letter-spacing: -0.018em;
+}
+.pz-tile[aria-busy] .pz-tile-price {
+  font-weight: 400;
+  font-size: 0.9375rem;
+  color: var(--ap-ink-2);
+}
+.pz-tile-meta {
+  margin-top: 4px;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--ap-ink-2);
+}
+.pz-tile-saving {
+  margin-top: 4px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ap-orange);
+}
+.pz-tile-link {
+  margin-top: auto;
+  padding-top: 16px;
+  font-size: 0.9375rem;
+  color: var(--ap-blue-text);
+}
+.pz-tile:hover .pz-tile-link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Respuesta al presionar */
+.pz-chip:active,
+.pz-cat:active,
+.pz-arrow:active:not(:disabled),
+.pz-live-cta:active {
+  transform: scale(0.97);
+}
+.pz-tile:active {
+  transform: scale(0.98);
+}
+
+/* Celular */
+@media (max-width: 639px) {
+  section.bg-\[var\(--brand-navy\)\] h1 + p {
+    font-size: 1rem !important;
+    max-width: 32ch !important;
+  }
+  .pz-popular {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    margin-inline: -12px;
+    padding: 2px 12px 6px;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 24px), transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 24px), transparent 100%);
+  }
+  .pz-popular::-webkit-scrollbar {
+    display: none;
+  }
+  .pz-popular-label {
+    display: none;
+  }
+  .pz-popular .pz-chip {
+    min-height: 44px;
+    flex: none;
+    white-space: nowrap;
+  }
+  .pz-trust {
+    flex-direction: column;
+    align-items: flex-start;
+    width: fit-content;
+    gap: 10px;
+  }
+  .pz-live {
+    grid-template-columns: 1fr;
+    border-radius: 26px;
+  }
+  .pz-live-media {
+    max-width: 240px;
+  }
+  .pz-live-row {
+    grid-template-columns: minmax(84px, 1fr) minmax(40px, 0.8fr) 5.25rem;
+    gap: 10px;
+  }
+  .pz-live-cta {
+    width: 100%;
+    justify-content: center;
+  }
+  .pz-arrows {
+    display: none;
+  }
+  .pz-track {
+    grid-auto-columns: 80%;
+    gap: 14px;
+    margin-inline: -12px;
+    padding: 2px 12px 12px;
+    scroll-padding-inline: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pz-live-dot {
+    animation: none;
+  }
+  .pz-live-bar > span,
+  .pz-live-media img,
+  .pz-cat-icon,
+  .pz-tile .pz-tile-media img {
+    transition: none !important;
+  }
+  .pz-cat:hover .pz-cat-icon,
+  .pz-tile:hover .pz-tile-media img,
+  .pz-live-media.is-loading img {
+    transform: none !important;
+  }
+  .pz-chip:active,
+  .pz-cat:active,
+  .pz-arrow:active:not(:disabled),
+  .pz-live-cta:active,
+  .pz-tile:active {
+    transform: none;
+  }
+}
+html.dark .pz-tile-badge {
+  background: #248a3d;
+}
+/* Tarjetas angostas (celular, dos columnas): «Monitorear» sin campana para que el texto quepa. */
+@media (max-width: 639px) {
+  .pz-acciones > button svg {
+    display: none;
+  }
+  .pz-acciones > .pz-detalles,
+  .pz-acciones > button {
+    padding-inline: 4px !important;
+    white-space: nowrap !important;
+    min-width: 0;
+  }
+}
+/* Las pestañas no deben ensanchar la tarjeta: se desplazan dentro de su columna. */
+.pz-live-body,
+.pz-live-media {
+  min-width: 0;
+}
+.pz-live {
+  max-width: min(1060px, 100%);
+}
+/* Enlace de contacto en la Política de privacidad */
+[role="dialog"] a[href^="mailto:"] {
+  color: var(--ap-blue, #0071e3);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+/* Enlaces legales de la barra lateral: en una línea cada uno (Sora es ancha). */
+aside [data-slot="dialog-trigger"],
+aside a.pz-terminos {
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  letter-spacing: -0.01em;
+}
+aside a.pz-terminos svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+/* ───────────── Cuenta (public/cuenta.js) ───────────── */
+.pz-cuenta {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.pz-login {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px 0 12px;
+  border: 1px solid var(--ap-line);
+  border-radius: 999px;
+  background: var(--ap-surface);
+  color: var(--ap-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 180ms ease, transform 100ms ease-out;
+}
+.pz-login:hover { background: var(--ap-fill); }
+.pz-login:active { transform: scale(0.97); }
+.pz-login svg { flex: none; }
+.pz-login-short { display: none; }
+@media (max-width: 639px) {
+  .pz-login { padding: 0 12px 0 10px; }
+  .pz-login-long { display: none; }
+  .pz-login-short { display: inline; }
+}
+.pz-avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 100ms ease-out;
+}
+.pz-avatar:active { transform: scale(0.95); }
+.pz-avatar img,
+.pz-avatar-letter {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 2px var(--ap-surface), 0 0 0 3px var(--ap-line);
+}
+.pz-avatar-letter {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #0071e3, #22a06b);
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+.pz-login:focus-visible,
+.pz-avatar:focus-visible,
+.pz-menu-item:focus-visible {
+  outline: 3px solid rgba(0, 113, 227, 0.5);
+  outline-offset: 2px;
+}
+.pz-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 60;
+  width: min(300px, calc(100vw - 24px));
+  padding: 8px;
+  border-radius: 18px;
+  background: var(--ap-surface);
+  box-shadow: 0 0 0 1px var(--ap-line), 0 18px 40px -12px rgba(0, 0, 0, 0.28);
+  transform-origin: top right;
+  animation: pz-menu-in 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pz-menu[hidden] { display: none; }
+@keyframes pz-menu-in {
+  from { opacity: 0; transform: scale(0.96) translateY(-4px); }
+}
+.pz-menu-head { padding: 10px 12px 6px; }
+.pz-menu-name {
+  margin: 0;
+  color: var(--ap-ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.pz-menu-email {
+  margin: 2px 0 0;
+  color: var(--ap-ink-2);
+  font-size: 0.8125rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pz-menu-note {
+  margin: 4px 12px 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--ap-line);
+  color: var(--ap-ink-2);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+.pz-menu-item {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ap-ink);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+.pz-menu-item:hover { background: var(--ap-fill); }
+.pz-menu-item.is-danger { color: #d70015; }
+html.dark .pz-menu-item.is-danger { color: #ff6961; }
+.pz-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 100;
+  max-width: min(460px, calc(100vw - 32px));
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: #1d1d1f;
+  color: #f5f5f7;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  transition: opacity 220ms ease, transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pz-toast.is-in { opacity: 1; transform: translate(-50%, 0); }
+html.dark .pz-toast { background: #f5f5f7; color: #1d1d1f; }
+@media (prefers-reduced-motion: reduce) {
+  .pz-menu { animation: none; }
+  .pz-toast { transition: opacity 200ms ease; transform: translate(-50%, 0); }
+}
+/* En celular la cabecera es angosta: la etiqueta de tiendas activas cede su lugar. */
+@media (max-width: 479px) {
+  header .ml-auto { gap: 6px; }
+}

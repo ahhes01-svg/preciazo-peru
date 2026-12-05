@@ -25,6 +25,12 @@ const PATCHES = [
   ['identificación en el servidor',
     'function Im(e,t){return t.filter(t=>$p(e,t.title)).map(t=>({...t,..._m(e,t)}))}',
     'var __OPN={bitel:`Bitel`,claro:`Claro`,entel:`Entel`,movistar:`Movistar`};function Im(e,t){let __ids=new Set;return t.filter(t=>t.id==null||!__ids.has(t.id)&&__ids.add(t.id)).filter(t=>t.engine?!0:$p(e,t.title)).map(t=>t.engine?t:({...t,..._m(e,t)}))}'],
+  // Encabezado de la portada: titular en dos líneas y descripción visible también en celular.
+  // El mismo texto está en public/index.html (HTML ya dibujado); deben coincidir para que React no
+  // vuelva a dibujar la página al hidratarla.
+  ['titular de la portada',
+    'children:[`Encuentra el `,(0,G.jsx)(`span`,{className:`text-[#ff806e]`,children:`mejor precio`}),` del producto que buscas`]}),(0,G.jsx)(`p`,{className:`mt-4 hidden max-w-[760px] text-base leading-7 text-slate-300 sm:block`,children:`Comparamos ofertas del mismo modelo, capacidad y versión para evitar resultados equivocados.`})',
+    'children:[`El mismo producto.`,(0,G.jsx)(`br`,{}),(0,G.jsx)(`span`,{className:`pz-grad`,children:`El mejor precio.`})]}),(0,G.jsx)(`p`,{className:`mt-4 max-w-[760px] text-base leading-7 text-slate-300`,children:`Comparamos al instante las principales tiendas del Perú, modelo por modelo, para que pagues menos sin llevarte otro producto.`})'],
   // Una tienda puede devolver el mismo producto dos veces (patrocinado y normal). Con dos tarjetas de
   // igual clave React deja una tarjeta "huérfana" que seguía en pantalla en la búsqueda siguiente
   // (AirPods al buscar un iPhone). Cada lista se deja con ids únicos antes de dibujarla.
@@ -40,9 +46,17 @@ const PATCHES = [
   ['estado de "otros modelos" plegados',
     '[_,v]=(0,h.useState)(!1),',
     '[_,v]=(0,h.useState)(!1),[__open,__setOpen]=(0,h.useState)(!1),'],
-  ['botón Ver abre la ficha del producto',
+  // Acciones de la tarjeta: «Ir» (tienda, acción principal), «Detalles» (ficha comparada) y
+  // «Monitorear». El orden y el ancho se ajustan en public/tema-apple.css (.pz-acciones).
+  ['acciones de la tarjeta: Ir y Detalles',
     "(0,G.jsxs)(`a`,{href:e.url,target:`_blank`,rel:`noreferrer`,\"aria-label\":`Ver ${e.title} en ${e.store}`,children:[(0,G.jsx)(H,{className:`size-3.5 shrink-0`}),(0,G.jsx)(`span`,{className:`sm:hidden`,children:`Ver`}),(0,G.jsxs)(`span`,{className:`hidden sm:inline`,children:[`Ver en `,e.store]})]})",
-    "(0,G.jsx)(`a`,e.engine&&e.detailQuery?{href:`/producto?q=${encodeURIComponent(e.detailQuery)}&id=${encodeURIComponent(e.id)}&from=${encodeURIComponent(new URL(location.href).searchParams.get(`q`)||``)}`,\"aria-label\":`Ver ficha y comparación de ${e.title}`,children:`Ver`}:{href:e.url,target:`_blank`,rel:`noreferrer`,\"aria-label\":`Ver ${e.title} en ${e.store}`,children:`Ver`})"],
+    "(0,G.jsxs)(`a`,{href:e.url,target:`_blank`,rel:`noreferrer`,\"aria-label\":`Ir a ${e.store} para ver ${e.title} (abre otra pestaña)`,children:[`Ir`,(0,G.jsx)(H,{className:`size-3.5 shrink-0`,\"aria-hidden\":`true`})]})}),e.engine&&e.detailQuery&&(0,G.jsx)($,{variant:`outline`,className:`pz-detalles h-auto min-h-9 whitespace-normal px-1.5 py-2 text-xs font-bold leading-4 sm:min-h-10 sm:px-2`,asChild:!0,children:(0,G.jsx)(`a`,{href:`/producto?q=${encodeURIComponent(e.detailQuery)}&id=${encodeURIComponent(e.id)}&from=${encodeURIComponent(new URL(location.href).searchParams.get(`q`)||``)}`,\"aria-label\":`Detalles y comparación de ${e.title}`,children:`Detalles`})"],
+  ['contenedor de acciones de la tarjeta',
+    "(0,G.jsxs)(`div`,{className:`grid grid-cols-2 gap-1.5 sm:gap-2`,children:[(0,G.jsx)($,{className:`h-auto min-h-9 whitespace-normal bg-[var(--brand-coral)]",
+    "(0,G.jsxs)(`div`,{className:`pz-acciones grid grid-cols-2 gap-1.5 sm:gap-2`,children:[(0,G.jsx)($,{className:`pz-ir h-auto min-h-9 whitespace-normal bg-[var(--brand-coral)]"],
+  ['Monitorear en todos los tamaños',
+    "(0,G.jsx)(`span`,{className:`sm:hidden`,children:`Alerta`}),(0,G.jsx)(`span`,{className:`hidden sm:inline`,children:`Monitorear`})",
+    "(0,G.jsx)(`span`,{children:`Monitorear`})"],
   ['visibilidad de variantes y alternativas',
     '(e.kind===`accessory`?_:e.priceVerified)&&(u===`all`||e.storeId===u)&&n&&r&&',
     '(e.kind===`accessory`?_:e.engine?!0:e.priceVerified)&&(u===`all`||e.storeId===u)&&n&&r&&'],
@@ -89,7 +103,17 @@ const PATCHES = [
   ['marca en la cabecera', 'children:[`PrecioAlerta `,', 'children:[`Preciazo `,'],
   ['marca en el pie', '© 2026 PrecioAlerta Perú', '© 2026 Preciazo Perú'],
   ['marca en el aviso legal', 'PrecioAlerta Perú es un comparador', 'Preciazo Perú es un comparador'],
-  ['logo', '/logo-precioalerta-peru-512.png', '/logo-preciazo-peru-512.png'],
+  ['logo', '/logo-precioalerta-peru-512.png', '/marca/icono.svg'],
+  // Nombre de la marca en la cabecera: «precia↘o» dibujado (la z es la flecha a la baja).
+  // Dos imágenes, una para cada tema; el mismo cambio está en public/index.html y producto.html.
+  ['nombre de la marca en la cabecera',
+    "(0,G.jsxs)(`p`,{className:`truncate text-[17px] font-extrabold tracking-tight`,children:[`Preciazo `,(0,G.jsx)(`span`,{className:`text-[#ff4f38]`,children:`Perú`})]})",
+    "(0,G.jsxs)(`p`,{className:`pz-marca truncate text-[17px] font-extrabold tracking-tight`,children:[(0,G.jsx)(`img`,{src:`/marca/nombre.svg`,alt:`Preciazo`,className:`pz-nombre`,width:`112`,height:`26`}),(0,G.jsx)(`img`,{src:`/marca/nombre-oscuro.svg`,alt:``,className:`pz-nombre-oscuro`,width:`112`,height:`26`})]})"],
+  // Enlace a los términos y condiciones (public/terminos.html), debajo de la política de privacidad.
+  ['enlace a términos y condiciones',
+    "children:[(0,G.jsx)(Vm,{}),(0,G.jsx)(`p`,{className:`mt-3 text-xs leading-5 text-slate-400`",
+    "children:[(0,G.jsx)(Vm,{}),(0,G.jsxs)(`a`,{href:`/terminos`,className:`pz-terminos flex min-h-10 w-full items-center gap-2 rounded-lg px-2 text-left text-sm font-semibold text-slate-600 outline-none transition-colors hover:bg-slate-100 hover:text-slate-950 focus-visible:ring-2 focus-visible:ring-[var(--brand-coral)] focus-visible:ring-offset-2`,children:[(0,G.jsxs)(`svg`,{xmlns:`http://www.w3.org/2000/svg`,width:`24`,height:`24`,viewBox:`0 0 24 24`,fill:`none`,stroke:`currentColor`,strokeWidth:`2`,strokeLinecap:`round`,strokeLinejoin:`round`,className:`size-4`,\"aria-hidden\":`true`,children:[(0,G.jsx)(`path`,{d:`M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z`}),(0,G.jsx)(`path`,{d:`M14 2v4a2 2 0 0 0 2 2h4`}),(0,G.jsx)(`path`,{d:`M10 9H8`}),(0,G.jsx)(`path`,{d:`M16 13H8`}),(0,G.jsx)(`path`,{d:`M16 17H8`})]}),` Términos y condiciones`]}),(0,G.jsx)(`p`,{className:`mt-3 text-xs leading-5 text-slate-400`"],
+
 ];
 
 let applied = 0;
@@ -102,7 +126,38 @@ for (const [name, from, to, times = 1] of PATCHES) {
   src = src.split(from).join(to);
   applied++;
 }
+// Política de privacidad: el texto vive en scripts/politica-privacidad.js y reemplaza el bloque
+// original, desde «Última actualización» hasta el final de la última sección.
+{
+  const pol = require('./politica-privacidad');
+  const start = src.indexOf('(0,G.jsx)(Rf,{children:`Última actualización');
+  const endMark = 'se muestra al inicio.`})]})]})';
+  const end = src.indexOf(endMark, start);
+  if (start < 0 || end < 0) {
+    console.error('✗ Parche "política de privacidad": no se encontró el bloque original. No se modificó nada.');
+    process.exit(1);
+  }
+  const lit = (t) => '`' + String(t).replace(/[`\\]/g, '\\$&').replace(/\$\{/g, '\\${') + '`';
+  // Un texto con el correo de contacto se arma con un enlace mailto.
+  const inline = (t) => {
+    const i = t.indexOf(pol.contacto);
+    if (i < 0) return lit(t);
+    const link = '(0,G.jsx)(`a`,{href:' + lit('mailto:' + pol.contacto) + ',className:`font-semibold underline underline-offset-2`,children:' + lit(pol.contacto) + '})';
+    return '[' + [t.slice(0, i), null, t.slice(i + pol.contacto.length)].map((x) => (x === null ? link : lit(x))).join(',') + ']';
+  };
+  const block = (b) => typeof b === 'string'
+    ? '(0,G.jsx' + (b.includes(pol.contacto) ? 's' : '') + ')(`p`,{className:`mt-1`,children:' + inline(b) + '})'
+    : '(0,G.jsx)(`ul`,{className:`mt-1 list-disc space-y-1 pl-5`,children:[' + b.lista.map((li) => '(0,G.jsx)(`li`,{children:' + lit(li) + '},' + lit(li.slice(0, 24)) + ')').join(',') + ']})';
+  const sections = pol.secciones.map((sec) =>
+    '(0,G.jsxs)(`section`,{children:[(0,G.jsx)(`h2`,{className:`font-extrabold text-slate-950`,children:' + lit(sec.titulo) + '}),' + sec.bloques.map(block).join(',') + ']})');
+  const replacement = '(0,G.jsx)(Rf,{children:' + lit('Última actualización: ' + pol.actualizada + '.') + '})]}),' +
+    '(0,G.jsxs)(`div`,{className:`space-y-5 text-sm leading-6 text-slate-600`,children:[' + sections.join(',') + ']})';
+  src = src.slice(0, start) + replacement + src.slice(end + endMark.length);
+  applied++;
+}
 // Enlaces a tiendas: siempre en otra pestaña (algunos navegadores integrados ignoran target=_blank).
 src += `\n;try{document.addEventListener('click',function(ev){var a=ev.target&&ev.target.closest&&ev.target.closest('a[href^="http"]');if(!a||a.origin===location.origin||ev.button!==0||ev.defaultPrevented)return;ev.preventDefault();window.open(a.href,'_blank','noopener')},false)}catch(e){}\n`;
 fs.writeFileSync(TARGET, src);
+// La política también como página pública (/privacidad), con el mismo texto.
+require('./privacidad-html');
 console.log(`✓ ${applied} ajustes aplicados a ${path.relative(process.cwd(), TARGET)} (original en ${path.basename(ORIGINAL)})`);

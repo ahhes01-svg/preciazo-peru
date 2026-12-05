@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Términos y condiciones · Preciazo</title>
+<meta name="description" content="Condiciones de uso de Preciazo, el comparador de precios de tiendas en línea del Perú.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/marca/icono-32.png">
+<link rel="apple-touch-icon" href="/marca/apple-touch-icon.png">
+<link rel="preload" href="/fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+  // Mismo tema que el resto del sitio (claro, oscuro o el del sistema).
+  try {
+    var t = localStorage.getItem('theme');
+    if (t === 'dark' || ((!t || t === 'system') && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+  } catch (e) {}
+</script>
+<style>
+  @font-face {
+    font-family: "Sora";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 800;
+    src: url("/fonts/sora-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+  :root {
+    --bg: #f5f5f7;
+    --surface: #ffffff;
+    --ink: #1d1d1f;
+    --ink-2: #515154;
+    --ink-3: #6e6e73;
+    --line: #d2d2d7;
+    --blue: #0066cc;
+    color-scheme: light;
+  }
+  html.dark {
+    --bg: #000000;
+    --surface: #1c1c1e;
+    --ink: #f5f5f7;
+    --ink-2: #c7c7cc;
+    --ink-3: #a1a1a6;
+    --line: #38383a;
+    --blue: #2997ff;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 400 1rem/1.65 "Sora", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    letter-spacing: -0.012em;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--blue); text-underline-offset: 2px; }
+  a:focus-visible { outline: 3px solid rgba(0, 113, 227, 0.5); outline-offset: 2px; border-radius: 4px; }
+  .top {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px max(20px, calc((100% - 760px) / 2));
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; min-height: 44px; }
+  .brand img { display: block; }
+  .brand .word { height: 24px; width: auto; }
+  .brand .word-dark, html.dark .brand .word-light { display: none; }
+  html.dark .brand .word-dark { display: block; }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 180ms ease;
+  }
+  .back:hover { background: color-mix(in srgb, var(--surface) 80%, var(--line)); }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 20px 80px; }
+  h1 {
+    margin: 0;
+    font-size: clamp(2rem, 6vw, 3rem);
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    font-weight: 700;
+  }
+  .updated { margin: 12px 0 0; color: var(--ink-3); font-size: 0.9375rem; }
+  .intro {
+    margin: 28px 0 0;
+    padding: 22px 24px;
+    border-radius: 20px;
+    background: var(--surface);
+    color: var(--ink-2);
+  }
+  .intro strong { color: var(--ink); }
+  section { margin-top: 36px; }
+  h2 { margin: 0 0 8px; font-size: 1.1875rem; line-height: 1.3; letter-spacing: -0.02em; font-weight: 700; }
+  p, li { color: var(--ink-2); }
+  p { margin: 8px 0 0; }
+  ul { margin: 8px 0 0; padding-left: 1.25rem; }
+  li + li { margin-top: 6px; }
+  .contact { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 0.9375rem; }
+  @media (max-width: 480px) {
+    .back { padding: 0 12px; }
+    main { padding-top: 32px; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/" aria-label="Preciazo, ir al inicio">
+    <img src="/marca/icono.svg" alt="" width="36" height="36">
+    <img class="word word-light" src="/marca/nombre.svg" alt="" width="104" height="24">
+    <img class="word word-dark" src="/marca/nombre-oscuro.svg" alt="" width="104" height="24">
+  </a>
+  <a class="back" href="/">Volver a comparar</a>
+</header>
+
+<main>
+  <h1>Términos y condiciones</h1>
+  <p class="updated">Última actualización: 5 de diciembre de 2026.</p>
+
+  <p class="intro">En resumen: <strong>Preciazo compara precios, pero no vende.</strong> Los precios vienen de las tiendas y pueden cambiar; el que vale es el que la tienda te muestra al comprar. Cualquier compra, pago, envío o garantía es entre tú y la tienda.</p>
+
+  <section>
+    <h2>1. Qué es Preciazo</h2>
+    <p>Preciazo (preciazo-peru.vercel.app) es un servicio gratuito que consulta las tiendas en línea del Perú y muestra, para un mismo producto, el precio de cada una. No es una tienda: no vende productos, no recibe pagos, no hace envíos y no actúa como intermediario en tus compras.</p>
+    <p>Al usar el sitio aceptas estos términos. Si no estás de acuerdo con ellos, no lo uses.</p>
+  </section>
+
+  <section>
+    <h2>2. Precios e información de productos</h2>
+    <ul>
+      <li>Los precios, la disponibilidad, las imágenes y las descripciones vienen de las páginas públicas de cada tienda en el momento de la consulta. Pueden cambiar en cualquier momento sin que lo sepamos.</li>
+      <li>Algunos precios dependen de condiciones de la tienda: pagar con una tarjeta determinada, contratar un plan de una operadora, el stock, tu ubicación o el retiro en tienda. Lo indicamos cuando la tienda lo informa.</li>
+      <li>Nuestro sistema identifica el modelo y la capacidad de cada producto para comparar lo mismo con lo mismo, pero puede equivocarse. Antes de comprar, revisa en la tienda que sea exactamente el producto que buscas.</li>
+      <li>El precio válido es siempre el que la tienda te muestre al finalizar tu compra. Preciazo no garantiza que un precio siga vigente ni que la tienda lo respete.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>3. Tus compras son con la tienda</h2>
+    <p>Cuando pulsas «Ir», pasas al sitio de la tienda, que tiene sus propios términos y su propia política de privacidad. El contrato de compra, el pago, la entrega, los cambios, las devoluciones y la garantía son responsabilidad de esa tienda.</p>
+    <p>Si tienes un problema con una compra, dirígete a la tienda o a su Libro de Reclamaciones. Si no te atienden, puedes acudir al Indecopi.</p>
+  </section>
+
+  <section>
+    <h2>4. Productos monitoreados y alertas</h2>
+    <p>Puedes guardar productos para seguir su precio y ver alertas cuando bajan o llegan a tu precio objetivo. Este servicio es gratuito y lo damos tal como está: las alertas pueden llegar tarde, no llegar o mostrar un precio que la tienda ya cambió. Úsalas como un aviso y confirma siempre el precio en la tienda.</p>
+    <p>Puedes monitorear hasta 50 productos. Si inicias sesión con Google, tu lista se guarda en tu cuenta y la ves en cualquier dispositivo. Sin cuenta, la lista queda solo en ese navegador: si borras sus datos o cambias de dispositivo, no podrás recuperarla.</p>
+    <p>Puedes eliminar tu cuenta cuando quieras desde su menú; con ella se borra tu lista.</p>
+  </section>
+
+  <section>
+    <h2>5. Uso permitido</h2>
+    <p>Puedes usar Preciazo para comparar precios para ti o para otras personas. No está permitido:</p>
+    <ul>
+      <li>Hacer consultas automáticas o masivas, o extraer información del sitio con programas o robots.</li>
+      <li>Intentar acceder a partes del sistema que no son públicas, alterar su funcionamiento o sobrecargarlo.</li>
+      <li>Usar el sitio para fines ilegales o para engañar a otras personas, por ejemplo, haciendo pasar un precio de Preciazo como una oferta de la tienda.</li>
+    </ul>
+    <p>Podemos limitar o bloquear el acceso de quien no cumpla estas reglas.</p>
+  </section>
+
+  <section>
+    <h2>6. Marcas y contenido</h2>
+    <p>Los nombres, logotipos e imágenes de productos y tiendas pertenecen a sus dueños. Los mostramos solo para identificar los productos y las tiendas que comparamos. Preciazo no tiene relación comercial con esas marcas ni recibe dinero de ellas, salvo que lo indiquemos expresamente junto al enlace correspondiente.</p>
+    <p>La marca Preciazo, su logotipo, el diseño del sitio y su código son nuestros y no puedes copiarlos sin permiso.</p>
+  </section>
+
+  <section>
+    <h2>7. Disponibilidad del servicio</h2>
+    <p>Hacemos lo posible para que el sitio funcione siempre, pero puede interrumpirse por mantenimiento, fallas o cambios en las páginas de las tiendas. Podemos agregar, cambiar o quitar funciones, y dejar de consultar una tienda, sin aviso previo.</p>
+  </section>
+
+  <section>
+    <h2>8. Responsabilidad</h2>
+    <p>Preciazo es una herramienta informativa y gratuita. En la medida que lo permita la ley, no respondemos por decisiones de compra tomadas con base en la información del sitio, por diferencias entre el precio mostrado y el de la tienda, ni por productos, pagos o envíos de las tiendas. Nada de lo que dicen estos términos limita los derechos que te reconoce el Código de Protección y Defensa del Consumidor.</p>
+  </section>
+
+  <section>
+    <h2>9. Privacidad</h2>
+    <p>La forma en que tratamos tus datos se explica en la <a href="/privacidad">Política de privacidad</a>.</p>
+  </section>
+
+  <section>
+    <h2>10. Ley aplicable</h2>
+    <p>Estos términos se rigen por las leyes del Perú. Cualquier controversia se resolverá ante las autoridades competentes del Perú.</p>
+  </section>
+
+  <section>
+    <h2>11. Cambios en estos términos</h2>
+    <p>Podemos actualizar estos términos cuando cambie el servicio o la ley. Publicaremos aquí la nueva versión con su fecha. Si sigues usando el sitio después de un cambio, entendemos que aceptas la nueva versión.</p>
+  </section>
+
+  <p class="contact">¿Tienes dudas sobre estos términos? Escríbenos a <a href="mailto:zahir.dev@hotmail.com">zahir.dev@hotmail.com</a>.</p>
+</main>
+</body>
+</html>

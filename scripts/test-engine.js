@@ -324,6 +324,25 @@ ok(describeOperator({ title: 'iPhone 17 + Portabilidad + Postpago + Max Ilimitad
   }
 
   {
+    // "Protector lavadora" (funda) no es una lavadora; "Soporte Rack TV" buscando "rack" sí es un rack.
+    const it = parseIntent('lavadora');
+    const mk = (id, title) => ({ id, title, brand: 'X', price: 70, store: 'S', storeId: 's', url: `https://x.pe/${id}`, variantPriceVerified: true });
+    const res = processItems([mk('p', 'Protector lavadora o secadora Universal'), mk('l', 'Lavadora Samsung 18 kg Carga Superior')], it);
+    ok(res.find((r) => r.id === 'p')?.kind !== 'product', '"Protector lavadora o secadora" no es una lavadora');
+    ok(res.find((r) => r.id === 'l')?.kind === 'product', 'una lavadora sigue siendo lavadora');
+  }
+
+  {
+    // Funda de otra marca que menciona el equipo: no es un equipo alternativo.
+    const it = parseIntent('iphone 15 pro max');
+    const mk = (id, title, brand) => ({ id, title, brand, price: 139, store: 'Mac Center', storeId: 'mac-center', url: `https://x.pe/${id}`, variantPriceVerified: true });
+    const res = processItems([mk('f14', 'PW LUMINA MAGSAFE IPHONE 14 PRO MAX CL', 'PATCHWORKS'), mk('f15', 'PW LUMINA MAGSAFE IPHONE 15 PRO MAX CL', 'PATCHWORKS'), mk('i15', 'IPHONE 15 128GB CHIP FISICO + REGALO', 'APPLE')], it);
+    ok(!res.some((r) => r.id === 'f14'), 'funda de otra marca para otro modelo (iPhone 14) no aparece al buscar iPhone 15 Pro Max');
+    ok(res.find((r) => r.id === 'f15')?.kind === 'accessory', 'funda de otra marca para el modelo buscado va con los accesorios');
+    ok(res.find((r) => r.id === 'i15')?.kind === 'product', 'un iPhone de Apple sigue siendo producto');
+  }
+
+  {
     // Falabella puede devolver el mismo producto dos veces en una consulta (patrocinado y normal).
     const raw = fx['iphone 16 128gb dedupe'].filter((x) => x.storeId === 'falabella');
     const out = processItems([...raw, ...raw].map((x) => ({ ...x })), parseIntent('iphone 16 128gb'));

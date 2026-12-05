@@ -1,0 +1,243 @@
+// Productos monitoreados: una lista por visitante, guardada de forma permanente.
+//
+// - Cada navegador tiene un identificador anónimo (cookie pz_uid, ver server.js). Nadie ve la
+//   lista de otro visitante.
+// - Con DATABASE_URL (Neon Postgres, conectado desde Vercel) los datos se guardan en la base.
+//   Sin ella (en la PC) se guardan en data/monitor.json.
+// - «Actualizar» vuelve a consultar las tiendas: busca el producto con el motor y toma el precio
+//   de la misma oferta (mismo enlace o misma tienda y nombre).
+
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const { DATA } = require('./paths');
+
+const FILE = path.join(DATA, 'monitor.json');
+const MAX_PRODUCTS = 50;          // por visitante
+const MAX_ALERTS = 50;            // por visitante
+const MAX_HISTORY = 120;          // puntos de historial por producto
+const DUE_MS = 6 * 60 * 60 * 1000;   // «actualizar al abrir» solo si pasaron 6 horas
+const REFRESH_BATCH = 4;          // productos por solicitud (cada uno consulta todas las tiendas)
+
+// ───────────── almacenamiento ─────────────
+const { sql, connectionString } = require('./db');
+
+let schemaReady = null;
+function ensureSchema() {
+  if (!schemaReady) {
+    schemaReady = (async () => {
+      await sql(`CREATE TABLE IF NOT EXISTS pz_monitor (
+        owner text PRIMARY KEY,
+        data jsonb NOT NULL,
+        updated_at timestamptz NOT NULL DEFAULT now()
+      )`);
+    })().catch((e) => { schemaReady = null; throw e; });
+  }
+  return schemaReady;
+}
+
+const empty = () => ({ products: [], alerts: [] });
+
+async function load(owner) {
+  if (connectionString()) {
+    await ensureSchema();
+    const rows = await sql('SELECT data::text FROM pz_monitor WHERE owner = $1', [owner]);
+    return rows.length ? { ...empty(), ...JSON.parse(rows[0][0]) } : empty();
+  }
+  try { return { ...empty(), ...(JSON.parse(fs.readFileSync(FILE, 'utf8'))[owner] || {}) }; }
+  catch { return empty(); }
+}
+
+async function save(owner, db) {
+  db.products = db.products.slice(0, MAX_PRODUCTS);
+  db.alerts = db.alerts.slice(0, MAX_ALERTS);
+  if (connectionString()) {
+    await ensureSchema();
+    await sql(`INSERT INTO pz_monitor (owner, data, updated_at) VALUES ($1, $2::jsonb, now())
+               ON CONFLICT (owner) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`,
+      [owner, JSON.stringify(db)]);
+    return;
+  }
+  let all = {};
+  try { all = JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch { /* archivo nuevo */ }
+  if (db.products.length || db.alerts.length) all[owner] = db; else delete all[owner];
+  fs.mkdirSync(path.dirname(FILE), { recursive: true });
+  fs.writeFileSync(FILE, JSON.stringify(all, null, 2));
+}
+
+function backend() {
+  return connectionString() ? 'database' : 'file';
+}
+
+// ───────────── reglas ─────────────
+const fmt = (n, c = 'PEN') => (c === 'PEN' ? 'S/ ' : c + ' ') + Number(n).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const num = (v) => (v === '' || v == null || !Number.isFinite(Number(v)) ? null : Number(v));
+
+function maybeAlert(db, p) {
+  const at = new Date().toISOString();
+  if (p.currentPrice != null && p.targetPrice != null && p.currentPrice <= p.targetPrice) {
+    // Una sola alerta por llegar al objetivo, hasta que el precio vuelva a subir.
+    if (p.targetReached) return;
+    p.targetReached = true;
+    db.alerts.unshift({ id: crypto.randomUUID(), productId: p.id, type: 'target', message: `${p.title} llegó a tu precio objetivo: ${fmt(p.currentPrice, p.currency)}`, createdAt: at });
+    return;
+  }
+  if (p.targetPrice != null && p.currentPrice != null && p.currentPrice > p.targetPrice) p.targetReached = false;
+  if (p.previousPrice != null && p.currentPrice != null && p.currentPrice < p.previousPrice) {
+    db.alerts.unshift({ id: crypto.randomUUID(), productId: p.id, type: 'drop', message: `${p.title} bajó de ${fmt(p.previousPrice, p.currency)} a ${fmt(p.currentPrice, p.currency)}`, createdAt: at });
+  }
+}
+
+function isHttpUrl(u) {
+  try { return /^https?:$/.test(new URL(u).protocol); } catch { return false; }
+}
+
+// ───────────── operaciones ─────────────
+async function list(owner) {
+  const db = await load(owner);
+  return { products: db.products, alerts: db.alerts };
+}
+
+async function add(owner, b) {
+  const title = String(b.title || '').trim().slice(0, 300);
+  const url = String(b.url || '').trim();
+  if (!title || !url) { const e = new Error('Falta el nombre o el enlace del producto.'); e.status = 400; throw e; }
+  if (!isHttpUrl(url)) { const e = new Error('El enlace debe empezar con http:// o https://.'); e.status = 400; throw e; }
+  const db = await load(owner);
+  const existing = db.products.find((x) => sameUrl(x.url, url));
+  if (existing) return { product: existing, duplicate: true };
+  if (db.products.length >= MAX_PRODUCTS) { const e = new Error(`Puedes monitorear hasta ${MAX_PRODUCTS} productos. Quita alguno para agregar otro.`); e.status = 400; throw e; }
+  const now = new Date().toISOString();
+  const price = num(b.currentPrice);
+  let store = b.store;
+  if (!store) { try { store = new URL(url).hostname.replace(/^www\./, ''); } catch { store = 'Manual'; } }
+  const product = {
+    id: crypto.randomUUID(), title, url, store: String(store).slice(0, 80),
+    imageUrl: b.imageUrl || null, category: b.category || 'Otros',
+    currency: b.currency || 'PEN', source: b.source || 'manual',
+    currentPrice: price, previousPrice: null,
+    targetPrice: num(b.targetPrice),
+    status: price != null ? 'ok' : 'pending',
+    history: price != null ? [{ price, capturedAt: now }] : [],
+    createdAt: now, updatedAt: now, checkedAt: now,
+  };
+  db.products.unshift(product);
+  maybeAlert(db, product);
+  await save(owner, db);
+  return { product };
+}
+
+async function remove(owner, id) {
+  const db = await load(owner);
+  db.products = db.products.filter((x) => x.id !== id);
+  db.alerts = db.alerts.filter((a) => a.productId !== id);
+  await save(owner, db);
+  return { ok: true };
+}
+
+// Enlace sin parámetros ni barra final, para comparar ofertas. El ancla (#…) se conserva: en
+// operadoras como Entel distingue el plan (#renovacion, #portabilidad), que tiene otro precio.
+function canonical(u) {
+  try { const x = new URL(u); return (x.hostname.replace(/^www\./, '') + x.pathname.replace(/\/+$/, '') + x.hash).toLowerCase(); }
+  catch { return String(u || '').toLowerCase(); }
+}
+function sameUrl(a, b) { return canonical(a) === canonical(b); }
+const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+
+// Busca el producto con el motor y devuelve el precio de la misma oferta.
+async function currentOffer(p, search) {
+  const data = await search(p.title, { signal: AbortSignal.timeout(25000) });
+  const offers = (data.results || []).filter((r) => r.kind === 'product' && r.price != null);
+  return offers.find((r) => sameUrl(r.url, p.url))
+    || offers.find((r) => norm(r.store) === norm(p.store) && norm(r.title) === norm(p.title))
+    || null;
+}
+
+// id: un producto; dueOnly: los que no se revisan hace 6 horas; si no, todos (en tandas).
+async function refresh(owner, b, search) {
+  const db = await load(owner);
+  const now = Date.now();
+  let targets = b.id ? db.products.filter((x) => x.id === b.id) : db.products.slice();
+  if (!b.id && b.dueOnly) targets = targets.filter((x) => now - Date.parse(x.checkedAt || x.updatedAt || 0) > DUE_MS);
+  // Los más antiguos primero, y pocos por solicitud: cada uno consulta todas las tiendas.
+  targets.sort((a, c) => Date.parse(a.checkedAt || a.updatedAt || 0) - Date.parse(c.checkedAt || c.updatedAt || 0));
+  const pending = Math.max(0, targets.length - REFRESH_BATCH);
+  targets = targets.slice(0, REFRESH_BATCH);
+
+  const results = [];
+  for (const p of targets) {
+    const at = new Date().toISOString();
+    let status = 'unavailable';
+    try {
+      const offer = p.source === 'manual' && !p.title ? null : await currentOffer(p, search);
+      if (offer) {
+        if (p.currentPrice != null && offer.price !== p.currentPrice) p.previousPrice = p.currentPrice;
+        p.currentPrice = offer.price;
+        p.history = [...(p.history || []), { price: offer.price, capturedAt: at }].slice(-MAX_HISTORY);
+        if (!p.imageUrl && offer.imageUrl) p.imageUrl = offer.imageUrl;
+        status = 'ok';
+        maybeAlert(db, p);
+      }
+    } catch (e) {
+      status = 'error';
+      console.error('[monitor] no se pudo actualizar', p.id, e.message);
+    }
+    p.status = status === 'ok' ? 'ok' : (p.currentPrice != null ? 'stale' : 'pending');
+    p.checkedAt = at;
+    if (status === 'ok') p.updatedAt = at;
+    results.push({ id: p.id, status });
+  }
+  if (targets.length) await save(owner, db);
+  const first = results[0];
+  return { result: { status: first ? first.status : 'ok' }, refreshed: results.length, pending, results };
+}
+
+// Al iniciar sesión: pasa la lista anónima del navegador a la cuenta, sin duplicar productos.
+async function merge(fromOwner, toOwner) {
+  if (!fromOwner || fromOwner === toOwner) return { moved: 0 };
+  const from = await load(fromOwner);
+  if (!from.products.length && !from.alerts.length) return { moved: 0 };
+  const to = await load(toOwner);
+  let moved = 0;
+  for (const p of from.products) {
+    if (to.products.some((x) => sameUrl(x.url, p.url))) continue;
+    to.products.push(p);
+    moved++;
+  }
+  const ids = new Set(to.products.map((p) => p.id));
+  to.alerts = [...from.alerts.filter((a) => ids.has(a.productId)), ...to.alerts]
+    .sort((a, b) => Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0));
+  await save(toOwner, to);
+  await drop(fromOwner);
+  return { moved };
+}
+
+// Borra por completo una lista (al eliminar la cuenta).
+async function drop(owner) {
+  if (connectionString()) {
+    await ensureSchema();
+    await sql('DELETE FROM pz_monitor WHERE owner = $1', [owner]);
+  } else {
+    await save(owner, empty());
+  }
+}
+
+// Diagnóstico: escribe, lee y borra un registro de prueba. No muestra datos ni credenciales.
+async function status() {
+  const out = { backend: backend(), ok: false };
+  const probe = 'probe-' + crypto.randomUUID();
+  const t0 = Date.now();
+  try {
+    await save(probe, { products: [{ id: 'x', title: 'prueba' }], alerts: [] });
+    const back = await load(probe);
+    out.ok = back.products.length === 1;
+    if (connectionString()) await sql('DELETE FROM pz_monitor WHERE owner = $1', [probe]);
+    else await save(probe, empty());
+  } catch (e) {
+    out.error = e.message.replace(/postgres(ql)?:\/\/\S+/gi, '[conexión]');
+  }
+  out.ms = Date.now() - t0;
+  return out;
+}
+
+module.exports = { list, add, remove, refresh, backend, canonical, status, merge, drop };

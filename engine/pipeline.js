@@ -3,7 +3,7 @@
 
 const { normalizeText, decodeEntities } = require('./normalize');
 const { analyzeTitle, findModelMention, sameWord } = require('./accessories');
-const { identifyProduct, TIERS } = require('./identify');
+const { identifyProduct, TIERS, wantedBrands, brandTrust } = require('./identify');
 const L = require('./lexicon');
 const { describeOperator } = require('./operators');
 const { quality } = require('./rank');
@@ -88,7 +88,22 @@ function processItem(raw, intent) {
     // Se busca un equipo ("nintendo switch 2") y la tienda cataloga el resultado como juego, mando o
     // accesorio ("Juegos Nintendo", "Mandos"): va con los accesorios compatibles, no compite en precio
     // con la consola. Antes un juego de S/ 119 salía como "mejor precio" de la Switch 2.
-    if ((tier === 'exact' || tier === 'variant') && addonOfDevice(item, intent)) {
+    // Se busca un equipo de una marca ("iphone" → Apple) y la tienda dice que el producto es de otra
+    // marca desconocida ("PW Lumina MagSafe iPhone 14 Pro Max", marca Patchworks): es un accesorio
+    // que menciona el equipo, no un equipo alternativo.
+    const otherMaker = otherMakerFor(intent, item, tokens);
+    if (otherMaker) {
+      // Se decide por el modelo que menciona el título, no por el nivel que dio la marca.
+      // Accesorio para otro modelo (funda de iPhone 14 buscando iPhone 15): no sirve, se descarta.
+      const m = findModelMention(shape.main, { ...target, brands: [] });
+      if (m.status !== 'confirmed' && m.status !== 'family-only') return null;
+      kind = 'accessory';
+      compatibility = m.status === 'confirmed' ? 'confirmed' : 'unconfirmed';
+      tier = compatibility === 'confirmed' ? 'exact' : 'variant';
+      matchScore = compatibility === 'confirmed' ? 0.9 : 0.45;
+      reasons = [];
+      unknownSpecs = [];
+    } else if ((tier === 'exact' || tier === 'variant') && addonOfDevice(item, intent)) {
       kind = 'accessory';
       compatibility = tier === 'exact' ? 'confirmed' : 'unconfirmed';
       matchScore = tier === 'exact' ? 0.9 : 0.45;
@@ -179,6 +194,15 @@ function conditionFrom(title) {
   return 'new';
 }
 
+function otherMakerFor(intent, item, tokens) {
+  const t = intent.target;
+  const device = [...t.family, ...t.brands, ...t.categories, ...t.models.map((m) => m.prefix).filter(Boolean)].some((w) => L.DEVICE_WORDS.has(w));
+  if (!device || !wantedBrands(t).length) return false;
+  const brand = normalizeText(item.brand || '').join('');
+  if (!brand || L.BRANDS.has(brand) || L.GENERIC_BRANDS.has(brand)) return false;
+  return /otra marca/.test(brandTrust(t, item, tokens) || '');
+}
+
 function addonOfDevice(item, intent) {
   const leaf = categoryLeaf(item.category);
   if (!leaf || !L.ADDON_CATEGORY.test(leaf.tokens.join(' '))) return false;
@@ -199,6 +223,8 @@ function isForSearched(shape, target) {
   return !before.includes(key) && after.includes(key);
 }
 
+const PROTECTIVE_GROUPS = new Set(['funda', 'protector', 'cargador', 'cable', 'correa', 'repuesto']);
+
 function soldAsSearched(shape, target) {
   if (target.models.length || !target.family.length) return false;
   const word = target.family[0];
@@ -207,6 +233,9 @@ function soldAsSearched(shape, target) {
   // Solo si lo buscado va justo después del término ("Soporte Rack TV" buscando "rack"). En
   // "Mando Xbox Series X" o "Case Apple Watch" hay una marca o equipo en medio: es un accesorio.
   if (shape.leadIndex >= 0 && i !== shape.leadIndex + 1) return false;
+  // Fundas, protectores, cargadores, cables, correas o repuestos nunca son el producto buscado
+  // ("Protector lavadora o secadora" no es una lavadora); sí puede serlo un soporte o un mueble.
+  if (PROTECTIVE_GROUPS.has(shape.group)) return false;
   return !shape.main.slice(0, i).some((t) => L.COMPAT_CONNECTORS.has(t) || t === 'de' || t === 'del');
 }
 

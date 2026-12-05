@@ -4,7 +4,7 @@
 // - Frontend copiado del sitio original (public/), con ajustes para el motor local.
 // - Motor de búsqueda local (engine/): normalización, identificación, accesorios, operadoras,
 //   orden y duplicados. Se recarga solo al cambiar sus archivos (no hace falta reiniciar).
-// - Productos monitoreados y alertas guardados en data/db.json.
+// - Productos monitoreados: una lista por visitante (engine/monitor.js), en Neon o en data/monitor.json.
 // - Variables opcionales en .env (ver .env.example). Nunca se envían al navegador.
 
 const http = require('http');
@@ -23,7 +23,6 @@ const OFFLINE = process.env.OFFLINE === '1';
 const PUBLIC = path.join(ROOT, 'public');
 const { DATA, DATA_RO } = require('./engine/paths');
 const SNAP = path.join(DATA_RO, 'snapshots');
-const DB_FILE = path.join(DATA, 'db.json');
 const ASSET_MANIFEST = path.join(DATA_RO, 'assets-manifest.json');
 const ENGINE_DIR = path.join(ROOT, 'engine');
 
@@ -55,29 +54,10 @@ if (require.main === module) {
 function getEngine() {
   if (engineDirty || !engine) {
     for (const k of Object.keys(require.cache)) if (k.startsWith(ENGINE_DIR)) delete require.cache[k];
-    engine = { search: require('./engine'), images: require('./engine/images'), routes: require('./engine/routes') };
+    engine = { search: require('./engine'), images: require('./engine/images'), routes: require('./engine/routes'), monitor: require('./engine/monitor'), auth: require('./engine/auth') };
     engineDirty = false;
   }
   return engine;
-}
-
-// ---------- base de datos local ----------
-function loadDb() {
-  try { return JSON.parse(fs.readFileSync(DB_FILE, 'utf8')); }
-  catch { return { products: [], alerts: [] }; }
-}
-function saveDb(db) {
-  fs.mkdirSync(path.dirname(DB_FILE), { recursive: true });
-  fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2));
-}
-const fmt = (n, c = 'PEN') => (c === 'PEN' ? 'S/ ' : c + ' ') + Number(n).toFixed(2);
-
-function maybeAlert(db, p) {
-  if (p.currentPrice != null && p.targetPrice != null && p.currentPrice <= p.targetPrice) {
-    db.alerts.unshift({ id: crypto.randomUUID(), productId: p.id, type: 'target', message: `${p.title} llegó a tu precio objetivo: ${fmt(p.currentPrice, p.currency)}`, createdAt: new Date().toISOString() });
-  } else if (p.previousPrice != null && p.currentPrice != null && p.currentPrice < p.previousPrice) {
-    db.alerts.unshift({ id: crypto.randomUUID(), productId: p.id, type: 'drop', message: `${p.title} bajó de ${fmt(p.previousPrice, p.currency)} a ${fmt(p.currentPrice, p.currency)}`, createdAt: new Date().toISOString() });
-  }
 }
 
 // ---------- utilidades ----------
@@ -85,6 +65,19 @@ function send(res, status, body, headers = {}) {
   const isObj = typeof body === 'object' && !Buffer.isBuffer(body);
   res.writeHead(status, { 'Content-Type': isObj ? 'application/json; charset=utf-8' : 'text/plain; charset=utf-8', ...headers });
   res.end(isObj ? JSON.stringify(body) : body);
+}
+// Identificador anónimo del visitante para su lista de monitoreo. Cookie propia del sitio,
+// sin datos personales; dura un año y se renueva al usarla.
+const VISITOR_RE = /^[a-f0-9-]{36}$/;
+function visitorId(req, res) {
+  const m = /(?:^|;\s*)pz_uid=([^;]+)/.exec(req.headers.cookie || '');
+  const id = m && VISITOR_RE.test(m[1]) ? m[1] : crypto.randomUUID();
+  const secure = process.env.VERCEL ? '; Secure' : '';
+  const prev = res.getHeader('Set-Cookie');
+  const value = `pz_uid=${id}; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax${secure}`;
+  const list = Array.isArray(prev) ? prev : prev ? [prev] : [];
+  if (!list.some((c) => String(c).startsWith('pz_uid='))) res.setHeader('Set-Cookie', [...list, value]);
+  return id;
 }
 function readBody(req) {
   return new Promise((resolve) => {
@@ -157,54 +150,49 @@ async function api(req, res, u) {
     return send(res, 200, getEngine().search.explain(u.searchParams.get('q') || ''));
   }
 
-  if (p === '/api/products') {
-    const db = loadDb();
-    if (req.method === 'GET') return send(res, 200, { products: db.products, alerts: db.alerts });
-    if (req.method === 'POST') {
-      const b = await readBody(req);
-      if (!b.title || !b.url) return send(res, 400, { error: 'Falta el nombre o el enlace del producto.' });
-      const now = new Date().toISOString();
-      const price = b.currentPrice != null && Number.isFinite(Number(b.currentPrice)) ? Number(b.currentPrice) : null;
-      let store = b.store;
-      if (!store) { try { store = new URL(b.url).hostname.replace(/^www\./, ''); } catch { store = 'Manual'; } }
-      const product = {
-        id: crypto.randomUUID(), title: b.title, url: b.url, store,
-        imageUrl: b.imageUrl || null, category: b.category || 'Otros',
-        currency: b.currency || 'PEN', source: b.source || 'manual',
-        currentPrice: price, previousPrice: null,
-        targetPrice: b.targetPrice != null && b.targetPrice !== '' ? Number(b.targetPrice) : null,
-        status: price != null ? 'ok' : 'pending',
-        history: price != null ? [{ price, capturedAt: now }] : [],
-        createdAt: now, updatedAt: now,
-      };
-      db.products.unshift(product);
-      maybeAlert(db, product);
-      saveDb(db);
-      return send(res, 201, { product });
+  if (p === '/api/monitor/estado') return send(res, 200, await getEngine().monitor.status(), { 'Cache-Control': 'no-store' });
+  // Cuentas con Google
+  if (p.startsWith('/api/auth/')) {
+    const auth = getEngine().auth;
+    const ctx = { visitorId, monitor: getEngine().monitor };
+    try {
+      if (p === '/api/auth/google' && req.method === 'GET') return auth.start(req, res, u);
+      if (p === '/api/auth/google/callback' && req.method === 'GET') return await auth.callback(req, res, u, ctx);
+      if (p === '/api/auth/me' && req.method === 'GET') return send(res, 200, await auth.me(req), { 'Cache-Control': 'no-store' });
+      if (p === '/api/auth/logout' && req.method === 'POST') return send(res, 200, await auth.logout(req, res));
+      if (p === '/api/auth/delete' && req.method === 'POST') return send(res, 200, await auth.deleteAccount(req, res, ctx));
+      return send(res, 404, { error: 'No encontrado' });
+    } catch (e) {
+      if (!e.status) console.error('[auth]', e);
+      if (p === '/api/auth/google/callback') { res.writeHead(302, { Location: '/?cuenta=error' }); return res.end(); }
+      return send(res, e.status || 500, { error: e.status ? e.message : 'No se pudo completar. Intenta de nuevo.' });
     }
-    if (req.method === 'DELETE') {
-      const id = u.searchParams.get('id');
-      db.products = db.products.filter((x) => x.id !== id);
-      db.alerts = db.alerts.filter((a) => a.productId !== id);
-      saveDb(db);
-      return send(res, 200, { ok: true });
-    }
-    return send(res, 405, { error: 'Método no permitido' });
   }
 
-  if (p === '/api/refresh') {
-    if (req.method !== 'POST') return send(res, 405, '');
-    const b = await readBody(req);
-    const db = loadDb();
-    const targets = b.id ? db.products.filter((x) => x.id === b.id) : b.dueOnly ? [] : db.products;
-    const now = new Date().toISOString();
-    for (const x of targets) {
-      x.updatedAt = now;
-      if (x.currentPrice != null) x.history.push({ price: x.currentPrice, capturedAt: now });
+  // Productos monitoreados: una lista por cuenta, o por visitante si no inició sesión.
+  if (p === '/api/products' || p === '/api/refresh') {
+    let owner;
+    try {
+      const user = await getEngine().auth.currentUser(req);
+      owner = user ? `user:${user.id}` : visitorId(req, res);
+    } catch (e) {
+      console.error('[auth] sesión', e.message);
+      owner = visitorId(req, res);
     }
-    saveDb(db);
-    const t = targets[0];
-    return send(res, 200, { result: { status: t && t.currentPrice != null ? 'ok' : 'pending' }, refreshed: targets.length });
+    const monitor = getEngine().monitor;
+    try {
+      if (p === '/api/refresh') {
+        if (req.method !== 'POST') return send(res, 405, { error: 'Método no permitido' });
+        return send(res, 200, await monitor.refresh(owner, await readBody(req), getEngine().search.search));
+      }
+      if (req.method === 'GET') return send(res, 200, await monitor.list(owner), { 'Cache-Control': 'no-store' });
+      if (req.method === 'POST') return send(res, 201, await monitor.add(owner, await readBody(req)));
+      if (req.method === 'DELETE') return send(res, 200, await monitor.remove(owner, u.searchParams.get('id') || ''));
+      return send(res, 405, { error: 'Método no permitido' });
+    } catch (e) {
+      if (!e.status) console.error('[monitor]', e);
+      return send(res, e.status || 500, { error: e.status ? e.message : 'No se pudo guardar tu monitoreo. Intenta de nuevo en un momento.' });
+    }
   }
 
   if (p === '/api/connectors' && !ORIGIN) return send(res, 200, getEngine().search.sources.connectors(), { 'X-Source': 'local' });
@@ -265,6 +253,8 @@ async function serveStatic(req, res, u) {
   const versioned = rel.match(/^\/_v\/[a-z0-9]+(\/.*)$/);
   if (versioned) rel = versioned[1];
   if (rel === '/producto' || rel === '/producto/') rel = '/producto.html';
+  if (rel === '/terminos' || rel === '/terminos/') rel = '/terminos.html';
+  if (rel === '/privacidad' || rel === '/privacidad/') rel = '/privacidad.html';
   if (rel === '/' || !path.extname(rel)) rel = '/index.html';
   const file = path.normalize(path.join(PUBLIC, rel));
   if (!file.startsWith(PUBLIC)) return send(res, 403, 'Prohibido');

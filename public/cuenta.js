@@ -1,0 +1,151 @@
+// Cuenta en la cabecera: «Iniciar sesión» con Google, o el menú de la cuenta.
+// Se monta después de que React toma la página (como portada.js) y vuelve a montarse si
+// React rehace la cabecera.
+(function () {
+  'use strict';
+
+  var MESSAGES = {
+    ok: 'Sesión iniciada. Tus productos monitoreados ahora se guardan en tu cuenta.',
+    cancelado: 'No se inició sesión.',
+    error: 'No se pudo iniciar sesión. Intenta de nuevo.',
+    'no-disponible': 'El inicio de sesión no está disponible en este momento.',
+    'correo-sin-verificar': 'Tu cuenta de Google no tiene el correo verificado.',
+    salida: 'Cerraste sesión.',
+    eliminada: 'Tu cuenta y tu lista de monitoreo se eliminaron.',
+  };
+
+  var state = { enabled: false, user: null, loaded: false };
+  var root = null;
+
+  function el(tag, attrs, children) {
+    var n = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === 'text') n.textContent = attrs[k];
+      else if (k === 'html') n.innerHTML = attrs[k];
+      else n.setAttribute(k, attrs[k]);
+    });
+    (children || []).forEach(function (c) { if (c) n.appendChild(c); });
+    return n;
+  }
+
+  // Logotipo «G» de Google, en sus colores oficiales.
+  var G = '<svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72A5.4 5.4 0 0 1 3.68 9c0-.6.1-1.18.29-1.72V4.95H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.05l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58A9 9 0 0 0 9 0 9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg>';
+
+  function toast(text) {
+    var t = el('div', { class: 'pz-toast', role: 'status', text: text });
+    document.body.appendChild(t);
+    requestAnimationFrame(function () { t.classList.add('is-in'); });
+    setTimeout(function () { t.classList.remove('is-in'); setTimeout(function () { t.remove(); }, 300); }, 4200);
+  }
+
+  function next() {
+    return location.pathname + location.search;
+  }
+
+  function initials(user) {
+    var s = (user.name || user.email || '?').trim();
+    return s.charAt(0).toUpperCase();
+  }
+
+  function render() {
+    if (!root) return;
+    root.textContent = '';
+    if (!state.loaded || !state.enabled) return;
+
+    if (!state.user) {
+      root.appendChild(el('a', {
+        class: 'pz-login', href: '/api/auth/google?next=' + encodeURIComponent(next()),
+        html: G + '<span class="pz-login-long">Iniciar sesión</span><span class="pz-login-short">Entrar</span>',
+      }));
+      return;
+    }
+
+    var u = state.user;
+    var avatar = u.picture
+      ? el('img', { src: u.picture, alt: '', width: '32', height: '32', referrerpolicy: 'no-referrer' })
+      : el('span', { class: 'pz-avatar-letter', text: initials(u) });
+    var btn = el('button', { type: 'button', class: 'pz-avatar', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-label': 'Tu cuenta: ' + (u.name || u.email || '') }, [avatar]);
+    var logout = el('button', { type: 'button', role: 'menuitem', class: 'pz-menu-item', text: 'Cerrar sesión' });
+    var del = el('button', { type: 'button', role: 'menuitem', class: 'pz-menu-item is-danger', text: 'Eliminar mi cuenta' });
+    var menu = el('div', { class: 'pz-menu', role: 'menu', hidden: '' }, [
+      el('div', { class: 'pz-menu-head' }, [
+        el('p', { class: 'pz-menu-name', text: u.name || 'Tu cuenta' }),
+        u.email ? el('p', { class: 'pz-menu-email', text: u.email }) : null,
+      ]),
+      el('p', { class: 'pz-menu-note', text: 'Tus productos monitoreados se guardan en tu cuenta y los ves en cualquier dispositivo.' }),
+      logout,
+      del,
+    ]);
+
+    function open(v) {
+      menu.hidden = !v;
+      btn.setAttribute('aria-expanded', v ? 'true' : 'false');
+      if (v) logout.focus();
+    }
+    btn.addEventListener('click', function (e) { e.stopPropagation(); open(menu.hidden); });
+    document.addEventListener('click', function (e) { if (!root.contains(e.target)) open(false); });
+    menu.addEventListener('keydown', function (e) {
+      var items = [logout, del];
+      var i = items.indexOf(document.activeElement);
+      if (e.key === 'Escape') { open(false); btn.focus(); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i + items.length - 1) % items.length].focus(); }
+    });
+
+    logout.addEventListener('click', function () {
+      fetch('/api/auth/logout', { method: 'POST' }).finally(function () {
+        location.href = location.pathname + '?cuenta=salida';
+      });
+    });
+    del.addEventListener('click', function () {
+      if (!window.confirm('¿Eliminar tu cuenta de Preciazo? Se borrarán tu cuenta y tu lista de productos monitoreados. Esto no se puede deshacer.')) return;
+      fetch('/api/auth/delete', { method: 'POST' }).then(function (r) {
+        if (!r.ok) throw new Error();
+        location.href = location.pathname + '?cuenta=eliminada';
+      }).catch(function () { toast('No se pudo eliminar la cuenta. Intenta de nuevo.'); });
+    });
+
+    root.appendChild(btn);
+    root.appendChild(menu);
+  }
+
+  function hydrated() {
+    var main = document.querySelector('main');
+    return !!main && Object.keys(main).some(function (k) { return k.indexOf('__reactFiber') === 0; });
+  }
+
+  function mount() {
+    var slot = document.querySelector('header .ml-auto');
+    if (!slot) return false;
+    if (root && slot.contains(root)) return true;
+    root = root || el('div', { id: 'pz-cuenta', class: 'pz-cuenta' });
+    slot.appendChild(root);
+    render();
+    return true;
+  }
+
+  function start() {
+    // Aviso del resultado al volver de Google, y se quita de la dirección.
+    var params = new URLSearchParams(location.search);
+    var msg = params.get('cuenta');
+    if (msg) {
+      params.delete('cuenta');
+      var clean = location.pathname + (params.toString() ? '?' + params : '') + location.hash;
+      try { history.replaceState(history.state, '', clean); } catch (e) {}
+      if (MESSAGES[msg]) setTimeout(function () { toast(MESSAGES[msg]); }, 400);
+    }
+
+    fetch('/api/auth/me', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+      state = { enabled: !!d.enabled, user: d.user || null, loaded: true };
+      render();
+    }).catch(function () {});
+
+    mount();
+    new MutationObserver(function () { mount(); }).observe(document.body, { childList: true, subtree: true });
+  }
+
+  (function wait() {
+    if (hydrated()) start();
+    else setTimeout(wait, 60);
+  })();
+})();
