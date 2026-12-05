@@ -133,6 +133,12 @@ const PATCHES = [
   ['tiendas activas en el pie',
     "children:`© 2026 Preciazo Perú`}",
     "children:[`© 2026 Preciazo Perú`,Ce.length>0&&(0,G.jsxs)(`span`,{className:`pz-pie-tiendas`,children:[(0,G.jsx)(`span`,{className:`pz-punto`,\"aria-hidden\":`true`}),Ce.length,` tiendas oficiales activas`]})]}"],
+  // Sin el texto de ayuda bajo el buscador (también quitado de public/index.html).
+  ['buscador sin texto de ayuda',
+    ",(0,G.jsxs)(`div`,{className:`mt-2.5 hidden items-start gap-2 text-[13px] leading-5 text-slate-400 sm:flex`,children:[(0,G.jsx)(te,{className:`mt-0.5 size-3.5 shrink-0`,\"aria-hidden\":`true`}),(0,G.jsx)(`p`,{id:`search-help`,children:`Escribe la marca, el modelo y, si aplica, la capacidad. También puedes presionar Enter.`})]})",
+    ''],
+  ['buscador: descripción sin el texto de ayuda',
+    '"aria-describedby":`search-help search-feedback`', '"aria-describedby":`search-feedback`'],
 ];
 
 let applied = 0;
