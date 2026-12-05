@@ -214,4 +214,22 @@ async function refresh(owner, b, search) {
   return { result: { status: first ? first.status : 'ok' }, refreshed: results.length, pending, results };
 }
 
-module.exports = { list, add, remove, refresh, backend, canonical };
+// Diagnóstico: escribe, lee y borra un registro de prueba. No muestra datos ni credenciales.
+async function status() {
+  const out = { backend: backend(), ok: false };
+  const probe = 'probe-' + crypto.randomUUID();
+  const t0 = Date.now();
+  try {
+    await save(probe, { products: [{ id: 'x', title: 'prueba' }], alerts: [] });
+    const back = await load(probe);
+    out.ok = back.products.length === 1;
+    if (connectionString()) await sql('DELETE FROM pz_monitor WHERE owner = $1', [probe]);
+    else await save(probe, empty());
+  } catch (e) {
+    out.error = e.message.replace(/postgres(ql)?:\/\/\S+/gi, '[conexión]');
+  }
+  out.ms = Date.now() - t0;
+  return out;
+}
+
+module.exports = { list, add, remove, refresh, backend, canonical, status };

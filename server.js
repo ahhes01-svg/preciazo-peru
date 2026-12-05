@@ -147,6 +147,7 @@ async function api(req, res, u) {
     return send(res, 200, getEngine().search.explain(u.searchParams.get('q') || ''));
   }
 
+  if (p === '/api/monitor/estado') return send(res, 200, await getEngine().monitor.status(), { 'Cache-Control': 'no-store' });
   // Productos monitoreados: una lista por visitante (cookie anónima), guardada en la base de datos.
   if (p === '/api/products' || p === '/api/refresh') {
     const owner = visitorId(req, res);
