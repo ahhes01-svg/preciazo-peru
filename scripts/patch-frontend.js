@@ -121,6 +121,35 @@ for (const [name, from, to, times = 1] of PATCHES) {
   src = src.split(from).join(to);
   applied++;
 }
+// Política de privacidad: el texto vive en scripts/politica-privacidad.js y reemplaza el bloque
+// original, desde «Última actualización» hasta el final de la última sección.
+{
+  const pol = require('./politica-privacidad');
+  const start = src.indexOf('(0,G.jsx)(Rf,{children:`Última actualización');
+  const endMark = 'se muestra al inicio.`})]})]})';
+  const end = src.indexOf(endMark, start);
+  if (start < 0 || end < 0) {
+    console.error('✗ Parche "política de privacidad": no se encontró el bloque original. No se modificó nada.');
+    process.exit(1);
+  }
+  const lit = (t) => '`' + String(t).replace(/[`\\]/g, '\\$&').replace(/\$\{/g, '\\${') + '`';
+  // Un texto con el correo de contacto se arma con un enlace mailto.
+  const inline = (t) => {
+    const i = t.indexOf(pol.contacto);
+    if (i < 0) return lit(t);
+    const link = '(0,G.jsx)(`a`,{href:' + lit('mailto:' + pol.contacto) + ',className:`font-semibold underline underline-offset-2`,children:' + lit(pol.contacto) + '})';
+    return '[' + [t.slice(0, i), null, t.slice(i + pol.contacto.length)].map((x) => (x === null ? link : lit(x))).join(',') + ']';
+  };
+  const block = (b) => typeof b === 'string'
+    ? '(0,G.jsx' + (b.includes(pol.contacto) ? 's' : '') + ')(`p`,{className:`mt-1`,children:' + inline(b) + '})'
+    : '(0,G.jsx)(`ul`,{className:`mt-1 list-disc space-y-1 pl-5`,children:[' + b.lista.map((li) => '(0,G.jsx)(`li`,{children:' + lit(li) + '},' + lit(li.slice(0, 24)) + ')').join(',') + ']})';
+  const sections = pol.secciones.map((sec) =>
+    '(0,G.jsxs)(`section`,{children:[(0,G.jsx)(`h2`,{className:`font-extrabold text-slate-950`,children:' + lit(sec.titulo) + '}),' + sec.bloques.map(block).join(',') + ']})');
+  const replacement = '(0,G.jsx)(Rf,{children:' + lit('Última actualización: ' + pol.actualizada + '.') + '})]}),' +
+    '(0,G.jsxs)(`div`,{className:`space-y-5 text-sm leading-6 text-slate-600`,children:[' + sections.join(',') + ']})';
+  src = src.slice(0, start) + replacement + src.slice(end + endMark.length);
+  applied++;
+}
 // Enlaces a tiendas: siempre en otra pestaña (algunos navegadores integrados ignoran target=_blank).
 src += `\n;try{document.addEventListener('click',function(ev){var a=ev.target&&ev.target.closest&&ev.target.closest('a[href^="http"]');if(!a||a.origin===location.origin||ev.button!==0||ev.defaultPrevented)return;ev.preventDefault();window.open(a.href,'_blank','noopener')},false)}catch(e){}\n`;
 fs.writeFileSync(TARGET, src);

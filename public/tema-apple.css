@@ -1334,3 +1334,9 @@ html.dark .pz-tile-badge {
 .pz-live {
   max-width: min(1060px, 100%);
 }
+/* Enlace de contacto en la Política de privacidad */
+[role="dialog"] a[href^="mailto:"] {
+  color: var(--ap-blue, #0071e3);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
