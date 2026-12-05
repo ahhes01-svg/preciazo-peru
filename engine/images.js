@@ -25,9 +25,58 @@ function isPublicHttpUrl(url) {
   } catch { return false; }
 }
 
-function proxiedImage(url) {
+// Pide a cada tienda una versión de buen tamaño (unos 600 px) cuando su enlace la trae chica.
+function betterUrl(url) {
+  try {
+    const u = new URL(url);
+    // Hiraoka (Magento) entrega 240×300 con relleno: se pide un lienzo cuadrado de 600.
+    if (/(^|\.)hiraoka\.com\.pe$/.test(u.hostname) && u.searchParams.has('width')) {
+      u.searchParams.set('width', '600');
+      u.searchParams.set('height', '600');
+      u.searchParams.set('canvas', '600:600');
+      return u.toString();
+    }
+    // Shopify: 800 px de ancho basta y pesa la mitad que el original.
+    if (u.hostname === 'cdn.shopify.com' && !u.searchParams.has('width')) {
+      u.searchParams.set('width', '800');
+      return u.toString();
+    }
+  } catch { /* enlace no válido: se deja igual */ }
+  return url;
+}
+
+// page/color: para tiendas cuya búsqueda solo trae una miniatura (Entel), la ficha del producto
+// donde está la foto grande y el color a preferir.
+function proxiedImage(url, { page, color } = {}) {
   if (!url || !isPublicHttpUrl(url)) return null;
-  return `/api/img?u=${encodeURIComponent(url)}`;
+  let out = `/api/img?u=${encodeURIComponent(betterUrl(url))}`;
+  if (page && isEntelThumb(url) && isEntelPage(page)) {
+    out += `&p=${encodeURIComponent(page)}`;
+    if (color) out += `&c=${encodeURIComponent(String(color).slice(0, 40))}`;
+  }
+  return out;
+}
+
+// ───────────── Entel: miniatura → foto de 670×670 de la ficha ─────────────
+const isEntelThumb = (url) => /^https:\/\/miportal\.entel\.pe\/.+Miniatura_\d+x\d+\.(jpg|png)$/i.test(url);
+const isEntelPage = (url) => /^https:\/\/miportal\.entel\.pe\/personas\/producto\//.test(url);
+const entelLarge = new Map();   // ficha|color -> foto grande (o null si no tiene)
+const fold = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_');
+
+async function entelLargeImage(page, color) {
+  const key = page + '|' + (color || '');
+  if (entelLarge.has(key)) return entelLarge.get(key);
+  let found = null;
+  try {
+    const r = await fetch(page, { headers: { 'user-agent': 'Mozilla/5.0 (Preciazo)' }, signal: AbortSignal.timeout(TIMEOUT_MS) });
+    const html = r.ok ? await r.text() : '';
+    const all = [...new Set(html.match(/\/static\/[^"'\s()]+?_Frontal1_670x670\.(?:jpg|png)/gi) || [])];
+    const c = fold(color);
+    found = (c && all.find((x) => fold(x).includes(c))) || all[0] || null;
+    if (found) found = 'https://miportal.entel.pe' + found;
+  } catch { /* sin foto grande: se usa la miniatura */ }
+  entelLarge.set(key, found);
+  return found;
 }
 
 const keyOf = (url) => crypto.createHash('sha1').update(url).digest('hex');
@@ -80,7 +129,11 @@ async function handleImage(req, res, u) {
   const failedAt = failures.get(url);
   if (failedAt && Date.now() - failedAt < 5 * 60 * 1000) { res.writeHead(404, { 'Cache-Control': 'no-store' }); return res.end(); }
   try {
-    const { buf, type } = await withSlot(() => download(url));
+    // Entel: se descarga la foto grande de la ficha; se guarda con la clave de la miniatura.
+    const page = u.searchParams.get('p');
+    let source = url;
+    if (page && isEntelThumb(url) && isEntelPage(page)) source = (await entelLargeImage(page, u.searchParams.get('c'))) || url;
+    const { buf, type } = await withSlot(() => download(source));
     fs.mkdirSync(DIR, { recursive: true });
     fs.writeFile(path.join(DIR, key + EXT[type]), buf, () => {});
     res.writeHead(200, headers(type));

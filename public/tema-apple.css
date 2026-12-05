@@ -1552,3 +1552,28 @@ main article [data-slot="badge"] {
     right: 0;
   }
 }
+
+/* ───────────── Tarjetas de resultados: misma altura y fotos uniformes ───────────── */
+/* Todas las tarjetas de una fila miden lo mismo; precio y botones quedan alineados abajo. */
+main .grid.items-start:has(> article) {
+  align-items: stretch;
+}
+main article:has(.pz-acciones) {
+  display: flex;
+  flex-direction: column;
+}
+main article:has(.pz-acciones) > :nth-child(3) {
+  flex-grow: 1;
+}
+/* Marco de la foto: un poco más alto (los equipos suelen ser verticales), fondo blanco y
+   la foto completa, nunca recortada. */
+main article .aspect-\[16\/10\] {
+  aspect-ratio: 4 / 3;
+  background: #ffffff;
+}
+main article .aspect-\[16\/10\] img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 6%;
+}

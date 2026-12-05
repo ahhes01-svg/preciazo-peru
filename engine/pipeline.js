@@ -170,7 +170,7 @@ function processItem(raw, intent) {
     conditions: op.conditions,
     purchaseModeLabel: item.purchaseModeLabel || (op.conditions.length && op.operator ? op.conditions.join(' + ') : undefined),
     originalImageUrl: item.imageUrl || null,
-    imageUrl: proxiedImage(item.imageUrl),
+    imageUrl: proxiedImage(item.imageUrl, { page: item.imagePage, color: item.imageColor }),
   };
   // Precio atado a un plan o simbólico (S/ 0.01 + plan postpago): no se muestra un "-100 %" frente al
   // precio regular y va después de las ofertas con precio real del mismo nivel (la página ordena por
