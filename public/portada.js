@@ -22,7 +22,8 @@
     { q: 'galaxy a56', name: 'Galaxy A56', detail: 'Samsung' },
     { q: 'macbook air m4', name: 'MacBook Air M4', detail: 'Apple' },
   ];
-  var POPULAR = ['iPhone 17 Pro', 'Galaxy S25 Ultra', 'PlayStation 5', 'Laptop 16 GB RAM', 'Televisor 65"', 'Refrigeradora', 'Freidora de aire'];
+  // Distintos de la comparación en vivo y de «Comparados hoy», para no repetir.
+  var POPULAR = ['iPhone 17 Pro', 'Redmi Note 14 Pro', 'iPad 11', 'Xbox Series S', 'Smart TV 55"', 'Galaxy Tab S10', 'Parlante JBL'];
 
   // Íconos de línea propios (24×24, trazo 1.6), uno por categoría.
   var ICONS = {
@@ -346,7 +347,8 @@
       if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
     });
     window.addEventListener('resize', update);
-    FEATURED.forEach(function (item) { track.appendChild(tile(item, update)); });
+    // Sin repetir los productos de la comparación en vivo de arriba.
+    FEATURED.forEach(function (item, idx) { if (LIVE.indexOf(idx) === -1) track.appendChild(tile(item, update)); });
     setTimeout(update, 0);
     return sec;
   }
@@ -415,35 +417,11 @@
     return box;
   }
 
-  var LOGO_EXT = { claro: '.svg', movistar: '.svg', estilos: '.ico' };
-  // Franja con las tiendas oficiales que se comparan (las que el motor tiene disponibles ahora).
-  function storesStrip() {
-    var title = el('h2', { class: 'pz-tiendas-title', id: 'pz-tiendas-title', text: 'Tiendas oficiales que comparamos' });
-    var list = el('ul', { class: 'pz-tiendas-list' });
-    var sec = el('section', { class: 'pz-tiendas', 'aria-labelledby': 'pz-tiendas-title', hidden: '' }, [title, list]);
-    fetch('/api/connectors', { cache: 'no-store' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) {
-        var stores = ((d && d.connectors) || []).filter(function (c) { return c.status === 'available'; });
-        if (!stores.length) return;
-        title.textContent = 'Comparamos ' + stores.length + ' tiendas oficiales';
-        stores.forEach(function (c) {
-          var img = el('img', { src: '/store-logos/' + c.id + (LOGO_EXT[c.id] || '.png'), alt: '', width: '20', height: '20', loading: 'lazy', decoding: 'async' });
-          img.onerror = function () { img.remove(); };
-          list.appendChild(el('li', {}, [img, el('span', { text: c.name })]));
-        });
-        sec.removeAttribute('hidden');
-      })
-      .catch(function () {});
-    return sec;
-  }
-
   function build() {
     return el('div', { id: 'pz-portada' }, [
       el('div', { class: 'pz-hero-extra' }, [popular(), trust()]),
       eventBanner(),
       showcase(),
-      storesStrip(),
       categories(),
       featured(),
     ]);

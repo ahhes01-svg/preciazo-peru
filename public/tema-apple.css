@@ -1046,6 +1046,7 @@ html.dark .pz-cat-icon {
     scroll-snap-type: x mandatory;
     margin-inline: -12px;
     padding: 2px 12px 8px;
+    scroll-padding-inline: 12px; /* sin esto el primer recuadro se pega al borde */
     scrollbar-width: none;
   }
   .pz-cats::-webkit-scrollbar {
@@ -1674,41 +1675,6 @@ main article .aspect-\[16\/10\] img {
   .pz-evento-close { position: absolute; top: 8px; right: 8px; }
 }
 
-/* ───────────── Franja de tiendas oficiales (portada.js) ───────────── */
-.pz-tiendas { margin: clamp(36px, 5vw, 56px) auto 0; max-width: 1060px; text-align: center; }
-.pz-tiendas[hidden] { display: none; }
-.pz-tiendas-title {
-  margin: 0 0 14px;
-  color: var(--ap-ink-2);
-  font-size: 0.875rem;
-  font-weight: 600;
-  letter-spacing: 0;
-}
-.pz-tiendas-list {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px 10px;
-  margin: 0 auto;
-  padding: 0;
-  max-width: 920px;
-  list-style: none;
-}
-.pz-tiendas-list li {
-  padding: 7px 14px;
-  border-radius: 999px;
-  background: var(--ap-surface);
-  box-shadow: inset 0 0 0 1px var(--ap-line);
-  color: var(--ap-ink);
-  font-size: 0.875rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-}
-@media (max-width: 639px) {
-  .pz-tiendas-list { gap: 6px; }
-  .pz-tiendas-list li { padding: 5px 11px; font-size: 0.8125rem; }
-}
 
 /* ───────────── Revisión de UX (accesibilidad, contraste y toque) ───────────── */
 .pz-live-panel { min-width: 0; }
@@ -1762,17 +1728,6 @@ main article [data-slot="badge"] { font-size: 0.75rem !important; }
   html[data-busqueda] main section h1 + p { display: none; }
 }
 
-/* Franja de tiendas con logo. */
-.pz-tiendas-list li { display: inline-flex; align-items: center; gap: 8px; }
-.pz-tiendas-list img {
-  width: 20px;
-  height: 20px;
-  flex: none;
-  border-radius: 50%;
-  object-fit: contain;
-  background: #fff;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06);
-}
 
 /* ───────────── Movimiento ─────────────
    Momento principal: al llegar los resultados, las tarjetas suben en orden de precio (la más
@@ -1980,3 +1935,8 @@ main article :has(> img.pz-img-cargando) { background: var(--ap-fill) !important
   .pz-cal-date { height: 56px; }
   .pz-cal-chips .pz-chip { min-height: 44px; }
 }
+
+/* Portada: el aviso y la comparación en vivo usan el mismo ancho y borde izquierdo que
+   «Explora por categoría» y «Comparados hoy» (antes quedaban más angostos y centrados). */
+#pz-portada .pz-live,
+#pz-portada .pz-evento { max-width: none; margin-left: 0; margin-right: 0; }
