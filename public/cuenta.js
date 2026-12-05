@@ -149,6 +149,27 @@
     return true;
   }
 
+  // Cambio de tema con un fundido corto (View Transitions) en lugar de un salto. Envuelve el clic
+  // del botón de tema de React: se espera a que cambie la clase de <html> para tomar la foto nueva.
+  var themeFlag = false;
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest('.pz-tema');
+    if (!btn || themeFlag || !document.startViewTransition) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    e.preventDefault();
+    e.stopPropagation();
+    document.startViewTransition(function () {
+      return new Promise(function (resolve) {
+        var html = document.documentElement;
+        var mo = new MutationObserver(function () { mo.disconnect(); resolve(); });
+        mo.observe(html, { attributes: true, attributeFilter: ['class'] });
+        setTimeout(function () { mo.disconnect(); resolve(); }, 300);
+        themeFlag = true;
+        try { btn.click(); } finally { themeFlag = false; }
+      });
+    });
+  }, true);
+
   function start() {
     // Aviso del resultado al volver de Google, y se quita de la dirección.
     var params = new URLSearchParams(location.search);

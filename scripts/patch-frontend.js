@@ -139,6 +139,11 @@ const PATCHES = [
   // Logos de tiendas junto a su nombre: texto alternativo vacío (el nombre ya se lee al lado).
   ['logos de tiendas sin texto alternativo repetido',
     '(0,G.jsx)(`img`,{src:s,alt:r.name,', '(0,G.jsx)(`img`,{src:s,alt:``,'],
+  // Al buscar, en cualquier tamaño de pantalla se lleva la vista a los resultados (antes solo en
+  // móvil), para que la entrada de las tarjetas se vea; sin animación con movimiento reducido.
+  ['ir a los resultados al buscar, en todas las pantallas',
+    'i.trim().length>=2&&window.matchMedia(`(max-width: 639px)`).matches&&requestAnimationFrame(()=>document.getElementById(`results-title`)?.scrollIntoView({behavior:`smooth`,block:`start`}))',
+    'i.trim().length>=2&&requestAnimationFrame(()=>document.getElementById(`results-title`)?.scrollIntoView({behavior:window.matchMedia(`(prefers-reduced-motion: reduce)`).matches?`auto`:`smooth`,block:`start`}))'],
 ];
 
 let applied = 0;

@@ -36,7 +36,7 @@
   --ap-ink-2: #6e6e73;         /* texto secundario: 4.9:1 sobre blanco */
   --ap-line: #d2d2d7;
   --ap-blue: #0071e3;
-  --ap-blue-hover: #0077ed;
+  --ap-blue-hover: #0068d6;   /* blanco encima: 5.3:1 */
   --ap-blue-press: #006edb;
   --ap-blue-text: #0066cc;     /* azul para texto: 5.6:1 sobre blanco */
   --ap-green: #1f7a35;
@@ -315,7 +315,7 @@ section.bg-\[var\(--brand-navy\)\] input {
   box-shadow: none !important;
 }
 section.bg-\[var\(--brand-navy\)\] input::placeholder {
-  color: #86868b;
+  color: var(--ap-ink-2);
 }
 section.bg-\[var\(--brand-navy\)\] .rounded-2xl.border > * {
   background: transparent;
@@ -1773,3 +1773,103 @@ main article [data-slot="badge"] { font-size: 0.75rem !important; }
   background: #fff;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06);
 }
+
+/* ───────────── Movimiento ─────────────
+   Momento principal: al llegar los resultados, las tarjetas suben en orden de precio (la más
+   barata primero). El resto es continuidad (tema, aviso, comparación en vivo) y respuesta.
+   Solo transform y opacity; con movimiento reducido quedan fundidos sin desplazamiento. */
+:root { --pz-ease-out: cubic-bezier(0.16, 1, 0.3, 1); }
+
+/* Nada de «transition: all» (Tailwind/shadcn): solo lo que cambia de verdad. */
+.transition-all {
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform, translate, scale !important;
+}
+
+/* Tarjetas de resultados: escalonado corto, tope de 8 pasos (≈300 ms en total). */
+@keyframes pz-card-in {
+  from { opacity: 0; transform: translateY(12px); }
+}
+main article.group.w-full {
+  animation: pz-card-in 420ms var(--pz-ease-out) backwards;
+}
+main article.group.w-full:nth-child(2) { animation-delay: 35ms; }
+main article.group.w-full:nth-child(3) { animation-delay: 70ms; }
+main article.group.w-full:nth-child(4) { animation-delay: 105ms; }
+main article.group.w-full:nth-child(5) { animation-delay: 140ms; }
+main article.group.w-full:nth-child(6) { animation-delay: 175ms; }
+main article.group.w-full:nth-child(7) { animation-delay: 210ms; }
+main article.group.w-full:nth-child(n+8) { animation-delay: 245ms; }
+/* Al pasar el mouse la tarjeta no se mueve (se saldría de debajo del puntero): solo la sombra. */
+main article.group.w-full:hover { translate: none !important; }
+
+/* Comparación en vivo: las filas entran en orden al cambiar de producto. La lista reserva
+   el alto de 5 filas (el máximo) para que la tarjeta y su botón no salten si hay menos tiendas. */
+.pz-live-list { min-height: 240px; }
+@keyframes pz-row-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+.pz-live-row:not(.is-placeholder) { animation: pz-row-in 320ms var(--pz-ease-out) backwards; }
+.pz-live-row:nth-child(2) { animation-delay: 40ms; }
+.pz-live-row:nth-child(3) { animation-delay: 80ms; }
+.pz-live-row:nth-child(4) { animation-delay: 120ms; }
+.pz-live-row:nth-child(5) { animation-delay: 160ms; }
+
+/* Punto «En vivo»: el halo es un pseudo-elemento que escala (compuesto en la GPU);
+   antes animaba box-shadow, que repinta en cada cuadro. */
+.pz-live-dot {
+  position: relative;
+  animation: none !important;
+}
+.pz-live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--ap-green);
+  opacity: 0;
+  animation: pz-halo 2.4s ease-out 2; /* dos pulsos y se detiene: un bucle infinito no aporta */
+}
+@keyframes pz-halo {
+  0% { opacity: 0.45; transform: scale(1); }
+  70%, 100% { opacity: 0; transform: scale(2.6); }
+}
+
+/* Cambio de tema: fundido corto entre los dos temas (View Transitions, en cuenta.js). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 240ms;
+  animation-timing-function: ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes pz-card-in { from { opacity: 0; } }
+  @keyframes pz-row-in { from { opacity: 0; } }
+  /* ux.css reduce toda animación a 0,01 ms; estos fundidos sí se conservan (sin desplazamiento). */
+  main article.group.w-full { animation-duration: 200ms !important; animation-delay: 0ms !important; }
+  .pz-live-row:not(.is-placeholder) { animation-duration: 200ms !important; animation-delay: 0ms !important; }
+  .pz-live-dot::after { animation: none; }
+}
+
+/* Texto de ejemplo del buscador: gris secundario (5:1) en lugar de #86868b (3,6:1). */
+input::placeholder { color: var(--ap-ink-2); opacity: 1; }
+
+/* Tarjeta de resultado al pasar el mouse: sombra suave (sin moverse). La del mejor precio
+   conserva su anillo verde y suma la misma sombra. */
+main article.rounded-xl.group:hover {
+  box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.28) !important;
+}
+main article.rounded-xl.group[class*="ring-emerald"]:hover,
+main article.rounded-xl.group[class*="border-emerald"]:hover {
+  box-shadow: 0 0 0 2px var(--ap-green), 0 12px 28px -14px rgba(0, 0, 0, 0.28) !important;
+}
+html.dark main article.rounded-xl.group:hover {
+  box-shadow: 0 0 0 1px var(--ap-line), 0 12px 28px -14px rgba(0, 0, 0, 0.8) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  /* La franja de logos deja de desplazarse; se puede recorrer a mano. */
+  .store-marquee-track { animation: none !important; }
+  :has(> .store-marquee-track) { overflow-x: auto !important; }
+}
+
+/* Al llevar la vista a los resultados, el título queda debajo de la cabecera fija. */
+#results-title { scroll-margin-top: 88px; }

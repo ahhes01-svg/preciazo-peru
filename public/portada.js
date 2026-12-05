@@ -81,9 +81,22 @@
   // ───────────── Utilidades ─────────────
   var root = document.documentElement;
   var hasQuery = function () { return Boolean(new URLSearchParams(location.search).get('q')); };
+  var hadQuery = hasQuery();
   function sync() {
-    if (hasQuery()) root.setAttribute('data-busqueda', '1'); else root.removeAttribute('data-busqueda');
+    var q = hasQuery();
+    if (q) root.setAttribute('data-busqueda', '1'); else root.removeAttribute('data-busqueda');
     markEmptyResults();
+    // Primera búsqueda desde la portada: la sección de resultados recién se muestra, así que se
+    // lleva la vista hasta ella para que la entrada de las tarjetas ocurra a la vista.
+    if (q && !hadQuery) {
+      requestAnimationFrame(function () {
+        var t = document.getElementById('results-title');
+        if (!t) return;
+        var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      });
+    }
+    hadQuery = q;
   }
   ['pushState', 'replaceState'].forEach(function (m) {
     var orig = history[m];
@@ -379,9 +392,25 @@
       input.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
       input.focus({ preventScroll: true });
     });
+    // Al cerrar: se desvanece y luego se pliega, para que lo de abajo suba sin saltar.
     close.addEventListener('click', function () {
       try { localStorage.setItem('pz-evento-cerrado', ev.id); } catch (e) {}
-      box.remove();
+      var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!box.animate) { box.remove(); return; }
+      if (reduce) {
+        box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' })
+          .finished.then(function () { box.remove(); }, function () { box.remove(); });
+        return;
+      }
+      var h = box.offsetHeight;
+      var mt = parseFloat(getComputedStyle(box).marginTop) || 0;
+      box.style.overflow = 'hidden';
+      // Una sola animación: primero se desvanece (40 %) y luego se pliega su espacio.
+      box.animate([
+        { opacity: 1, transform: 'scale(1)', height: h + 'px', marginTop: mt + 'px', offset: 0 },
+        { opacity: 0, transform: 'scale(0.98)', height: h + 'px', marginTop: mt + 'px', offset: 0.4, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
+        { opacity: 0, transform: 'scale(0.98)', height: '0px', marginTop: '0px', paddingTop: '0px', paddingBottom: '0px', borderWidth: '0px', offset: 1 },
+      ], { duration: 380, fill: 'forwards' }).finished.then(function () { box.remove(); }, function () { box.remove(); });
     });
     return box;
   }
