@@ -42,6 +42,10 @@ function mapRecords(recs) {
       title: name,
       currency: 'PEN',
       imageUrl: v('productImage') ? BASE + v('productImage') : null,
+      // La búsqueda solo trae una miniatura (121×246). La ficha tiene fotos de 670×670: el
+      // servidor de imágenes las busca la primera vez que se muestran (engine/images.js).
+      imagePage: v('seoUrl') ? BASE + v('seoUrl') : null,
+      imageColor: (a.Color || [])[0] || null,
       store: 'Entel',
       storeId: 'entel',
       source: 'entel-public-catalog',
