@@ -14,6 +14,7 @@
   --ap-bg: #f5f5f7;
   --ap-surface: #ffffff;
   --ap-fill: #e8e8ed;          /* controles secundarios */
+  --ap-fill-hover: #dcdce1;
   --ap-ink: #1d1d1f;
   --ap-ink-2: #6e6e73;         /* texto secundario: 4.9:1 sobre blanco */
   --ap-line: #d2d2d7;
@@ -64,6 +65,7 @@ html.dark {
   --ap-bg: #000000;
   --ap-surface: #1c1c1e;
   --ap-fill: #2c2c2e;
+  --ap-fill-hover: #3a3a3c;
   --ap-ink: #f5f5f7;
   --ap-ink-2: #a1a1a6;
   --ap-line: #38383a;
@@ -316,6 +318,35 @@ main article button.inline-flex:not([class*="brand-coral"]) {
 main article a.inline-flex {
   border-radius: 999px !important;
 }
+/* Acciones de la tarjeta: «Ir» ocupa toda la fila (acción principal, abre la tienda);
+   «Detalles» y «Monitorear» comparten la fila de abajo como acciones secundarias. */
+.pz-acciones > .pz-ir {
+  grid-column: 1 / -1;
+  gap: 6px;
+  font-size: 0.875rem !important;
+  min-height: 44px !important;
+}
+.pz-acciones > :last-child:nth-child(2) {
+  grid-column: 1 / -1;
+}
+.pz-acciones > .pz-detalles,
+.pz-acciones > button {
+  min-height: 40px !important;
+}
+main article a.pz-detalles {
+  background: var(--ap-fill) !important;
+  border-color: transparent !important;
+  color: var(--ap-ink) !important;
+  box-shadow: none !important;
+  text-decoration: none;
+}
+main article a.pz-detalles:hover,
+main article .pz-acciones > button:hover {
+  background: var(--ap-fill-hover, rgba(120,120,128,0.2)) !important;
+}
+.pz-acciones > * {
+  transition: background-color 180ms ease, transform 100ms ease-out;
+}
 /* Respuesta al presionar, inmediata (Apple: feedback en el toque, no al soltar). */
 button:not(:disabled):active,
 a.inline-flex:active,
@@ -544,6 +575,49 @@ section.bg-\[var\(--brand-navy\)\] h1 + p {
   max-width: 50ch !important;
   text-wrap: balance;
 }
+/* Fondo del encabezado: dos luces suaves (azul de acción y verde de ahorro), sin movimiento. */
+section.bg-\[var\(--brand-navy\)\] {
+  position: relative;
+  isolation: isolate;
+  overflow: visible !important;
+}
+section.bg-\[var\(--brand-navy\)\]::before {
+  content: "";
+  position: absolute;
+  inset: -40px 0 -120px;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(42% 46% at 26% 18%, rgba(0, 113, 227, 0.16), transparent 70%),
+    radial-gradient(38% 42% at 78% 30%, rgba(48, 177, 88, 0.15), transparent 72%),
+    radial-gradient(30% 30% at 52% 70%, rgba(94, 92, 230, 0.08), transparent 70%);
+  filter: blur(8px);
+}
+html.dark section.bg-\[var\(--brand-navy\)\]::before {
+  background:
+    radial-gradient(42% 46% at 26% 18%, rgba(41, 151, 255, 0.22), transparent 70%),
+    radial-gradient(38% 42% at 78% 30%, rgba(48, 209, 88, 0.16), transparent 72%),
+    radial-gradient(30% 30% at 52% 70%, rgba(94, 92, 230, 0.14), transparent 70%);
+}
+/* La segunda línea del titular lleva el degradado: del azul de acción al verde del ahorro. */
+section.bg-\[var\(--brand-navy\)\] h1 span.pz-grad {
+  background: linear-gradient(92deg, #0071e3 0%, #1a8fd8 38%, #22a06b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+  padding-bottom: 0.06em;
+}
+html.dark section.bg-\[var\(--brand-navy\)\] h1 span.pz-grad {
+  background-image: linear-gradient(92deg, #2997ff 0%, #40b4ff 40%, #30d158 100%);
+}
+@media (prefers-contrast: more) {
+  section.bg-\[var\(--brand-navy\)\] h1 span.pz-grad {
+    background: none;
+    color: inherit !important;
+    -webkit-text-fill-color: currentColor;
+  }
+}
 #pz-portada {
   margin: 0 auto clamp(32px, 5vw, 64px);
   max-width: 1180px;
@@ -627,6 +701,10 @@ section.bg-\[var\(--brand-navy\)\] h1 + p {
   padding: clamp(22px, 4vw, 48px);
   border-radius: 30px;
   background: var(--ap-surface);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 24px 60px -24px rgba(0, 40, 90, 0.18);
+}
+html.dark .pz-live {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
 }
 .pz-live-media {
   display: grid;
@@ -647,6 +725,58 @@ section.bg-\[var\(--brand-navy\)\] h1 + p {
   height: 100%;
   object-fit: contain;
   padding: 6%;
+  transition: opacity 260ms ease, transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pz-live-media.is-loading img {
+  opacity: 0;
+  transform: scale(0.96);
+}
+/* Pestañas de la comparación en vivo: control segmentado */
+.pz-live-tabs {
+  display: flex;
+  gap: 2px;
+  width: max-content;
+  max-width: 100%;
+  margin-bottom: 18px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--ap-bg);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.pz-live-tabs::-webkit-scrollbar {
+  display: none;
+}
+.pz-live-tab {
+  flex: none;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ap-ink-2);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 200ms ease, color 200ms ease, box-shadow 200ms ease;
+}
+.pz-live-tab:hover {
+  color: var(--ap-ink);
+}
+.pz-live-tab[aria-selected="true"] {
+  background: var(--ap-surface);
+  color: var(--ap-ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+}
+html.dark .pz-live-tab[aria-selected="true"] {
+  background: #3a3a3c;
+}
+.pz-live-tab:focus-visible {
+  outline: 3px solid rgba(0, 113, 227, 0.55);
+  outline-offset: 1px;
 }
 .pz-live-status {
   display: flex;
@@ -731,6 +861,12 @@ section.bg-\[var\(--brand-navy\)\] h1 + p {
   height: 100%;
   border-radius: 3px;
   background: #c7c7cc;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pz-live-bar > span.is-in {
+  transform: scaleX(1);
 }
 html.dark .pz-live-bar > span {
   background: #48484a;
@@ -762,6 +898,18 @@ html.dark .pz-live-bar > span {
   font-size: 0.875rem;
   color: var(--ap-ink-2);
   max-width: 34ch;
+}
+.pz-live-saving strong {
+  display: inline-block;
+  margin-right: 2px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(36, 138, 61, 0.12);
+  color: var(--ap-green);
+  font-weight: 600;
+}
+html.dark .pz-live-saving strong {
+  background: rgba(48, 209, 88, 0.16);
 }
 .pz-live-cta {
   display: inline-flex;
@@ -828,9 +976,23 @@ html.dark .pz-live-bar > span {
 }
 .pz-cat-icon {
   display: inline-flex;
-  width: 34px;
-  height: 34px;
-  color: var(--ap-ink);
+  width: 52px;
+  height: 52px;
+  padding: 12px;
+  border-radius: 50%;
+  color: var(--tint, var(--ap-ink));
+  background: color-mix(in srgb, var(--tint, #888) 12%, transparent);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms ease;
+}
+html.dark .pz-cat-icon {
+  color: color-mix(in srgb, var(--tint, #fff) 55%, #fff);
+  background: color-mix(in srgb, var(--tint, #888) 26%, transparent);
+}
+@media (hover: hover) {
+  .pz-cat:hover .pz-cat-icon {
+    transform: translateY(-2px) scale(1.06);
+    background: color-mix(in srgb, var(--tint, #888) 18%, transparent);
+  }
 }
 .pz-cat-label {
   font-size: 0.8125rem;
@@ -936,6 +1098,31 @@ html.dark .pz-live-bar > span {
   border-radius: 16px;
   background: #fff;
   overflow: hidden;
+}
+.pz-tile-media {
+  position: relative;
+}
+.pz-tile-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--ap-green);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 4px 12px -4px rgba(36, 138, 61, 0.55);
+}
+@media (hover: hover) {
+  .pz-tile .pz-tile-media img {
+    transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .pz-tile:hover .pz-tile-media img {
+    transform: scale(1.04);
+  }
 }
 .pz-tile[aria-busy] .pz-tile-media {
   background: var(--ap-bg);
@@ -1066,6 +1253,17 @@ html.dark .pz-live-bar > span {
   .pz-live-dot {
     animation: none;
   }
+  .pz-live-bar > span,
+  .pz-live-media img,
+  .pz-cat-icon,
+  .pz-tile .pz-tile-media img {
+    transition: none !important;
+  }
+  .pz-cat:hover .pz-cat-icon,
+  .pz-tile:hover .pz-tile-media img,
+  .pz-live-media.is-loading img {
+    transform: none !important;
+  }
   .pz-chip:active,
   .pz-cat:active,
   .pz-arrow:active:not(:disabled),
@@ -1073,4 +1271,27 @@ html.dark .pz-live-bar > span {
   .pz-tile:active {
     transform: none;
   }
+}
+html.dark .pz-tile-badge {
+  background: #248a3d;
+}
+/* Tarjetas angostas (celular, dos columnas): «Monitorear» sin campana para que el texto quepa. */
+@media (max-width: 639px) {
+  .pz-acciones > button svg {
+    display: none;
+  }
+  .pz-acciones > .pz-detalles,
+  .pz-acciones > button {
+    padding-inline: 4px !important;
+    white-space: nowrap !important;
+    min-width: 0;
+  }
+}
+/* Las pestañas no deben ensanchar la tarjeta: se desplazan dentro de su columna. */
+.pz-live-body,
+.pz-live-media {
+  min-width: 0;
+}
+.pz-live {
+  max-width: min(1060px, 100%);
 }

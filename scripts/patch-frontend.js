@@ -30,7 +30,7 @@ const PATCHES = [
   // vuelva a dibujar la página al hidratarla.
   ['titular de la portada',
     'children:[`Encuentra el `,(0,G.jsx)(`span`,{className:`text-[#ff806e]`,children:`mejor precio`}),` del producto que buscas`]}),(0,G.jsx)(`p`,{className:`mt-4 hidden max-w-[760px] text-base leading-7 text-slate-300 sm:block`,children:`Comparamos ofertas del mismo modelo, capacidad y versión para evitar resultados equivocados.`})',
-    'children:[`El mismo producto.`,(0,G.jsx)(`br`,{}),`El mejor precio.`]}),(0,G.jsx)(`p`,{className:`mt-4 max-w-[760px] text-base leading-7 text-slate-300`,children:`Comparamos al instante las principales tiendas del Perú, modelo por modelo, para que pagues menos sin llevarte otro producto.`})'],
+    'children:[`El mismo producto.`,(0,G.jsx)(`br`,{}),(0,G.jsx)(`span`,{className:`pz-grad`,children:`El mejor precio.`})]}),(0,G.jsx)(`p`,{className:`mt-4 max-w-[760px] text-base leading-7 text-slate-300`,children:`Comparamos al instante las principales tiendas del Perú, modelo por modelo, para que pagues menos sin llevarte otro producto.`})'],
   // Una tienda puede devolver el mismo producto dos veces (patrocinado y normal). Con dos tarjetas de
   // igual clave React deja una tarjeta "huérfana" que seguía en pantalla en la búsqueda siguiente
   // (AirPods al buscar un iPhone). Cada lista se deja con ids únicos antes de dibujarla.
@@ -46,9 +46,17 @@ const PATCHES = [
   ['estado de "otros modelos" plegados',
     '[_,v]=(0,h.useState)(!1),',
     '[_,v]=(0,h.useState)(!1),[__open,__setOpen]=(0,h.useState)(!1),'],
-  ['botón Ver abre la ficha del producto',
+  // Acciones de la tarjeta: «Ir» (tienda, acción principal), «Detalles» (ficha comparada) y
+  // «Monitorear». El orden y el ancho se ajustan en public/tema-apple.css (.pz-acciones).
+  ['acciones de la tarjeta: Ir y Detalles',
     "(0,G.jsxs)(`a`,{href:e.url,target:`_blank`,rel:`noreferrer`,\"aria-label\":`Ver ${e.title} en ${e.store}`,children:[(0,G.jsx)(H,{className:`size-3.5 shrink-0`}),(0,G.jsx)(`span`,{className:`sm:hidden`,children:`Ver`}),(0,G.jsxs)(`span`,{className:`hidden sm:inline`,children:[`Ver en `,e.store]})]})",
-    "(0,G.jsx)(`a`,e.engine&&e.detailQuery?{href:`/producto?q=${encodeURIComponent(e.detailQuery)}&id=${encodeURIComponent(e.id)}&from=${encodeURIComponent(new URL(location.href).searchParams.get(`q`)||``)}`,\"aria-label\":`Ver ficha y comparación de ${e.title}`,children:`Ver`}:{href:e.url,target:`_blank`,rel:`noreferrer`,\"aria-label\":`Ver ${e.title} en ${e.store}`,children:`Ver`})"],
+    "(0,G.jsxs)(`a`,{href:e.url,target:`_blank`,rel:`noreferrer`,\"aria-label\":`Ir a ${e.store} para ver ${e.title} (abre otra pestaña)`,children:[`Ir`,(0,G.jsx)(H,{className:`size-3.5 shrink-0`,\"aria-hidden\":`true`})]})}),e.engine&&e.detailQuery&&(0,G.jsx)($,{variant:`outline`,className:`pz-detalles h-auto min-h-9 whitespace-normal px-1.5 py-2 text-xs font-bold leading-4 sm:min-h-10 sm:px-2`,asChild:!0,children:(0,G.jsx)(`a`,{href:`/producto?q=${encodeURIComponent(e.detailQuery)}&id=${encodeURIComponent(e.id)}&from=${encodeURIComponent(new URL(location.href).searchParams.get(`q`)||``)}`,\"aria-label\":`Detalles y comparación de ${e.title}`,children:`Detalles`})"],
+  ['contenedor de acciones de la tarjeta',
+    "(0,G.jsxs)(`div`,{className:`grid grid-cols-2 gap-1.5 sm:gap-2`,children:[(0,G.jsx)($,{className:`h-auto min-h-9 whitespace-normal bg-[var(--brand-coral)]",
+    "(0,G.jsxs)(`div`,{className:`pz-acciones grid grid-cols-2 gap-1.5 sm:gap-2`,children:[(0,G.jsx)($,{className:`pz-ir h-auto min-h-9 whitespace-normal bg-[var(--brand-coral)]"],
+  ['Monitorear en todos los tamaños',
+    "(0,G.jsx)(`span`,{className:`sm:hidden`,children:`Alerta`}),(0,G.jsx)(`span`,{className:`hidden sm:inline`,children:`Monitorear`})",
+    "(0,G.jsx)(`span`,{children:`Monitorear`})"],
   ['visibilidad de variantes y alternativas',
     '(e.kind===`accessory`?_:e.priceVerified)&&(u===`all`||e.storeId===u)&&n&&r&&',
     '(e.kind===`accessory`?_:e.engine?!0:e.priceVerified)&&(u===`all`||e.storeId===u)&&n&&r&&'],
