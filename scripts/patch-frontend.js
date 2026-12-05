@@ -114,6 +114,25 @@ const PATCHES = [
     "children:[(0,G.jsx)(Vm,{}),(0,G.jsx)(`p`,{className:`mt-3 text-xs leading-5 text-slate-400`",
     "children:[(0,G.jsx)(Vm,{}),(0,G.jsxs)(`a`,{href:`/terminos`,className:`pz-terminos flex min-h-10 w-full items-center gap-2 rounded-lg px-2 text-left text-sm font-semibold text-slate-600 outline-none transition-colors hover:bg-slate-100 hover:text-slate-950 focus-visible:ring-2 focus-visible:ring-[var(--brand-coral)] focus-visible:ring-offset-2`,children:[(0,G.jsxs)(`svg`,{xmlns:`http://www.w3.org/2000/svg`,width:`24`,height:`24`,viewBox:`0 0 24 24`,fill:`none`,stroke:`currentColor`,strokeWidth:`2`,strokeLinecap:`round`,strokeLinejoin:`round`,className:`size-4`,\"aria-hidden\":`true`,children:[(0,G.jsx)(`path`,{d:`M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z`}),(0,G.jsx)(`path`,{d:`M14 2v4a2 2 0 0 0 2 2h4`}),(0,G.jsx)(`path`,{d:`M10 9H8`}),(0,G.jsx)(`path`,{d:`M16 13H8`}),(0,G.jsx)(`path`,{d:`M16 17H8`})]}),` Términos y condiciones`]}),(0,G.jsx)(`p`,{className:`mt-3 text-xs leading-5 text-slate-400`"],
 
+  // Cabecera más limpia: sin eslogan ni «N tiendas activas» (el número pasa al hero y al pie).
+  // El eslogan también se quitó de public/index.html y producto.html.
+  ['cabecera sin eslogan',
+    ",(0,G.jsx)(`p`,{className:`hidden text-xs text-slate-500 sm:block`,children:`Compara mejor. Compra informado.`})",
+    ''],
+  ['cabecera sin «tiendas activas»',
+    "Ce.length>0&&(0,G.jsxs)(Ef,{variant:`outline`,className:`hidden h-8 gap-1.5 border-emerald-200 bg-emerald-50 px-3 font-semibold text-emerald-800 md:flex`,children:[(0,G.jsx)(`span`,{className:`size-2 rounded-full bg-emerald-500`}),` `,Ce.length,` tiendas activas`]}),",
+    ''],
+  // El botón de tema lleva la clase pz-tema: con sesión iniciada se oculta y el cambio de tema
+  // pasa al menú de la cuenta (public/cuenta.js). Misma clase en public/index.html.
+  ['clase del botón de tema',
+    'className:`size-10 rounded-xl bg-white text-slate-700 shadow-none dark:bg-slate-900 dark:text-slate-100`,"aria-label":a?',
+    'className:`pz-tema size-10 rounded-xl bg-white text-slate-700 shadow-none dark:bg-slate-900 dark:text-slate-100`,"aria-label":a?'],
+  ['tiendas comparadas bajo el titular',
+    "para que pagues menos sin llevarte otro producto.`}),",
+    "para que pagues menos sin llevarte otro producto.`}),Ce.length>0&&(0,G.jsxs)(`p`,{className:`pz-confianza`,children:[(0,G.jsx)(`span`,{className:`pz-punto`,\"aria-hidden\":`true`}),`Comparamos `,Ce.length,` tiendas oficiales`]}),"],
+  ['tiendas activas en el pie',
+    "children:`© 2026 Preciazo Perú`}",
+    "children:[`© 2026 Preciazo Perú`,Ce.length>0&&(0,G.jsxs)(`span`,{className:`pz-pie-tiendas`,children:[(0,G.jsx)(`span`,{className:`pz-punto`,\"aria-hidden\":`true`}),Ce.length,` tiendas oficiales activas`]})]}"],
 ];
 
 let applied = 0;

@@ -1479,6 +1479,41 @@ aside a.pz-terminos svg {
 .pz-menu-item:hover { background: var(--ap-fill); }
 .pz-menu-item.is-danger { color: #d70015; }
 html.dark .pz-menu-item.is-danger { color: #ff6961; }
+.pz-menu-tema { gap: 10px; }
+.pz-menu-tema svg { flex: none; color: var(--ap-ink-2); }
+.pz-menu-sep { height: 1px; margin: 6px 12px; background: var(--ap-line); }
+
+/* Cabecera: el botón de tema es un icono discreto junto a «Iniciar sesión»;
+   con sesión iniciada se oculta (está en el menú de la cuenta). */
+header .pz-tema {
+  width: 36px;
+  height: 36px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--ap-ink-2);
+}
+header .pz-tema:hover { background: var(--ap-fill); color: var(--ap-ink); }
+html.pz-con-cuenta header .pz-tema { display: none; }
+
+/* «Comparamos N tiendas oficiales», bajo el texto del hero, y el mismo dato en el pie. */
+.pz-punto {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: #30d158;
+  box-shadow: 0 0 0 3px rgba(48, 209, 88, 0.22);
+  vertical-align: 1px;
+}
+.pz-confianza {
+  margin: 12px 0 0;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.pz-pie-tiendas { display: block; margin-top: 4px; }
+.pz-pie-tiendas .pz-punto { width: 6px; height: 6px; margin-right: 6px; box-shadow: none; }
 .pz-toast {
   position: fixed;
   left: 50%;
