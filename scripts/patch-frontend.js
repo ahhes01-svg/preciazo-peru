@@ -148,6 +148,18 @@ const PATCHES = [
   // para poder ocultar secciones desde CSS sin cambiar el orden de los elementos.
   ['data-nav en la navegación lateral',
     'Ie.map(n=>(0,G.jsxs)(`button`,{type:`button`,', 'Ie.map(n=>(0,G.jsxs)(`button`,{type:`button`,"data-nav":n.id,'],
+  // «Conectores» pasa a ser «Calendario de ofertas» (mismo id interno de pestaña).
+  // Ícono nuevo (calendar-days de Lucide), etiqueta y contenido; public/calendario.js llena
+  // #pz-calendario. La etiqueta y el ícono también cambian en public/index.html.
+  ['ícono de calendario',
+    'Ae.node;var je=y(Ae),',
+    'Ae.node;var je=y(Ae),__pzCal=y({name:`calendar-days`,size:24,node:[[`path`,{d:`M8 2v4`,key:`c1`}],[`path`,{d:`M16 2v4`,key:`c2`}],[`rect`,{width:`18`,height:`18`,x:`3`,y:`4`,rx:`2`,key:`c3`}],[`path`,{d:`M3 10h18`,key:`c4`}],[`path`,{d:`M8 14h.01`,key:`c5`}],[`path`,{d:`M12 14h.01`,key:`c6`}],[`path`,{d:`M16 14h.01`,key:`c7`}],[`path`,{d:`M8 18h.01`,key:`c8`}],[`path`,{d:`M12 18h.01`,key:`c9`}],[`path`,{d:`M16 18h.01`,key:`c10`}]]}),'],
+  ['sección Calendario en la navegación',
+    '{id:`conectores`,label:`Conectores`,icon:je}',
+    '{id:`conectores`,label:`Calendario`,icon:__pzCal}'],
+  ['contenido de la sección Calendario',
+    require('fs').readFileSync(require('path').join(__dirname, 'conectores-original.txt'), 'utf8'),
+    '(0,G.jsxs)(cp,{value:`conectores`,children:[(0,G.jsx)(eh,{title:`Calendario de ofertas`,text:`Las fechas de descuentos en Perú, con cuenta regresiva y qué conviene buscar en cada una.`}),(0,G.jsx)(`div`,{id:`pz-calendario`})]})'],
 ];
 
 let applied = 0;
