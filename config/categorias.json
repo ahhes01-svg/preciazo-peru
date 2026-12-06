@@ -1,5 +1,5 @@
 {
-  "_info": "Árbol de categorías de Preciazo. Cada subcategoría lista las reglas para reconocer la categoría equivalente en cada tienda: 'match' se compara con el nombre de la categoría de la tienda (sin tildes, minúsculas); 'not' descarta nombres; 'under' (opcional) exige que alguna categoría superior contenga esa palabra. scripts/mapear-categorias.js genera config/categorias-tiendas.json a partir de esto. 'fase' indica en qué etapa se activa.",
+  "_info": "Árbol de categorías de Preciazo. Cada subcategoría lista las reglas para reconocer la categoría equivalente en cada tienda: 'match' se compara con el nombre de la categoría de la tienda (sin tildes, minúsculas); 'not' descarta nombres; 'under' (opcional) exige que alguna categoría superior contenga esa palabra. scripts/mapear-categorias.js genera config/categorias-tiendas.json a partir de esto. 'fase' indica en qué etapa se activa. 'producto' / 'excluir' (opcionales) filtran por el nombre del producto al guardar el catálogo, para categorías de tienda muy mezcladas.",
   "categorias": [
     {
       "slug": "tecnologia",
@@ -155,7 +155,9 @@
             "tripode",
             "bebe",
             "auto"
-          ]
+          ],
+          "producto": "c[aá]mara|\\bdrones?\\b|\\bdron\\b|gopro|insta ?360|\\bosmo\\b|instax|polaroid|\\bmavic\\b|\\bavata\\b",
+          "excluir": "seguridad|vigilancia|\\bip\\b|\\bweb\\b|webcam|^lente|^lens\\b|lente (para|de cine|gran angular|macro)|filtro|tr[ií]pode|bater[ií]a|funda|estuche|mochila|maleta|correa|soporte|cable|cargador|memoria|\\brig\\b|adaptador|montura|micr[oó]fono|monitor|\\bmira\\b|telesc|protector|h[eé]lice|repuesto|película|pel[ií]cula|papel|\\bkit de limpieza|juguete|para c[aá]mara|para drone|de c[aá]mara|cabezal|jaula|cage|gimbal para"
         },
         {
           "slug": "consolas",

@@ -8,7 +8,7 @@
   ],
   "functions": {
     "api/index.js": {
-      "maxDuration": 60,
+      "maxDuration": 300,
       "includeFiles": "{config/**,data/snapshots/**,data/assets-manifest.json,engine/**}"
     }
   },
@@ -50,5 +50,13 @@
       ]
     }
   ],
-  "installCommand": ""
+  "installCommand": "",
+  "schedules": {
+    "catalogo": {
+      "schedule": "*/15 2-3 * * *",
+      "timezone": "America/Lima",
+      "path": "/api/cron/catalogo",
+      "requestMethod": "GET"
+    }
+  }
 }
