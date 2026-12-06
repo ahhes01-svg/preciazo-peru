@@ -1,0 +1,664 @@
+{
+  "_info": "Árbol de categorías de Preciazo. Cada subcategoría lista las reglas para reconocer la categoría equivalente en cada tienda: 'match' se compara con el nombre de la categoría de la tienda (sin tildes, minúsculas); 'not' descarta nombres; 'under' (opcional) exige que alguna categoría superior contenga esa palabra. scripts/mapear-categorias.js genera config/categorias-tiendas.json a partir de esto. 'fase' indica en qué etapa se activa.",
+  "categorias": [
+    {
+      "slug": "tecnologia",
+      "nombre": "Tecnología",
+      "fase": 1,
+      "sub": [
+        {
+          "slug": "celulares",
+          "nombre": "Celulares",
+          "match": [
+            "^celulares?$",
+            "^smartphones?$",
+            "^celulares? y smartphones?$",
+            "^smartphones? y celulares?$",
+            "^telefonos? celulares?$",
+            "^celulares? libres?$",
+            "^equipos? celulares?$",
+            "^moviles$"
+          ],
+          "not": [
+            "accesorio",
+            "repuesto",
+            "case",
+            "funda",
+            "mica",
+            "planes",
+            "agotado",
+            "buyback"
+          ]
+        },
+        {
+          "slug": "tablets",
+          "nombre": "Tablets",
+          "match": [
+            "^tablets?$",
+            "^ipad",
+            "^tablets? y ipads?$",
+            "^tablets? y e-?readers?$"
+          ],
+          "not": [
+            "accesorio",
+            "funda",
+            "case",
+            "teclado"
+          ]
+        },
+        {
+          "slug": "smartwatch",
+          "nombre": "Smartwatch y wearables",
+          "match": [
+            "^smartwatch",
+            "^relojes? inteligentes?$",
+            "^smartbands?$",
+            "^wearables?$",
+            "^smartwatches? y smartbands?$",
+            "^pulseras? inteligentes?$"
+          ],
+          "not": [
+            "correa",
+            "accesorio"
+          ]
+        },
+        {
+          "slug": "audifonos",
+          "nombre": "Audífonos",
+          "match": [
+            "^audifonos",
+            "^auriculares",
+            "^headphones?$",
+            "^earbuds?$",
+            "^audifonos? (inalambricos|bluetooth|gamer|deportivos|true wireless)"
+          ],
+          "not": [
+            "accesorio",
+            "repuesto"
+          ]
+        },
+        {
+          "slug": "parlantes",
+          "nombre": "Parlantes",
+          "match": [
+            "^parlantes",
+            "^altavoces",
+            "^speakers?$",
+            "^parlantes? (bluetooth|portatiles|inalambricos)"
+          ],
+          "not": [
+            "auto",
+            "carro",
+            "vehiculo"
+          ]
+        },
+        {
+          "slug": "barras-de-sonido",
+          "nombre": "Barras de sonido",
+          "match": [
+            "^barras? de sonido",
+            "^soundbars?$",
+            "^home theaters?$",
+            "^home theater y barras de sonido$",
+            "^teatros? en casa$"
+          ]
+        },
+        {
+          "slug": "televisores",
+          "nombre": "Televisores",
+          "match": [
+            "^televisores?$",
+            "^tv$",
+            "^smart tv",
+            "^televisores? smart",
+            "^tvs?$",
+            "^televisores? (led|oled|qled|4k|8k|uhd)",
+            "^tv (led|oled|qled|4k)",
+            "^televisores? y video$"
+          ],
+          "not": [
+            "rack",
+            "soporte",
+            "mueble",
+            "accesorio",
+            "control",
+            "antena",
+            "cable",
+            "box"
+          ]
+        },
+        {
+          "slug": "proyectores",
+          "nombre": "Proyectores",
+          "match": [
+            "^proyectores?$",
+            "^proyectores? y ecrans?$"
+          ]
+        },
+        {
+          "slug": "camaras",
+          "nombre": "Cámaras y drones",
+          "match": [
+            "^camaras? (digitales|fotograficas|de accion|deportivas|instantaneas|semiprofesionales|profesionales|reflex|mirrorless)",
+            "^camaras?$",
+            "^drones?$",
+            "^camaras? de accion y drones?$",
+            "^fotografia$"
+          ],
+          "not": [
+            "seguridad",
+            "vigilancia",
+            "web",
+            "ip",
+            "accesorio",
+            "lente",
+            "tripode",
+            "bebe",
+            "auto"
+          ]
+        },
+        {
+          "slug": "consolas",
+          "nombre": "Consolas",
+          "match": [
+            "^consolas?$",
+            "^consolas? de videojuegos$",
+            "^playstation",
+            "^xbox",
+            "^nintendo",
+            "^consolas? (playstation|xbox|nintendo|portatiles)"
+          ],
+          "not": [
+            "accesorio",
+            "juego",
+            "control",
+            "mando"
+          ]
+        },
+        {
+          "slug": "videojuegos",
+          "nombre": "Videojuegos",
+          "match": [
+            "^videojuegos?$",
+            "^juegos? (ps4|ps5|playstation|xbox|nintendo|switch|de consola)",
+            "^juegos? para consolas?$"
+          ],
+          "not": [
+            "mesa",
+            "jardin",
+            "infantil",
+            "sala",
+            "comedor",
+            "terraza",
+            "dormitorio",
+            "baño",
+            "bano",
+            "de te",
+            "de cubiertos",
+            "de vajilla",
+            "de sabanas",
+            "de ollas"
+          ]
+        },
+        {
+          "slug": "accesorios-celulares",
+          "nombre": "Accesorios para celulares",
+          "match": [
+            "^accesorios? (para |de )?(celulares?|smartphones?|telefonos?)$",
+            "^cargadores?$",
+            "^cargadores? y cables?$",
+            "^power ?banks?$",
+            "^baterias? externas?$",
+            "^cases?$",
+            "^fundas? (para|de) celular",
+            "^protectores? de pantalla$",
+            "^micas?$"
+          ],
+          "not": [
+            "auto",
+            "carro",
+            "laptop"
+          ],
+          "under": [
+            "telefon",
+            "celular",
+            "pilas",
+            "bateria"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "computo",
+      "nombre": "Cómputo",
+      "fase": 1,
+      "sub": [
+        {
+          "slug": "laptops",
+          "nombre": "Laptops",
+          "match": [
+            "^laptops?$",
+            "^notebooks?$",
+            "^laptops? (gamer|gaming|2 en 1|convertibles?)",
+            "^macbook",
+            "^laptops? y notebooks?$",
+            "^portatiles$",
+            "^computadoras? portatiles$"
+          ],
+          "not": [
+            "accesorio",
+            "mochila",
+            "maletin",
+            "funda",
+            "soporte",
+            "base",
+            "cargador",
+            "bateria",
+            "mesa",
+            "cooler"
+          ]
+        },
+        {
+          "slug": "computadoras",
+          "nombre": "Computadoras de escritorio",
+          "match": [
+            "^computadoras?$",
+            "^computadoras? de escritorio$",
+            "^pcs?$",
+            "^pc de escritorio$",
+            "^desktops?$",
+            "^all in one$",
+            "^all-in-one$",
+            "^todo en uno$",
+            "^pcs? gamer",
+            "^cpus?$",
+            "^mini pcs?$",
+            "^imac"
+          ],
+          "not": [
+            "accesorio",
+            "mesa",
+            "escritorio de",
+            "silla",
+            "mueble"
+          ]
+        },
+        {
+          "slug": "monitores",
+          "nombre": "Monitores",
+          "match": [
+            "^monitores?$",
+            "^monitores? (gamer|gaming|led|curvos?)"
+          ],
+          "not": [
+            "soporte",
+            "brazo",
+            "bebe",
+            "presion",
+            "glucosa",
+            "cardiaco"
+          ]
+        },
+        {
+          "slug": "impresoras",
+          "nombre": "Impresoras",
+          "match": [
+            "^impresoras?$",
+            "^impresoras? (multifuncionales?|laser|de tinta|termicas?|3d)",
+            "^multifuncionales?$",
+            "^impresoras? y escaneres?$",
+            "^impresoras? y multifuncionales?$"
+          ],
+          "not": [
+            "tinta",
+            "toner",
+            "cartucho",
+            "papel",
+            "filamento",
+            "resina"
+          ]
+        },
+        {
+          "slug": "almacenamiento",
+          "nombre": "Almacenamiento",
+          "match": [
+            "^almacenamiento$",
+            "^discos? (duros?|externos?|solidos?|ssd)",
+            "^ssd",
+            "^memorias? (usb|micro ?sd|sd)",
+            "^usb$",
+            "^memorias? flash$",
+            "^tarjetas? de memoria$",
+            "^discos? y memorias?$"
+          ]
+        },
+        {
+          "slug": "teclados-mouse",
+          "nombre": "Teclados y mouse",
+          "match": [
+            "^teclados?$",
+            "^mouses?$",
+            "^teclados? y mouses?$",
+            "^mouses? y teclados?$",
+            "^kits? de teclado",
+            "^teclados? (gamer|mecanicos?)",
+            "^mouses? (gamer|inalambricos?)",
+            "^combos? teclado"
+          ],
+          "not": [
+            "musical",
+            "piano",
+            "organo",
+            "pad$"
+          ]
+        },
+        {
+          "slug": "componentes",
+          "nombre": "Componentes de PC",
+          "match": [
+            "^componentes",
+            "^tarjetas? (de video|graficas?|madre)",
+            "^procesadores?$",
+            "^memorias? ram$",
+            "^ram$",
+            "^fuentes? de poder$",
+            "^cases? (gamer|para pc)",
+            "^placas? madre$",
+            "^refrigeracion liquida$"
+          ],
+          "under": [
+            "comput",
+            "gamer",
+            "^pc"
+          ]
+        },
+        {
+          "slug": "redes",
+          "nombre": "Redes y routers",
+          "match": [
+            "^routers?$",
+            "^redes",
+            "^redes? y conectividad$",
+            "^conectividad$",
+            "^repetidores?",
+            "^extensores? de (rango|wifi)",
+            "^mesh$",
+            "^modems?$",
+            "^switch(es)? de red"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "electrodomesticos",
+      "nombre": "Electrodomésticos",
+      "fase": 1,
+      "sub": [
+        {
+          "slug": "refrigeradoras",
+          "nombre": "Refrigeradoras",
+          "match": [
+            "^refrigeradoras?$",
+            "^refrigeradoras? (no frost|side by side|french door|top mount|bottom mount|frost|de \\d)",
+            "^neveras?$"
+          ],
+          "not": [
+            "accesorio",
+            "filtro",
+            "repuesto",
+            "liquida",
+            "portatil",
+            "auto"
+          ]
+        },
+        {
+          "slug": "congeladoras-frigobares",
+          "nombre": "Congeladoras y frigobares",
+          "match": [
+            "^congeladoras?$",
+            "^frigobares?$",
+            "^frigobar",
+            "^minibares?$",
+            "^congeladoras? (horizontales?|verticales?)",
+            "^cavas?( de vino)?$",
+            "^vineras?$",
+            "^exhibidoras?",
+            "^vitrinas?",
+            "^visi ?coolers?$"
+          ],
+          "under": [
+            "electro",
+            "refrigera"
+          ]
+        },
+        {
+          "slug": "lavadoras",
+          "nombre": "Lavadoras y lavasecas",
+          "match": [
+            "^lavadoras?$",
+            "^lavadoras? (carga frontal|carga superior|automaticas?|semiautomaticas?)",
+            "^lavasecas?$",
+            "^lavadoras? secadoras?$",
+            "^centros? de lavado$"
+          ],
+          "not": [
+            "vajilla",
+            "platos",
+            "presion",
+            "alta presion",
+            "auto",
+            "accesorio"
+          ]
+        },
+        {
+          "slug": "secadoras",
+          "nombre": "Secadoras",
+          "match": [
+            "^secadoras?$",
+            "^secadoras? de ropa",
+            "^centrifugas?$"
+          ],
+          "not": [
+            "cabello",
+            "pelo",
+            "manos",
+            "platos"
+          ]
+        },
+        {
+          "slug": "lavavajillas",
+          "nombre": "Lavavajillas",
+          "match": [
+            "^lavavajillas?$",
+            "^lavaplatos$"
+          ]
+        },
+        {
+          "slug": "cocinas",
+          "nombre": "Cocinas, hornos y campanas",
+          "match": [
+            "^cocinas? (a gas|electricas?|de pie|de piso|de induccion|vitroceramicas?|empotrables?|de mesa)",
+            "^encimeras?$",
+            "^hornos? empotrables?$",
+            "^hornos? a gas$",
+            "^campanas?( extractoras?)?$",
+            "^combos? de cocina$"
+          ],
+          "not": [
+            "juego",
+            "juguete",
+            "mueble",
+            "menaje",
+            "utensilio",
+            "accesorio",
+            "textil",
+            "organiza",
+            "limpieza",
+            "decoracion",
+            "repisa",
+            "mesa de cocina",
+            "muebles? de cocina",
+            "infantil"
+          ],
+          "under": [
+            "electro",
+            "^hogar$",
+            "cocina"
+          ]
+        },
+        {
+          "slug": "microondas",
+          "nombre": "Hornos microondas",
+          "match": [
+            "^microondas$",
+            "^hornos? microondas$",
+            "^hornos? microondas y electricos$"
+          ]
+        },
+        {
+          "slug": "hornos-electricos",
+          "nombre": "Hornos eléctricos",
+          "match": [
+            "^hornos? electricos?$",
+            "^hornos? tostadores?$",
+            "^hornos?$"
+          ],
+          "under": [
+            "electro",
+            "cocina",
+            "pequenos"
+          ]
+        },
+        {
+          "slug": "freidoras-de-aire",
+          "nombre": "Freidoras de aire",
+          "match": [
+            "^freidoras?",
+            "^air ?fryers?$"
+          ],
+          "not": [
+            "industrial"
+          ]
+        },
+        {
+          "slug": "licuadoras",
+          "nombre": "Licuadoras y batidoras",
+          "match": [
+            "^licuadoras?$",
+            "^batidoras?$",
+            "^licuadoras? y batidoras?$",
+            "^extractores? de jugo$",
+            "^extractoras?$",
+            "^procesadoras? de alimentos$",
+            "^procesadores? de alimentos$",
+            "^picadoras?$",
+            "^exprimidores?$",
+            "^licuadoras? personales$"
+          ]
+        },
+        {
+          "slug": "cafeteras",
+          "nombre": "Cafeteras",
+          "match": [
+            "^cafeteras?$",
+            "^cafeteras? (express|espresso|electricas?|de capsulas?|goteo)",
+            "^maquinas? de cafe$",
+            "^cafe y te$"
+          ],
+          "not": [
+            "capsula",
+            "cafe molido",
+            "grano"
+          ],
+          "under": [
+            "electro"
+          ]
+        },
+        {
+          "slug": "aspiradoras",
+          "nombre": "Aspiradoras y limpieza",
+          "match": [
+            "^aspiradoras?$",
+            "^aspiradoras? (robot|verticales?|de mano|inalambricas?|trineo)",
+            "^robots? aspiradoras?$",
+            "^limpieza de pisos$",
+            "^lustradoras?$",
+            "^hidrolavadoras?$"
+          ]
+        },
+        {
+          "slug": "climatizacion",
+          "nombre": "Aire acondicionado y ventiladores",
+          "match": [
+            "^aires? acondicionados?$",
+            "^aire acondicionado$",
+            "^ventiladores?$",
+            "^calefactores?$",
+            "^estufas?( y (calefactores|calefaccion))?$",
+            "^calefaccion$",
+            "^climatizadores?$",
+            "^purificador(es)? de aire$",
+            "^humidificadores?$",
+            "^deshumedecedores?( electricos)?$",
+            "^enfriadores? de aire$"
+          ],
+          "under": [
+            "electro",
+            "climatiz"
+          ]
+        },
+        {
+          "slug": "termas",
+          "nombre": "Termas",
+          "match": [
+            "^termas?$",
+            "^termas? (electricas?|a gas|a electricas?|y calentadores?)",
+            "^calentadores? de agua$",
+            "^termotanques?$",
+            "^duchas? electricas?$",
+            "^rapiduchas?$"
+          ]
+        },
+        {
+          "slug": "planchas",
+          "nombre": "Planchas y cuidado de ropa",
+          "match": [
+            "^planchas?$",
+            "^planchas? (a vapor|de ropa|secas?)",
+            "^vaporizadores?$",
+            "^planchado$",
+            "^centros? de planchado$"
+          ],
+          "not": [
+            "cabello",
+            "pelo",
+            "alisadora",
+            "parrilla",
+            "sandwich",
+            "waflera"
+          ]
+        },
+        {
+          "slug": "pequenos-cocina",
+          "nombre": "Otros electros de cocina",
+          "match": [
+            "^ollas? (arroceras?|electricas?|de coccion lenta|a presion electricas?|multicocinas?)",
+            "^arroceras?$",
+            "^hervidores?$",
+            "^teteras? electricas?$",
+            "^sandwicheras?$",
+            "^tostadoras?$",
+            "^wafleras?$",
+            "^parrillas? electricas?$",
+            "^sartenes? electric",
+            "^multicocinas?$",
+            "^dispensadores? de agua$",
+            "^yogurteras?$",
+            "^maquinas? de pan$",
+            "^panificadoras?$"
+          ]
+        }
+      ]
+    }
+  ]
+}
