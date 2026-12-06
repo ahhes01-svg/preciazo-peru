@@ -110,7 +110,9 @@ async function api(req, res, u) {
   const p = u.pathname;
 
   if (p === '/api/search') {
-    const q = u.searchParams.get('q') || '';
+    // Un nombre de producto no pasa de unas pocas palabras: se corta a 120 caracteres para no
+    // mandar textos enormes a todas las tiendas.
+    const q = (u.searchParams.get('q') || '').slice(0, 120);
     const stream = u.searchParams.get('stream') === '1';
     const ctrl = new AbortController();
     res.on('close', () => { if (!res.writableEnded) ctrl.abort(); });
@@ -301,7 +303,12 @@ async function serveStatic(req, res, u) {
   if (rel === '/producto' || rel === '/producto/') rel = '/producto.html';
   if (rel === '/terminos' || rel === '/terminos/') rel = '/terminos.html';
   if (rel === '/privacidad' || rel === '/privacidad/') rel = '/privacidad.html';
-  if (rel === '/' || !path.extname(rel)) rel = '/index.html';
+  if (rel === '/') rel = '/index.html';
+  // Igual que en Vercel: una ruta sin archivo muestra la página 404 en español.
+  else if (!path.extname(rel)) {
+    res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
+    return res.end(fs.readFileSync(path.join(PUBLIC, '404.html')));
+  }
   const file = path.normalize(path.join(PUBLIC, rel));
   if (!file.startsWith(PUBLIC)) return send(res, 403, 'Prohibido');
   let data;

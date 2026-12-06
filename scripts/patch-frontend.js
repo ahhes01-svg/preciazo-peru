@@ -167,6 +167,9 @@ const PATCHES = [
   ['resultados sin la línea «Actualizado … tiendas respondieron»',
     'L&&(0,G.jsxs)(`p`,{className:`mt-1 text-xs text-slate-400`,children:[`Actualizado `,Mm(L.updatedAt),` · `,L.responded,`/`,L.queried,` tiendas respondieron`,L.cacheHit?` · resultado precargado`:``]})',
     '!1'],
+  ['botón de cerrar de diálogos y paneles en español (lector de pantalla)',
+    '(0,G.jsx)(`span`,{className:`sr-only`,children:`Close`})',
+    '(0,G.jsx)(`span`,{className:`sr-only`,children:`Cerrar`})', 2],
 ];
 
 let applied = 0;
