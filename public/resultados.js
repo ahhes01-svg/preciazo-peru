@@ -1,6 +1,7 @@
 // Resultados que llegan tienda por tienda, con movimiento que explica el cambio:
 //  - cuando una tienda responde y la lista se reordena por precio, cada tarjeta que ya estaba
-//    se desliza a su nuevo puesto (FLIP con `translate`) en lugar de saltar;
+//    se desliza a su nuevo puesto (FLIP con `translate`, 240 ms) en lugar de saltar; si el salto es
+//    largo, aparece con un fundido breve en su nuevo lugar en vez de cruzar la pantalla;
 //  - las tarjetas nuevas entran con la animación de tema-apple.css (pz-card-in);
 //  - el aviso «N de M completadas» se llena como una barra de progreso.
 // No retrasa nada: React pinta los datos al instante y esto solo anima la diferencia.
@@ -24,7 +25,7 @@
 
   // Desplazamiento que una tarjeta lleva ahora mismo por un deslizamiento en curso.
   function currentOffset(c) {
-    if (!c._pzFlip || c._pzFlip.playState !== 'running') return { x: 0, y: 0 };
+    if (!c._pzFlip || c._pzFlip.playState !== 'running' || !c._pzFlip._slide) return { x: 0, y: 0 };
     var t = (getComputedStyle(c).translate || '').split(' ');
     return { x: parseFloat(t[0]) || 0, y: parseFloat(t[1]) || 0 };
   }
@@ -50,14 +51,22 @@
       var dx = it.before.x - now.x;
       var dy = it.before.y - now.y;
       if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+      // Un salto largo (otra fila lejana) deslizándose cruza media pantalla y se siente forzado:
+      // en ese caso la tarjeta solo aparece con un fundido breve en su nuevo lugar.
+      var far = Math.abs(dy) > 320 || Math.abs(dx) > 640;
       // Solo lo que se ve (antes o después) y con tope, para no gastar en lo que está fuera.
       var visible = (now.bottom > -200 && now.top < vh + 200) || (now.top + dy > -200 && now.top + dy < vh + 200);
       if (!visible || moved >= MAX_ANIMATED) return;
       moved++;
-      it.c._pzFlip = it.c.animate(
-        [{ translate: dx + 'px ' + dy + 'px' }, { translate: '0px 0px' }],
-        { duration: 380, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
-      );
+      if (far) {
+        it.c._pzFlip = it.c.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });
+      } else {
+        it.c._pzFlip = it.c.animate(
+          [{ translate: dx + 'px ' + dy + 'px' }, { translate: '0px 0px' }],
+          { duration: 240, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' }
+        );
+        it.c._pzFlip._slide = true;
+      }
     });
   }
 

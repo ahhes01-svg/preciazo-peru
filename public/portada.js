@@ -82,6 +82,27 @@
   // ───────────── Utilidades ─────────────
   var root = document.documentElement;
   var hasQuery = function () { return Boolean(new URLSearchParams(location.search).get('q')); };
+  // Desplazamiento corto y con desaceleración (320 ms), igual en todos los navegadores; el «smooth»
+  // nativo tarda según la distancia y se siente lento. Se cancela si la persona hace scroll.
+  function quickScroll(target) {
+    var start = window.scrollY, dist = target - start;
+    if (Math.abs(dist) < 2) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { window.scrollTo(0, target); return; }
+    var t0 = null, dur = 320, stop = false;
+    var cancel = function () { stop = true; };
+    window.addEventListener('wheel', cancel, { once: true, passive: true });
+    window.addEventListener('touchstart', cancel, { once: true, passive: true });
+    (function step(now) {
+      if (stop) return;
+      if (t0 === null) t0 = now;
+      var k = Math.min(1, (now - t0) / dur);
+      var e = 1 - Math.pow(1 - k, 3);
+      window.scrollTo(0, start + dist * e);
+      if (k < 1) requestAnimationFrame(step);
+      else { window.removeEventListener('wheel', cancel); window.removeEventListener('touchstart', cancel); }
+    })(performance.now());
+  }
+
   var hadQuery = hasQuery();
   function sync() {
     var q = hasQuery();
@@ -93,8 +114,9 @@
       requestAnimationFrame(function () {
         var t = document.getElementById('results-title');
         if (!t) return;
-        var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+        var margin = parseFloat(getComputedStyle(t).scrollMarginTop) || 0;
+        var target = Math.max(0, t.getBoundingClientRect().top + window.scrollY - margin);
+        quickScroll(target);
       });
     }
     hadQuery = q;

@@ -65,7 +65,7 @@ function purchaseConditions(item) {
   for (const [re, , label] of MODES) if (re.test(text)) conditions.push(label);
   const raw = String(item.title || '');
   const plan = raw.match(/\+\s*([^+]*?\b(?:ilimitado|plan|max|full|chip)\b[^+]*?)\s*(\d+[.,]\d{2})\b/i);
-  if (plan) conditions.push(`Plan ${plan[1].trim()} S/ ${plan[2].replace(',', '.')} al mes`);
+  if (plan) conditions.push(`Plan ${plan[1].trim().replace(/^plan\s+/i, '')} S/ ${plan[2].replace(',', '.')} al mes`);
   if (item.planName && !plan) conditions.push(`Requiere plan ${item.planName}`);
   if (/\bcuotas?\b/.test(text)) conditions.push('Pago en cuotas');
   return [...new Set(conditions)];

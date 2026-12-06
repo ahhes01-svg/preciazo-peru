@@ -21,6 +21,10 @@ function processItem(raw, intent) {
   if (!title) return null;
   // Solo productos disponibles: si la tienda indica que no hay stock, no se muestra.
   if (raw.available === false) return null;
+  // Variantes de pago en cuotas de las operadoras («… P(12c)», «N(18c)», «P(csi)»): su precio es
+  // solo la cuota inicial (S/ 0.01, S/ 989…). Se deja únicamente la variante al contado (0c).
+  const payCode = title.match(/[A-Z]\((\d{1,2})c\)\s*$|[A-Z]\(csi\)\s*$/i);
+  if (payCode && payCode[1] !== '0') return null;
   const item = { ...raw, title, variant: raw.variant ? decodeEntities(String(raw.variant)) : raw.variant };
   const tokens = normalizeText(title);
   vocab.learn(tokens);

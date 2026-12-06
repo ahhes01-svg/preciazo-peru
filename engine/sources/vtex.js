@@ -11,17 +11,32 @@ function absoluteUrl(link, host) {
   try { return new URL(link, `https://${host}`).toString(); } catch { return null; }
 }
 
+// Forma de pago codificada al final del nombre del SKU (p. ej. Claro: «… Max Ilimitado 95.90 P(0c)»).
+// P(0c) es al contado; P(6c), P(12c), P(18c) son en cuotas y su precio es solo la cuota inicial
+// (S/ 0.01, S/ 989…), y P(csi) es cuotas sin interés; los planes de empresa usan N(…). Además,
+// Claro publica la forma de pago en el campo «Pago» («Al contado», «12 cuotas»), que manda si está.
+// Solo el contado es un precio comparable.
+const PAYMENT_SUFFIX = /\s*[A-Z]\((\d{1,2}c|csi)\)\s*$/i;
+
 function mapProducts(products, cfg) {
   const out = [];
   for (const p of products || []) {
-    const items = (p.items || []).slice(0, 4);
-    for (const sku of items) {
+    let taken = 0;
+    for (const sku of p.items || []) {
+      if (taken >= 4) break;
       const seller = (sku.sellers || []).find((s) => s.sellerDefault) || (sku.sellers || [])[0];
       const offer = seller?.commertialOffer || {};
       const price = Number(offer.Price);
-      if (!Number.isFinite(price) || price <= 0) continue;
+      // Precios simbólicos (S/ 0.01) no son precios de venta.
+      if (!Number.isFinite(price) || price < 1) continue;
       const list = Number(offer.ListPrice);
-      const name = sku.nameComplete || [p.productName, sku.name && sku.name !== p.productName ? sku.name : ''].filter(Boolean).join(' ');
+      let name = sku.nameComplete || [p.productName, sku.name && sku.name !== p.productName ? sku.name : ''].filter(Boolean).join(' ');
+      const payField = Array.isArray(sku.Pago) ? String(sku.Pago[0] || '') : '';
+      if (payField && !/contado/i.test(payField)) continue;
+      const pay = String(name || '').match(PAYMENT_SUFFIX);
+      if (pay && pay[1].toLowerCase() !== '0c') continue;
+      if (pay) name = name.replace(PAYMENT_SUFFIX, '').replace(/\s*\+\s*$/, '').trim();
+      taken++;
       out.push({
         id: `${cfg.id}:${p.productId}:${sku.itemId}`,
         title: name || p.productName,
@@ -39,7 +54,7 @@ function mapProducts(products, cfg) {
         brand: p.brand || null,
         category: (p.categories || []).join(' '),
         description: stripHtml(p.description).slice(0, 600),
-        variant: sku.name || null,
+        variant: sku.name ? String(sku.name).replace(PAYMENT_SUFFIX, '').trim() || null : null,
         variantPriceVerified: true,
         available: Number(offer.AvailableQuantity) > 0,
         seller: seller?.sellerName || null,
