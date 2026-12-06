@@ -2360,3 +2360,7 @@ main article h3.line-clamp-2 {
   background: var(--ap-blue) !important;
   color: #fff !important;
 }
+
+/* Logo y nombre: enlace al inicio. */
+header a[aria-label="Preciazo, ir al inicio"] { min-height: 44px; border-radius: 12px; text-decoration: none; color: inherit; }
+header a[aria-label="Preciazo, ir al inicio"]:focus-visible { outline: 2px solid var(--ap-blue); outline-offset: 4px; }

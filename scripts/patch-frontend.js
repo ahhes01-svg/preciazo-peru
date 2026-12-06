@@ -178,6 +178,10 @@ const PATCHES = [
   ['precarga de populares: no con ahorro de datos ni conexión lenta',
     '(0,h.useEffect)(()=>{if(j)return;let e=!1,t,n,r=null,i={lastWarm',
     '(0,h.useEffect)(()=>{if(j||(()=>{try{let c=navigator.connection;return!!c&&(!!c.saveData||/2g|3g/.test(c.effectiveType||``))}catch{return!1}})())return;let e=!1,t,n,r=null,i={lastWarm'],
+  // El logo y el nombre llevan al inicio (también cambiado en public/index.html: <div> → <a href="/">).
+  ['logo y nombre enlazan al inicio',
+    '(0,G.jsxs)(`div`,{className:`flex min-w-0 items-center gap-2.5`,',
+    '(0,G.jsxs)(`a`,{href:`/`,"aria-label":`Preciazo, ir al inicio`,className:`flex min-w-0 items-center gap-2.5`,'],
 ];
 
 let applied = 0;
