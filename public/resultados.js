@@ -118,61 +118,6 @@
     });
   }
 
-  // Aviso sobre la grilla cuando una operadora ofrece un precio menor que el «Mejor precio» pero
-  // atado a un plan mensual: se explica por qué no compite y se puede ir directo a esa tarjeta.
-  function priceOf(card) {
-    // Recuadro del precio de la tarjeta (no el de la foto, que también tiene borde redondeado).
-    var box = card.querySelector('div.rounded-lg.border.p-2');
-    // Se descarta el precio del plan mensual («S/ 95.90 al mes») que va en el texto de la etiqueta.
-    var txt = (box ? box.textContent : card.textContent).replace(/S\/\s?[\d.,]+\s*al mes/g, '');
-    var m = /S\/\s?([\d,]+(?:\.\d{2})?)/.exec(txt);
-    return m ? parseFloat(m[1].replace(/,/g, '')) : null;
-  }
-  function planNote() {
-    var cards = Array.prototype.slice.call(document.querySelectorAll(CARD));
-    var grid = cards.length ? cards[0].parentElement : null;
-    var old = document.getElementById('pz-plan-nota');
-    if (!grid) { if (old) old.remove(); return; }
-    var best = null, plan = null;
-    cards.forEach(function (c) {
-      var txt = c.textContent;
-      var price = priceOf(c);
-      if (price == null) return;
-      var m = /Solo con (Plan .*? al mes)/.exec(txt);
-      if (m) { if (!plan || price < plan.price) plan = { price: price, card: c, plan: m[1], store: (c.querySelector('p, span') || {}).textContent }; }
-      else if (/Mejor precio/.test(txt) && (best == null || price < best)) best = price;
-    });
-    if (!plan || (best != null && plan.price >= best)) { if (old) old.remove(); return; }
-    var store = '';
-    var head = plan.card.querySelector('.truncate, .font-bold, .font-semibold');
-    if (head) store = head.textContent.trim();
-    var fmt = 'S/ ' + plan.price.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    var text = 'Con plan de operadora hay un precio menor: ' + fmt + (store ? ' en ' + store : '') + ', solo contratando ' + plan.plan.replace(/^Plan /, 'el plan ') + '. Por eso no cuenta como mejor precio.';
-    var note = old;
-    if (!note) {
-      note = document.createElement('div');
-      note.id = 'pz-plan-nota';
-      note.className = 'pz-plan-nota';
-      note.setAttribute('role', 'note');
-      note.appendChild(document.createElement('p'));
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'pz-plan-nota-btn';
-      btn.textContent = 'Ver esa oferta';
-      note.appendChild(btn);
-    }
-    if (note.firstChild.textContent !== text) note.firstChild.textContent = text;
-    note._card = plan.card;
-    note.lastChild.onclick = function () {
-      var c = note._card;
-      if (!c || !c.isConnected) return;
-      c.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'center' });
-      // Resalte breve de la tarjeta (sin tocar su animación de entrada).
-      if (c.animate) c.animate([{ boxShadow: '0 0 0 3px #0071e3' }, { boxShadow: '0 0 0 3px #0071e3', offset: 0.6 }, { boxShadow: '0 0 0 0 rgba(0,113,227,0)' }], { duration: reduce.matches ? 1 : 1600, delay: reduce.matches ? 0 : 250 });
-    };
-    if (note.nextElementSibling !== grid) grid.parentElement.insertBefore(note, grid);
-  }
-
   var queued = false;
   var observer = new MutationObserver(function (records) {
     // La medición «después» se hace en el mismo tick del cambio, antes del siguiente cuadro.
@@ -182,7 +127,7 @@
     if (touchesCards) { flip(); watchImages(); }
     if (!queued) {
       queued = true;
-      requestAnimationFrame(function () { queued = false; progress(); planNote(); if (!touchesCards) resnap(); });
+      requestAnimationFrame(function () { queued = false; progress(); if (!touchesCards) resnap(); });
     }
   });
 

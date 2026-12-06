@@ -157,11 +157,11 @@ const PATCHES = [
   ['contenido de la sección Calendario',
     require('fs').readFileSync(require('path').join(__dirname, 'conectores-original.txt'), 'utf8'),
     '(0,G.jsxs)(cp,{value:`conectores`,children:[(0,G.jsx)(eh,{title:`Calendario de ofertas`,text:`Las fechas de descuentos en Perú, con cuenta regresiva y qué conviene buscar en cada una.`}),(0,G.jsx)(`div`,{id:`pz-calendario`})]})'],
-  // Tarjetas con precio atado a un plan de operadora: el texto dice qué plan exige, para que se
-  // entienda por qué un precio menor no es el «Mejor precio» (antes: «Precio no incluido…»).
+  // Tarjetas con precio atado a un plan de operadora: compiten por el mejor precio y el texto del
+  // precio dice qué plan exige («Precio con Plan Max Ilimitado S/ 95.90 al mes»).
   ['texto del precio con plan de operadora',
     'children:!e.priceVerified&&e.kind===`product`?`Precio no incluido en la comparación`:',
-    'children:!e.priceVerified&&e.kind===`product`?(e.planPrice&&(e.conditions||[]).find(c=>/al mes$/.test(c))?`Solo con ${(e.conditions||[]).find(c=>/al mes$/.test(c))} · no compite con el mejor precio`:`Precio no incluido en la comparación`):'],
+    'children:e.planPrice&&e.priceVerified&&(e.conditions||[]).find(c=>/al mes$/.test(c))?`Precio con ${(e.conditions||[]).find(c=>/al mes$/.test(c))}`:!e.priceVerified&&e.kind===`product`?`Precio no incluido en la comparación`:'],
 ];
 
 let applied = 0;
