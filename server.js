@@ -150,6 +150,20 @@ async function api(req, res, u) {
     return send(res, 200, getEngine().search.explain(u.searchParams.get('q') || ''));
   }
 
+  // Errores del navegador (public/errores.js): se escriben en el registro del servidor para poder
+  // diagnosticar fallos que solo ocurren en un dispositivo. Sin datos personales; tamaño limitado.
+  if (p === '/api/client-error' && req.method === 'POST') {
+    try {
+      const body = await readBody(req);
+      const clip = (v, n) => String(v == null ? '' : v).slice(0, n);
+      console.error('[client-error]', JSON.stringify({
+        kind: clip(body.kind, 30), message: clip(body.message, 400), stack: clip(body.stack, 1500),
+        page: clip(body.page, 200), ua: clip(req.headers['user-agent'], 200), at: clip(body.at, 40),
+      }));
+    } catch { /* cuerpo inválido: se ignora */ }
+    res.writeHead(204); return res.end();
+  }
+
   if (p === '/api/monitor/estado') return send(res, 200, await getEngine().monitor.status(), { 'Cache-Control': 'no-store' });
   // Cuentas con Google
   if (p.startsWith('/api/auth/')) {
