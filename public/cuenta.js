@@ -171,7 +171,7 @@
   }, true);
 
   // ───────────── Monitorear exige iniciar sesión ─────────────
-  // Sin sesión, «Monitorear», «Agregar enlace» y las secciones Monitoreados y Alertas abren una
+  // Sin sesión, «Monitorear», «Agregar enlace» y las secciones Monitoreados, Alertas y Cupones abren una
   // ventana para entrar con Google; al volver, la persona queda en la misma página. El servidor
   // también rechaza guardar sin sesión (401), así que esto es la cara amable de esa regla.
   var dialog = null;
@@ -196,13 +196,17 @@
   function askLogin(reason) {
     if (dialog) return;
     lastFocus = document.activeElement;
-    var title = el('h2', { id: 'pz-login-title', class: 'pz-login-title', text: reason === 'lista' ? 'Inicia sesión para ver lo que monitoreas' : 'Inicia sesión para monitorear' });
+    var TITLES = { lista: 'Inicia sesión para ver lo que monitoreas', cupones: 'Inicia sesión para ver los cupones', monitor: 'Inicia sesión para monitorear' };
+    var TEXTS = {
+      cupones: 'Los cupones y descuentos de las tiendas son para usuarios con cuenta. Solo necesitas tu cuenta de Google.',
+    };
+    var title = el('h2', { id: 'pz-login-title', class: 'pz-login-title', text: TITLES[reason] || TITLES.monitor });
     var go = el('a', { class: 'pz-login pz-login-big', href: '/api/auth/google?next=' + encodeURIComponent(next()), html: G + '<span>Continuar con Google</span>' });
     var later = el('button', { type: 'button', class: 'pz-login-later', text: 'Ahora no' });
     later.addEventListener('click', closeLogin);
     var card = el('div', { class: 'pz-login-card', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'pz-login-title', 'aria-describedby': 'pz-login-text' }, [
       title,
-      el('p', { id: 'pz-login-text', class: 'pz-login-text', text: 'Guarda productos, recibe avisos cuando bajen de precio y míralos en cualquier dispositivo. Solo necesitas tu cuenta de Google.' }),
+      el('p', { id: 'pz-login-text', class: 'pz-login-text', text: TEXTS[reason] || 'Guarda productos, recibe avisos cuando bajen de precio y míralos en cualquier dispositivo. Solo necesitas tu cuenta de Google.' }),
       go,
       later,
     ]);
@@ -222,10 +226,11 @@
     var nav = btn.getAttribute('data-nav') || '';
     var monitor = (btn.closest('main article') && /^Monitorear$/.test(text)) || label === 'Agregar enlace';
     var lista = nav === 'monitoreo' || nav === 'alertas' || /-trigger-(monitoreo|alertas)$/.test(btn.id || '');
-    if (!monitor && !lista) return;
+    var cupones = nav === 'cupones' || /-trigger-cupones$/.test(btn.id || '');
+    if (!monitor && !lista && !cupones) return;
     e.preventDefault();
     e.stopPropagation();
-    askLogin(lista ? 'lista' : 'monitor');
+    askLogin(cupones ? 'cupones' : lista ? 'lista' : 'monitor');
   }, true);
 
   function start() {
