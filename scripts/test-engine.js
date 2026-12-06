@@ -422,6 +422,7 @@ ok(describeOperator({ title: 'iPhone 17 + Portabilidad + Postpago + Max Ilimitad
   const out = mapProducts([prod], { id: 'claro', name: 'Claro', host: 'tienda.claro.com.pe' });
   ok(out.length === 1 && out[0].price === 3639, 'descarta cuotas, cuota inicial y S/ 0.01; deja el contado', out.map((o) => o.price).join(' '));
   ok(out[0] && !/\(0c\)/.test(out[0].title) && out[0].title.endsWith('95.90'), 'quita el código de pago del título', out[0] && out[0].title);
+  ok(out[0] && /[?&]skuId=1(&|$)/.test(out[0].url) && /[?&]cuota=0(&|$)/.test(out[0].url), 'el enlace abre la variante exacta al contado (skuId y cuota=0)', out[0] && out[0].url);
 }
 
 console.log(`\n${pass} pruebas correctas, ${fail} con error`);

@@ -18,6 +18,18 @@ function absoluteUrl(link, host) {
 // Solo el contado es un precio comparable.
 const PAYMENT_SUFFIX = /\s*[A-Z]\((\d{1,2}c|csi)\)\s*$/i;
 
+// Enlace a la variante exacta: «?skuId=…» abre ese SKU en la ficha de VTEX; en las operadoras
+// (Claro) «&cuota=0» la abre al contado, que es el precio que mostramos.
+function skuUrl(url, skuId, contado) {
+  if (!url || !skuId) return url;
+  try {
+    const u = new URL(url);
+    u.searchParams.set('skuId', String(skuId));
+    if (contado) u.searchParams.set('cuota', '0');
+    return u.toString();
+  } catch { return url; }
+}
+
 function mapProducts(products, cfg) {
   const out = [];
   for (const p of products || []) {
@@ -46,7 +58,7 @@ function mapProducts(products, cfg) {
         cardLabel: null,
         listPrice: Number.isFinite(list) && list > price ? list : null,
         currency: 'PEN',
-        url: absoluteUrl(p.link || `/${p.linkText}/p`, cfg.host),
+        url: skuUrl(absoluteUrl(p.link || `/${p.linkText}/p`, cfg.host), sku.itemId, Boolean(pay)),
         imageUrl: sku.images?.[0]?.imageUrl || null,
         store: cfg.name,
         storeId: cfg.id,
