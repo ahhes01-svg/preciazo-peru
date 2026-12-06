@@ -152,7 +152,7 @@
       cache[q] = new Promise(function (resolve) {
         var go = function () {
           running++;
-          fetch('/api/search?q=' + encodeURIComponent(q) + '&warm=popular')
+          fetch('/api/search?q=' + encodeURIComponent(q) + '&warm=popular&lite=1')
             .then(function (r) { return r.ok ? r.json() : null; })
             .catch(function () { return null; })
             .then(function (d) { running--; resolve(d); var n = waiting.shift(); if (n) n(); });
@@ -298,6 +298,12 @@
     grid.appendChild(el('div', { class: 'pz-deal-hero is-skeleton', 'aria-hidden': 'true' }));
     for (var k = 0; k < 6; k++) grid.appendChild(el('div', { class: 'pz-deal is-skeleton', 'aria-hidden': 'true' }));
 
+    // Las consultas empiezan cuando la sección está por verse (no en una búsqueda, donde la
+    // portada está oculta, ni antes de que la página termine de cargar).
+    whenNear(sec, function () { fill(); });
+    return sec;
+
+    function fill() {
     var jobs = FEATURED.map(function (item) {
       return load(item.q).then(function (data) { return { item: item, s: summarize(data, item.imageFrom) }; });
     });
@@ -317,7 +323,18 @@
       list.forEach(function (x, n) { grid.appendChild(n === 0 ? dealHero(x, n) : dealCard(x, n)); });
       requestAnimationFrame(function () { requestAnimationFrame(function () { sec.classList.add('is-in'); }); });
     });
-    return sec;
+    }
+  }
+
+  // Llama a fn una vez, cuando el elemento esté visible o a menos de una pantalla de distancia.
+  function whenNear(node, fn) {
+    var done = false;
+    var run = function () { if (!done) { done = true; fn(); } };
+    if (!('IntersectionObserver' in window)) { setTimeout(run, 0); return; }
+    var io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); run(); }
+    }, { rootMargin: '800px 0px' });
+    io.observe(node);
   }
 
   function pct(s) {

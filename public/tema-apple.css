@@ -1714,18 +1714,20 @@ main article [data-slot="badge"] { font-size: 0.75rem !important; }
   aside [data-slot="dialog-trigger"] { min-height: 44px; }
 }
 
-/* Con una búsqueda en el móvil, el hero se compacta para que los resultados queden a la vista:
-   se ocultan el titular y la descripción; el buscador sigue arriba para cambiar la consulta. */
-@media (max-width: 639px) {
-  html[data-busqueda] main section h1 {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
-  html[data-busqueda] main section h1 + p { display: none; }
+/* Con una búsqueda (móvil y PC), el hero se compacta para que los resultados queden a la vista:
+   se ocultan el titular, la descripción y la franja de logos; el buscador sigue arriba. */
+html[data-busqueda] main section h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+html[data-busqueda] main section h1 + p { display: none; }
+html[data-busqueda] main section:has(.store-marquee-track) { display: none !important; }
+@media (min-width: 640px) {
+  html[data-busqueda] main section.bg-\[var\(--brand-navy\)\] { padding-top: 28px !important; padding-bottom: 28px !important; }
 }
 
 
@@ -2327,3 +2329,38 @@ main article h3.line-clamp-2 {
   .pz-footer-meta { align-items: flex-start; text-align: left; }
   .pz-footer-links { justify-content: flex-start; }
 }
+
+/* ── Resultados: «Mostrar más» (resultados.js limita a 25 por vez) ── */
+.pz-mas { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 8px 16px 32px; }
+.pz-mas-estado { margin: 0; color: var(--ap-ink-2); font-size: 0.8125rem; }
+.pz-mas-btn {
+  min-height: 44px; min-width: 200px; padding: 0 24px;
+  border: 1px solid var(--ap-line); border-radius: 999px;
+  background: var(--ap-surface, transparent); color: var(--ap-ink);
+  font: inherit; font-size: 0.9375rem; font-weight: 600; cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 120ms ease;
+}
+.pz-mas-btn:hover { border-color: var(--ap-ink-2); }
+.pz-mas-btn:active { transform: scale(0.98); }
+.pz-mas-btn:focus-visible { outline: 2px solid var(--ap-blue); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .pz-mas-btn { transition: none; } .pz-mas-btn:active { transform: none; } }
+
+/* Botón «Cerrar» de diálogos y paneles: área táctil de 44 px (el ícono sigue de 16 px). */
+[data-slot="sheet-content"] > button.absolute.right-4,
+[data-slot="dialog-content"] > button.absolute.right-4 {
+  display: inline-grid; place-items: center;
+  width: 44px; height: 44px; top: 8px !important; right: 8px !important;
+  border-radius: 999px; opacity: 0.8;
+}
+[data-slot="sheet-content"] > button.absolute.right-4:hover,
+[data-slot="dialog-content"] > button.absolute.right-4:hover { opacity: 1; background: var(--ap-fill, rgba(120,120,128,.12)); }
+
+/* Menú lateral: el contador del ítem activo era blanco sobre gris claro (ilegible). */
+#main-navigation [aria-current]:not([aria-current="false"]) span.bg-white\/15 {
+  background: var(--ap-blue) !important;
+  color: #fff !important;
+}
+
+/* Logo y nombre: enlace al inicio. */
+header a[aria-label="Preciazo, ir al inicio"] { min-height: 44px; border-radius: 12px; text-decoration: none; color: inherit; }
+header a[aria-label="Preciazo, ir al inicio"]:focus-visible { outline: 2px solid var(--ap-blue); outline-offset: 4px; }
