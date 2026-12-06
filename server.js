@@ -117,8 +117,20 @@ async function api(req, res, u) {
     const ctrl = new AbortController();
     res.on('close', () => { if (!res.writableEnded) ctrl.abort(); });
     const { search } = getEngine().search;
+    // Portada («Dónde se ahorra más hoy»): solo los campos que usa y guardada unos minutos en la
+    // red de Vercel, así los visitantes siguientes la reciben al instante y pesa ~10 veces menos.
+    if (!stream && u.searchParams.get('lite') === '1') {
+      try {
+        const d = await search(q, { signal: ctrl.signal });
+        const results = (d.results || []).filter((r) => r.kind === 'product' && r.tier === 'exact' && r.priceVerified && r.price > 0)
+          .map((r) => ({ kind: r.kind, tier: r.tier, priceVerified: true, price: r.price, storeId: r.storeId, store: r.store, imageUrl: r.imageUrl || null }));
+        return send(res, 200, { query: d.query, results }, { 'Cache-Control': 'public, max-age=300, s-maxage=900, stale-while-revalidate=3600' });
+      } catch (e) { return send(res, e.status || 500, { error: e.status ? e.message : 'No se pudo completar la búsqueda.' }); }
+    }
     if (!stream) {
-      try { return send(res, 200, await search(q, { signal: ctrl.signal })); }
+      // Precarga de búsquedas populares: igual para todos, se guarda unos minutos en la red de Vercel.
+      const shared = u.searchParams.get('warm') === 'popular' ? { 'Cache-Control': 'public, max-age=300, s-maxage=900, stale-while-revalidate=3600' } : {};
+      try { return send(res, 200, await search(q, { signal: ctrl.signal }), shared); }
       catch (e) { return send(res, e.status || 500, { error: e.status ? e.message : 'No se pudo completar la búsqueda.' }); }
     }
     res.writeHead(200, { 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' });

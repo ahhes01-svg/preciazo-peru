@@ -36,6 +36,17 @@ function betterUrl(url) {
       u.searchParams.set('canvas', '600:600');
       return u.toString();
     }
+    // VTEX (Plaza Vea, Oechsle, Coolbox, Promart…): el original suele ser de 1000 px o más;
+    // /ids/123-600-600/ pide 600×600 (la tarjeta se ve a ≤300 px, nítida en pantallas 2×).
+    if (/(\.vteximg\.com\.br|\.vtexassets\.com)$/.test(u.hostname)) {
+      const m = u.pathname.match(/^(\/arquivos\/ids\/)(\d+)(\/.*)$/);
+      if (m) { u.pathname = `${m[1]}${m[2]}-600-600${m[3]}`; return u.toString(); }
+    }
+    // Falabella y Sodimac: «/public» es el original (768 px o más); se pide 600×600.
+    if (/^media\.(falabella|sodimac)\.com\.pe$/.test(u.hostname) && /\/public$/.test(u.pathname)) {
+      u.pathname = u.pathname.replace(/\/public$/, '/w=600,h=600,fit=pad');
+      return u.toString();
+    }
     // Shopify: 800 px de ancho basta y pesa la mitad que el original.
     if (u.hostname === 'cdn.shopify.com' && !u.searchParams.has('width')) {
       u.searchParams.set('width', '800');
@@ -121,7 +132,8 @@ async function handleImage(req, res, u) {
   if (!isPublicHttpUrl(url)) { res.writeHead(400); return res.end(); }
   const key = keyOf(url);
   const cached = findCached(key);
-  const headers = (type) => ({ 'Content-Type': type, 'Cache-Control': 'public, max-age=604800', 'X-Image-Source': new URL(url).hostname });
+  // s-maxage: la red de Vercel guarda la foto y la sirve desde el borde a los siguientes visitantes.
+  const headers = (type) => ({ 'Content-Type': type, 'Cache-Control': 'public, max-age=604800, s-maxage=2592000, stale-while-revalidate=86400', 'X-Image-Source': new URL(url).hostname });
   if (cached) {
     res.writeHead(200, headers(cached.type));
     return fs.createReadStream(cached.file).pipe(res);

@@ -3,6 +3,10 @@
 // Si la página llega a la pantalla de error («This page couldn't load»), se recarga una vez sola.
 (function () {
   'use strict';
+  // Este archivo carga primero (en <head>, sin defer): con una búsqueda en la dirección, la marca
+  // data-busqueda se pone antes del primer dibujo, así el encabezado ya sale compacto y no salta
+  // cuando carga el resto (portada.js la mantiene al día después).
+  try { if (new URLSearchParams(location.search).get('q')) document.documentElement.setAttribute('data-busqueda', '1'); } catch (e) {}
   var sent = 0;
   function send(kind, message, stack) {
     if (sent >= 6) return;
@@ -33,7 +37,9 @@
   };
   // Pantalla de error de la app: un reintento automático (como máximo uno cada 30 s).
   function watchErrorPage() {
-    if (!document.getElementById('__next_error__') && !/couldn.t load/i.test((document.body && document.body.innerText) || '')) return false;
+    // Barato: la página normal tiene <main>; solo sin él se revisa el texto (textContent no
+    // obliga al navegador a recalcular el diseño, innerText sí).
+    if (!document.getElementById('__next_error__') && (document.querySelector('main') || !/couldn.t load/i.test((document.body && document.body.textContent) || ''))) return false;
     send('error-page', 'Se mostró la pantalla de error', '');
     var last = 0;
     try { last = Number(sessionStorage.getItem('pz-reintento') || 0); } catch (e) {}
@@ -43,6 +49,12 @@
     }
     return true;
   }
-  var mo = new MutationObserver(function () { if (watchErrorPage()) mo.disconnect(); });
+  // Se revisa como máximo una vez cada 400 ms, no en cada cambio de la página.
+  var pending = false;
+  var mo = new MutationObserver(function () {
+    if (pending) return;
+    pending = true;
+    setTimeout(function () { pending = false; if (watchErrorPage()) mo.disconnect(); }, 400);
+  });
   mo.observe(document.documentElement, { childList: true, subtree: true });
 })();

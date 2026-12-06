@@ -170,6 +170,14 @@ const PATCHES = [
   ['botón de cerrar de diálogos y paneles en español (lector de pantalla)',
     '(0,G.jsx)(`span`,{className:`sr-only`,children:`Close`})',
     '(0,G.jsx)(`span`,{className:`sr-only`,children:`Cerrar`})', 2],
+  // Precarga de búsquedas populares (resultados al instante): cada 60 min en vez de 20, y nunca
+  // con «ahorro de datos» o conexión lenta (2G/3G), donde cuesta datos y bloquea el celular.
+  ['precarga de populares: cada 60 min',
+    ',Om=1200*1e3',
+    ',Om=3600*1e3'],
+  ['precarga de populares: no con ahorro de datos ni conexión lenta',
+    '(0,h.useEffect)(()=>{if(j)return;let e=!1,t,n,r=null,i={lastWarm',
+    '(0,h.useEffect)(()=>{if(j||(()=>{try{let c=navigator.connection;return!!c&&(!!c.saveData||/2g|3g/.test(c.effectiveType||``))}catch{return!1}})())return;let e=!1,t,n,r=null,i={lastWarm'],
 ];
 
 let applied = 0;
