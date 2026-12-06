@@ -57,25 +57,42 @@ function mapRecords(recs) {
       cardPrice: null,
       cardLabel: null,
     };
+    // Modalidades con el mismo precio y plan se publican como UNA oferta:
+    // la ficha de Entel es la misma y el «#renovacion» del enlace no cambia la modalidad allá, así
+    // que tres tarjetas iguales (renovación, línea nueva, migración) solo repetían lo mismo.
+    const groups = new Map();
     for (const m of MODES) {
       if (v(m.flag) !== '1') continue;
       const price = Number(v(`priceContado${m.key}`));
       if (!Number.isFinite(price) || price <= 0) continue;
       const ref = Number(v(m.ref));
-      const plan = v(`planContado${m.key}`);
+      const plan = v(`planContado${m.key}`) || '';
+      const listPrice = Number.isFinite(ref) && ref > price ? ref : null;
+      const k = `${price}|${plan}`;
+      if (!groups.has(k)) groups.set(k, { price, plan, listPrice, modes: [] });
+      const g = groups.get(k);
+      g.modes.push(m);
+      // Si cada modalidad publica otra referencia, se usa la menor (el ahorro que no se exagera).
+      if (listPrice == null || g.listPrice == null) g.listPrice = null;
+      else g.listPrice = Math.min(g.listPrice, listPrice);
+    }
+    for (const g of groups.values()) {
+      const first = g.modes[0];
+      const label = g.modes.length === 1 ? first.label
+        : g.modes.map((m, i) => (i === 0 ? m.label : m.label.toLowerCase())).join(', ').replace(/, ([^,]*)$/, ' o $1');
       out.push({
         ...base,
-        id: `entel:${productId}:${m.key}`,
-        price,
-        standardPrice: price,
-        listPrice: Number.isFinite(ref) && ref > price ? ref : null,
+        id: `entel:${productId}:${g.modes.map((m) => m.key).join('-')}`,
+        price: g.price,
+        standardPrice: g.price,
+        listPrice: g.listPrice,
         // La ficha de Entel no carga el producto si el enlace lleva "?…" (queda solo la cabecera); un
-        // fragmento "#renovacion" no la afecta y mantiene un enlace distinto por modalidad.
-        url: `${url}#${m.anchor}`,
-        purchaseMode: m.mode,
-        purchaseModeLabel: m.label,
-        priceContextLabel: plan ? `Precio al contado con plan ${plan}` : 'Precio al contado',
-        planName: plan || null,
+        // fragmento "#renovacion" no la afecta y distingue el enlace de cada oferta.
+        url: `${url}#${first.anchor}`,
+        purchaseMode: g.modes.length === 1 ? first.mode : 'any-mode',
+        purchaseModeLabel: label,
+        priceContextLabel: g.plan ? `Precio al contado con plan ${g.plan}` : 'Precio al contado',
+        planName: g.plan || null,
       });
     }
     if (v('isLiberated') === '1') {

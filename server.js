@@ -169,15 +169,24 @@ async function api(req, res, u) {
     }
   }
 
-  // Productos monitoreados: una lista por cuenta, o por visitante si no inició sesión.
+  // Productos monitoreados: una lista por cuenta. Monitorear exige iniciar sesión cuando las cuentas
+  // están disponibles; sin sesión la lista se ve vacía y agregar responde 401 (la página pide entrar
+  // con Google). Si el inicio de sesión no está configurado (desarrollo local), se usa el visitante.
   if (p === '/api/products' || p === '/api/refresh') {
     let owner;
+    let user = null;
+    const authOn = (() => { try { return getEngine().auth.enabled(); } catch { return false; } })();
     try {
-      const user = await getEngine().auth.currentUser(req);
+      user = await getEngine().auth.currentUser(req);
       owner = user ? `user:${user.id}` : visitorId(req, res);
     } catch (e) {
       console.error('[auth] sesión', e.message);
       owner = visitorId(req, res);
+    }
+    if (authOn && !user) {
+      if (req.method === 'GET') return send(res, 200, { products: [], alerts: [] }, { 'Cache-Control': 'no-store' });
+      if (p === '/api/refresh') return send(res, 200, { result: { status: 'ok' }, refreshed: 0, pending: 0, results: [] }, { 'Cache-Control': 'no-store' });
+      return send(res, 401, { error: 'Inicia sesión para monitorear productos.', loginRequired: true });
     }
     const monitor = getEngine().monitor;
     try {

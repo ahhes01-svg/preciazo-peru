@@ -1,5 +1,5 @@
-// Portada de Preciazo: sugerencias, garantías, comparación en vivo, categorías y carrusel
-// "Comparados hoy", con datos reales del motor.
+// Portada de Preciazo: sugerencias, garantías, aviso de fechas, «Dónde se ahorra más hoy»
+// (ranking de ahorro con datos reales del motor) y categorías.
 //
 // Vive fuera del frontend compilado: inserta un bloque propio después del encabezado, cuando React
 // ya hidrató la página, y no toca sus nodos. Si algo falla, la página funciona igual que antes.
@@ -22,7 +22,8 @@
     { q: 'galaxy a56', name: 'Galaxy A56', detail: 'Samsung' },
     { q: 'macbook air m4', name: 'MacBook Air M4', detail: 'Apple' },
   ];
-  var POPULAR = ['iPhone 17 Pro', 'Galaxy S25 Ultra', 'PlayStation 5', 'Laptop 16 GB RAM', 'Televisor 65"', 'Refrigeradora', 'Freidora de aire'];
+  // Distintos de los productos de «Dónde se ahorra más hoy», para no repetir.
+  var POPULAR = ['iPhone 17 Pro', 'Redmi Note 14 Pro', 'iPad 11', 'Xbox Series S', 'Smart TV 55"', 'Galaxy Tab S10', 'Parlante JBL'];
 
   // Íconos de línea propios (24×24, trazo 1.6), uno por categoría.
   var ICONS = {
@@ -38,6 +39,8 @@
     airfryer: '<path d="M6 6.5A3.5 3.5 0 0 1 9.5 3h5A3.5 3.5 0 0 1 18 6.5V18a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3Z"/><path d="M6 10.5h12M9.5 14.5h5"/>',
     store: '<path d="M3.5 9.5 5 4.5h14l1.5 5"/><path d="M3.5 9.5a2.8 2.8 0 0 0 5.7 0 2.8 2.8 0 0 0 5.6 0 2.8 2.8 0 0 0 5.7 0"/><path d="M5 12v8.5h14V12M10 20.5v-5h4v5"/>',
     match: '<rect x="3" y="4" width="7.5" height="16" rx="2"/><rect x="13.5" y="4" width="7.5" height="16" rx="2"/><path d="M6 15.5l1.2 1.2L9.5 14M16.5 15.5l1.2 1.2L20 14"/>',
+    calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    close: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
     shield: '<path d="M12 2.8 4.5 5.6v5.6c0 4.6 3.1 8.3 7.5 10 4.4-1.7 7.5-5.4 7.5-10V5.6Z"/><path d="m8.8 12 2.2 2.2 4.2-4.4"/>',
     chevronLeft: '<path d="M14.5 5.5 8 12l6.5 6.5"/>',
     chevronRight: '<path d="M9.5 5.5 16 12l-6.5 6.5"/>',
@@ -61,15 +64,62 @@
     { icon: 'match', text: 'Solo el mismo modelo y capacidad' },
     { icon: 'shield', text: 'Cada precio con su tienda de origen' },
   ];
+  // Fechas de compra en Perú. El aviso aparece 21 días antes de «inicio» y se va al terminar «fin».
+  // Solo fechas confirmadas: el Cyber Wow 2027 se agrega cuando IAB Perú anuncie sus fechas
+  // (en 2026 fueron 20–23 de abril, 13–16 de julio y 2–5 de noviembre).
+  //   oferta: true → evento de descuentos (se muestra también mientras dura).
+  var EVENTOS = [
+    { id: 'navidad-2026', nombre: 'Navidad', inicio: '2026-12-25', fin: '2026-12-24', antes: 'Monitorea los regalos que quieres comprar y compra cuando bajen.', cta: 'Buscar un regalo' },
+    { id: 'madre-2027', nombre: 'el Día de la Madre', inicio: '2027-05-09', fin: '2027-05-08', antes: 'Monitorea el regalo que tienes en mente y compra cuando baje.', cta: 'Buscar un regalo' },
+    { id: 'padre-2027', nombre: 'el Día del Padre', inicio: '2027-06-20', fin: '2027-06-19', antes: 'Monitorea el regalo que tienes en mente y compra cuando baje.', cta: 'Buscar un regalo' },
+    { id: 'fiestas-patrias-2027', nombre: 'Fiestas Patrias', inicio: '2027-07-28', fin: '2027-07-27', antes: 'Monitorea lo que quieres comprar y compra cuando baje.', cta: 'Buscar un producto' },
+    { id: 'black-friday-2027', nombre: 'Black Friday', inicio: '2027-11-26', fin: '2027-11-29', oferta: true, antes: 'Monitorea lo que quieres comprar desde ya: así sabrás si el descuento es real.', durante: 'Compara antes de comprar: no todos los descuentos son reales.', cta: 'Buscar un producto' },
+  ];
+
   // Tiendas con fotos de producto limpias (sin banners): se prefieren para las imágenes.
   var CLEAN_IMAGES = ['ishop', 'mac-center', 'coolbox', 'falabella', 'sodimac', 'oechsle', 'promart', 'plaza-vea', 'hiraoka'];
 
   // ───────────── Utilidades ─────────────
   var root = document.documentElement;
   var hasQuery = function () { return Boolean(new URLSearchParams(location.search).get('q')); };
+  // Desplazamiento corto y con desaceleración (320 ms), igual en todos los navegadores; el «smooth»
+  // nativo tarda según la distancia y se siente lento. Se cancela si la persona hace scroll.
+  function quickScroll(target) {
+    var start = window.scrollY, dist = target - start;
+    if (Math.abs(dist) < 2) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { window.scrollTo(0, target); return; }
+    var t0 = null, dur = 320, stop = false;
+    var cancel = function () { stop = true; };
+    window.addEventListener('wheel', cancel, { once: true, passive: true });
+    window.addEventListener('touchstart', cancel, { once: true, passive: true });
+    (function step(now) {
+      if (stop) return;
+      if (t0 === null) t0 = now;
+      var k = Math.min(1, (now - t0) / dur);
+      var e = 1 - Math.pow(1 - k, 3);
+      window.scrollTo(0, start + dist * e);
+      if (k < 1) requestAnimationFrame(step);
+      else { window.removeEventListener('wheel', cancel); window.removeEventListener('touchstart', cancel); }
+    })(performance.now());
+  }
+
+  var hadQuery = hasQuery();
   function sync() {
-    if (hasQuery()) root.setAttribute('data-busqueda', '1'); else root.removeAttribute('data-busqueda');
+    var q = hasQuery();
+    if (q) root.setAttribute('data-busqueda', '1'); else root.removeAttribute('data-busqueda');
     markEmptyResults();
+    // Primera búsqueda desde la portada: la sección de resultados recién se muestra, así que se
+    // lleva la vista hasta ella para que la entrada de las tarjetas ocurra a la vista.
+    if (q && !hadQuery) {
+      requestAnimationFrame(function () {
+        var t = document.getElementById('results-title');
+        if (!t) return;
+        var margin = parseFloat(getComputedStyle(t).scrollMarginTop) || 0;
+        var target = Math.max(0, t.getBoundingClientRect().top + window.scrollY - margin);
+        quickScroll(target);
+      });
+    }
+    hadQuery = q;
   }
   ['pushState', 'replaceState'].forEach(function (m) {
     var orig = history[m];
@@ -151,104 +201,6 @@
     return ul;
   }
 
-  // Comparación en vivo: pestañas para elegir el producto; la foto y sus tiendas ordenadas por
-  // precio, con barras que crecen al llegar los datos (el único movimiento de la portada).
-  var LIVE = [0, 4, 2, 3];   // índices de FEATURED que se pueden elegir
-  var LIVE_LABELS = ['iPhone 17 Pro Max', 'PS5 Slim', 'AirPods Pro 3', 'Galaxy S25 Ultra'];
-  function showcase() {
-    var box = el('section', { class: 'pz-live', 'aria-busy': 'true', 'aria-label': 'Comparación en vivo' });
-    var media = el('div', { class: 'pz-live-media' });
-    var status = el('span', { text: 'Consultando tiendas…' });
-    var title = el('h2', { class: 'pz-live-title', id: 'pz-live-title' });
-    var list = el('ol', { class: 'pz-live-list', id: 'pz-live-panel', role: 'tabpanel', 'aria-labelledby': 'pz-live-title' });
-    var foot = el('div', { class: 'pz-live-foot' });
-    var tabs = el('div', { class: 'pz-live-tabs', role: 'tablist', 'aria-label': 'Elige un producto' });
-    var buttons = LIVE.map(function (idx, n) {
-      var b = el('button', { class: 'pz-live-tab', type: 'button', role: 'tab', 'aria-selected': n === 0 ? 'true' : 'false', 'aria-controls': 'pz-live-panel', tabindex: n === 0 ? '0' : '-1', text: LIVE_LABELS[n] });
-      b.addEventListener('click', function () { select(n, false); });
-      b.addEventListener('keydown', function (e) {
-        var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-        if (!d) return;
-        e.preventDefault();
-        select((n + d + LIVE.length) % LIVE.length, true);
-      });
-      tabs.appendChild(b);
-      return b;
-    });
-    var body = el('div', { class: 'pz-live-body' }, [
-      tabs,
-      el('p', { class: 'pz-live-status' }, [el('span', { class: 'pz-live-dot', 'aria-hidden': 'true' }), status]),
-      title,
-      list,
-      foot,
-    ]);
-    box.appendChild(media); box.appendChild(body);
-
-    var current = -1;
-    function placeholders() {
-      list.textContent = '';
-      for (var k = 0; k < 5; k++) list.appendChild(el('li', { class: 'pz-live-row is-placeholder', 'aria-hidden': 'true' }));
-    }
-    function select(n, focus) {
-      if (n === current) return;
-      current = n;
-      buttons.forEach(function (b, k) {
-        b.setAttribute('aria-selected', k === n ? 'true' : 'false');
-        b.setAttribute('tabindex', k === n ? '0' : '-1');
-      });
-      if (focus) { buttons[n].focus(); buttons[n].scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
-      var item = FEATURED[LIVE[n]];
-      title.textContent = item.name + (/GB|TB/.test(item.detail) ? ' ' + item.detail : '');
-      box.setAttribute('aria-busy', 'true');
-      status.textContent = 'Consultando tiendas…';
-      media.classList.add('is-loading');
-      foot.textContent = '';
-      placeholders();
-      load(item.q).then(function (data) {
-        if (current !== n) return;   // el usuario ya eligió otro producto
-        var s = summarize(data, item.imageFrom);
-        box.removeAttribute('aria-busy');
-        if (!s) { status.textContent = 'Sin comparación disponible ahora'; list.textContent = ''; media.classList.remove('is-loading'); return; }
-        media.textContent = '';
-        if (s.image) {
-          var img = productImage(s.image, item.name, true);
-          img.addEventListener('load', function () { media.classList.remove('is-loading'); });
-          media.appendChild(img);
-        } else media.classList.remove('is-loading');
-        status.textContent = 'En vivo · ' + s.stores + ' tiendas consultadas ahora';
-        list.textContent = '';
-        var shown = s.perStore.slice(0, 5);
-        var max = shown[shown.length - 1].price;
-        var min = shown[0].price;
-        var bars = [];
-        shown.forEach(function (r, i) {
-          // La barra mide lo que cuesta cada tienda frente al mejor precio.
-          var width = max === min ? 100 : 35 + 65 * ((r.price - min) / (max - min));
-          var fill = el('span', { style: 'width:' + width.toFixed(1) + '%;transition-delay:' + (i * 70) + 'ms' });
-          bars.push(fill);
-          list.appendChild(el('li', { class: 'pz-live-row' + (i === 0 ? ' is-best' : '') }, [
-            el('span', { class: 'pz-live-store' }, [
-              el('span', { class: 'pz-live-store-name', text: r.store }),
-              i === 0 ? el('span', { class: 'pz-live-tag', text: 'Mejor precio' }) : null,
-            ]),
-            el('span', { class: 'pz-live-bar', 'aria-hidden': 'true' }, [fill]),
-            el('span', { class: 'pz-live-price', text: soles(r.price) }),
-          ]));
-        });
-        // Dos cuadros después, para que el navegador vea el estado inicial y anime el cambio.
-        requestAnimationFrame(function () { requestAnimationFrame(function () { bars.forEach(function (b) { b.classList.add('is-in'); }); }); });
-        foot.appendChild(s.saving >= 20
-          ? el('p', { class: 'pz-live-saving' }, [el('strong', { text: 'Ahorras ' + soles(s.saving) }), el('span', { text: ' frente al precio típico' })])
-          : el('span'));
-        foot.appendChild(el('a', { class: 'pz-live-cta', href: searchUrl(item.q), text: s.stores > shown.length ? 'Ver las ' + s.stores + ' tiendas' : 'Ver la comparación' }));
-      });
-    }
-    select(0, false);
-    // Precarga las otras pestañas para que cambiar sea inmediato.
-    LIVE.slice(1).forEach(function (idx) { load(FEATURED[idx].q); });
-    return box;
-  }
-
   function categories() {
     var sec = el('section', { class: 'pz-block', 'aria-labelledby': 'pz-cat-title' }, [
       el('div', { class: 'pz-section-head' }, [el('h2', { class: 'pz-section-title', id: 'pz-cat-title', text: 'Explora por categoría' })]),
@@ -261,73 +213,178 @@
     return sec;
   }
 
-  function tile(item, onReady) {
-    var a = el('a', { class: 'pz-tile', href: searchUrl(item.q), 'aria-busy': 'true' });
-    a.appendChild(el('div', { class: 'pz-tile-media' }));
-    a.appendChild(el('div', { class: 'pz-tile-body' }, [
-      el('h3', { class: 'pz-tile-name', text: item.name }),
-      el('p', { class: 'pz-tile-detail', text: item.detail }),
-      el('p', { class: 'pz-tile-price', text: 'Consultando tiendas…' }),
-      el('p', { class: 'pz-tile-meta', text: ' ' }),
-      el('span', { class: 'pz-tile-link', text: 'Comparar precios' }),
-    ]));
-    load(item.q).then(function (data) {
-      var s = summarize(data, item.imageFrom);
-      if (!s) { a.remove(); onReady(); return; }   // sin comparación sólida: no se muestra
-      a.removeAttribute('aria-busy');
-      if (s.image) a.querySelector('.pz-tile-media').appendChild(productImage(s.image, item.name));
-      a.querySelector('.pz-tile-price').textContent = 'Desde ' + soles(s.best.price);
-      a.querySelector('.pz-tile-meta').textContent = s.stores + ' tiendas · mejor precio en ' + s.best.store;
-      if (s.saving >= 20) a.querySelector('.pz-tile-media').appendChild(el('span', { class: 'pz-tile-badge', text: 'Ahorra ' + soles(s.saving) }));
-      a.setAttribute('aria-label', item.name + ', desde ' + soles(s.best.price) + ' en ' + s.stores + ' tiendas. Comparar precios');
-      onReady();
+  // Aviso de la próxima fecha de compras (Navidad, Cyber Wow, Black Friday…), con cuenta regresiva
+  // en hora de Lima. Se puede cerrar; no vuelve a salir para ese evento en ese navegador.
+  function hoyLima() {
+    try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima' }).format(new Date()); }
+    catch (e) { return new Date().toISOString().slice(0, 10); }
+  }
+  function dias(desde, hasta) {
+    return Math.round((Date.parse(hasta + 'T00:00:00Z') - Date.parse(desde + 'T00:00:00Z')) / 864e5);
+  }
+  function cerrado(id) { try { return localStorage.getItem('pz-evento-cerrado') === id; } catch (e) { return false; } }
+  function eventBanner() {
+    var hoy = hoyLima();
+    var ev = EVENTOS.find(function (e) {
+      var faltan = dias(hoy, e.inicio);
+      return faltan <= 21 && hoy <= e.fin && !cerrado(e.id);
     });
-    return a;
+    if (!ev) return null;
+    var faltan = dias(hoy, ev.inicio);
+    var titulo, texto;
+    if (faltan > 1) { titulo = 'Faltan ' + faltan + ' días para ' + ev.nombre; texto = ev.antes; }
+    else if (faltan === 1) { titulo = ev.oferta ? ev.nombre.charAt(0).toUpperCase() + ev.nombre.slice(1) + ' empieza mañana' : 'Mañana es ' + ev.nombre; texto = ev.antes; }
+    else { titulo = ev.oferta ? ev.nombre.charAt(0).toUpperCase() + ev.nombre.slice(1) + ' es hoy' : 'Hoy es ' + ev.nombre; texto = ev.durante || ev.antes; }
+
+    var cta = el('button', { type: 'button', class: 'pz-evento-cta', text: ev.cta });
+    var close = el('button', { type: 'button', class: 'pz-evento-close', 'aria-label': 'Cerrar aviso' }, [icon('close', 'pz-evento-x')]);
+    var box = el('div', { class: 'pz-evento', role: 'note', 'aria-label': 'Próxima fecha de compras' }, [
+      icon('calendar', 'pz-evento-icon'),
+      el('div', { class: 'pz-evento-text' }, [
+        el('p', { class: 'pz-evento-title', text: titulo }),
+        el('p', { class: 'pz-evento-sub', text: texto }),
+      ]),
+      cta,
+      close,
+    ]);
+    cta.addEventListener('click', function () {
+      var input = document.getElementById('product-search');
+      if (!input) return;
+      var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      input.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+      input.focus({ preventScroll: true });
+    });
+    // Al cerrar: se desvanece y luego se pliega, para que lo de abajo suba sin saltar.
+    close.addEventListener('click', function () {
+      try { localStorage.setItem('pz-evento-cerrado', ev.id); } catch (e) {}
+      var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!box.animate) { box.remove(); return; }
+      if (reduce) {
+        box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' })
+          .finished.then(function () { box.remove(); }, function () { box.remove(); });
+        return;
+      }
+      var h = box.offsetHeight;
+      var mt = parseFloat(getComputedStyle(box).marginTop) || 0;
+      box.style.overflow = 'hidden';
+      // Una sola animación: primero se desvanece (40 %) y luego se pliega su espacio.
+      box.animate([
+        { opacity: 1, transform: 'scale(1)', height: h + 'px', marginTop: mt + 'px', offset: 0 },
+        { opacity: 0, transform: 'scale(0.98)', height: h + 'px', marginTop: mt + 'px', offset: 0.4, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
+        { opacity: 0, transform: 'scale(0.98)', height: '0px', marginTop: '0px', paddingTop: '0px', paddingBottom: '0px', borderWidth: '0px', offset: 1 },
+      ], { duration: 380, fill: 'forwards' }).finished.then(function () { box.remove(); }, function () { box.remove(); });
+    });
+    return box;
   }
 
-  // Carrusel: se desliza con el dedo o el trackpad; en escritorio, flechas que avanzan una página.
-  function featured() {
-    var prev = el('button', { class: 'pz-arrow', type: 'button', 'aria-label': 'Ver anteriores', disabled: '' }, [icon('chevronLeft', 'pz-arrow-icon')]);
-    var next = el('button', { class: 'pz-arrow', type: 'button', 'aria-label': 'Ver siguientes' }, [icon('chevronRight', 'pz-arrow-icon')]);
-    var track = el('div', { class: 'pz-track', tabindex: '0', role: 'region', 'aria-label': 'Comparados hoy. Usa las flechas para ver más.' });
-    var sec = el('section', { class: 'pz-block', 'aria-labelledby': 'pz-feat-title' }, [
-      el('div', { class: 'pz-section-head pz-head-row' }, [
+  // ───────────── Dónde se ahorra más hoy ─────────────
+  // Protagonista de la portada: los productos más buscados, comparados ahora mismo y ordenados por
+  // ahorro real (mejor precio frente a la mediana entre tiendas). El N.º 1 va destacado con su
+  // escalera de precios; del 2 en adelante, tarjetas compactas. Reemplaza a la comparación en vivo
+  // y al carrusel «Comparados hoy», que repetían los mismos productos.
+  function deals() {
+    var updated = el('span', { class: 'pz-deals-time' });
+    var grid = el('div', { class: 'pz-deals-grid', 'aria-busy': 'true' });
+    var sec = el('section', { class: 'pz-deals', 'aria-labelledby': 'pz-deals-title' }, [
+      el('div', { class: 'pz-deals-head' }, [
         el('div', {}, [
-          el('h2', { class: 'pz-section-title', id: 'pz-feat-title', text: 'Comparados hoy' }),
-          el('p', { class: 'pz-section-sub', text: 'Precios publicados ahora mismo por las tiendas peruanas, para el mismo modelo.' }),
+          el('h2', { class: 'pz-deals-title', id: 'pz-deals-title', text: 'Dónde se ahorra más hoy' }),
+          el('p', { class: 'pz-deals-sub', text: 'Los productos más buscados, comparados ahora en las tiendas oficiales y ordenados por cuánto ahorras frente a su precio típico.' }),
         ]),
-        el('div', { class: 'pz-arrows' }, [prev, next]),
+        updated,
       ]),
-      track,
+      grid,
     ]);
-    function update() {
-      var max = track.scrollWidth - track.clientWidth - 2;
-      if (track.scrollLeft <= 2) prev.setAttribute('disabled', ''); else prev.removeAttribute('disabled');
-      if (track.scrollLeft >= max) next.setAttribute('disabled', ''); else next.removeAttribute('disabled');
-    }
-    function step(dir) {
-      var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      track.scrollBy({ left: dir * track.clientWidth * 0.9, behavior: reduce ? 'auto' : 'smooth' });
-    }
-    prev.addEventListener('click', function () { step(-1); });
-    next.addEventListener('click', function () { step(1); });
-    track.addEventListener('scroll', function () { requestAnimationFrame(update); }, { passive: true });
-    track.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+    // Siluetas mientras llegan los datos (mismo esqueleto que el resultado, sin saltos).
+    grid.appendChild(el('div', { class: 'pz-deal-hero is-skeleton', 'aria-hidden': 'true' }));
+    for (var k = 0; k < 6; k++) grid.appendChild(el('div', { class: 'pz-deal is-skeleton', 'aria-hidden': 'true' }));
+
+    var jobs = FEATURED.map(function (item) {
+      return load(item.q).then(function (data) { return { item: item, s: summarize(data, item.imageFrom) }; });
     });
-    window.addEventListener('resize', update);
-    FEATURED.forEach(function (item) { track.appendChild(tile(item, update)); });
-    setTimeout(update, 0);
+    var timeout = new Promise(function (r) { setTimeout(r, 12000); });
+    var results = [];
+    jobs.forEach(function (j) { j.then(function (x) { results.push(x); }); });
+    Promise.race([Promise.all(jobs), timeout]).then(function () {
+      var list = results.filter(function (x) { return x.s && x.s.saving > 0; })
+        .sort(function (a, b) { return b.s.saving - a.s.saving; })
+        .slice(0, 7);
+      grid.textContent = '';
+      grid.removeAttribute('aria-busy');
+      if (!list.length) { sec.hidden = true; return; }
+      try {
+        updated.textContent = 'Actualizado ' + new Intl.DateTimeFormat('es-PE', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Lima' }).format(new Date());
+      } catch (e) {}
+      list.forEach(function (x, n) { grid.appendChild(n === 0 ? dealHero(x, n) : dealCard(x, n)); });
+      requestAnimationFrame(function () { requestAnimationFrame(function () { sec.classList.add('is-in'); }); });
+    });
     return sec;
+  }
+
+  function pct(s) {
+    var typical = s.best.price + s.saving;
+    return typical > 0 ? Math.round((s.saving / typical) * 100) : 0;
+  }
+  function fullName(item) { return item.name + (/GB|TB/.test(item.detail) ? ' ' + item.detail : ''); }
+
+  function dealHero(x, n) {
+    var s = x.s, item = x.item;
+    var shown = s.perStore.slice(0, 4);
+    var max = shown[shown.length - 1].price;
+    var min = shown[0].price;
+    var ladder = el('ol', { class: 'pz-ladder', 'aria-label': 'Mejores precios por tienda' });
+    shown.forEach(function (r, i) {
+      // Barra relativa al rango mostrado, con un mínimo visible para el más barato.
+      var w = max > min ? 0.18 + 0.82 * ((r.price - min) / (max - min)) : 1;
+      var bar = el('span', { class: 'pz-ladder-bar', 'aria-hidden': 'true' }, [el('span', { style: '--w:' + w.toFixed(3) })]);
+      ladder.appendChild(el('li', { class: 'pz-ladder-row' + (i === 0 ? ' is-best' : '') }, [
+        el('span', { class: 'pz-ladder-store', text: r.store }),
+        bar,
+        el('span', { class: 'pz-ladder-price', text: soles(r.price) }),
+      ]));
+    });
+    var media = el('div', { class: 'pz-deal-hero-media' });
+    if (s.image) media.appendChild(productImage(s.image, fullName(item), true));
+    return el('article', { class: 'pz-deal-hero' }, [
+      media,
+      el('div', { class: 'pz-deal-hero-body' }, [
+        el('p', { class: 'pz-deal-rank' }, [el('span', { text: 'N.º 1' }), document.createTextNode(' en ahorro hoy')]),
+        el('h3', { class: 'pz-deal-hero-name', text: fullName(item) }),
+        el('p', { class: 'pz-deal-save' }, [
+          el('span', { class: 'pz-deal-save-label', text: 'Ahorras' }),
+          el('span', { class: 'pz-deal-save-amount', text: soles(s.saving) }),
+          el('span', { class: 'pz-deal-save-pct', text: '−' + pct(s) + '%' }),
+        ]),
+        el('p', { class: 'pz-deal-best', text: 'Mejor precio ' + soles(s.best.price) + ' en ' + s.best.store + ' · precio típico ' + soles(s.best.price + s.saving) }),
+        ladder,
+        el('a', { class: 'pz-deal-cta', href: searchUrl(item.q), text: 'Ver las ' + s.stores + ' tiendas' }),
+      ]),
+    ]);
+  }
+
+  function dealCard(x, n) {
+    var s = x.s, item = x.item;
+    var media = el('div', { class: 'pz-deal-media' });
+    if (s.image) media.appendChild(productImage(s.image, '', false));
+    return el('a', { class: 'pz-deal', href: searchUrl(item.q), 'aria-label': fullName(item) + ': ahorras ' + soles(s.saving) + ', desde ' + soles(s.best.price) + ' en ' + s.best.store }, [
+      el('span', { class: 'pz-deal-num', 'aria-hidden': 'true', text: String(n + 1) }),
+      media,
+      el('span', { class: 'pz-deal-pill', 'aria-hidden': 'true', text: 'Ahorras ' + soles(s.saving) + ' · −' + pct(s) + '%' }),
+      el('span', { class: 'pz-deal-name', 'aria-hidden': 'true', text: fullName(item) }),
+      el('span', { class: 'pz-deal-price', 'aria-hidden': 'true' }, [
+        el('strong', { text: soles(s.best.price) }),
+        document.createTextNode(' en ' + s.best.store),
+      ]),
+      el('span', { class: 'pz-deal-meta', 'aria-hidden': 'true', text: s.stores + ' tiendas comparadas' }),
+    ]);
   }
 
   function build() {
     return el('div', { id: 'pz-portada' }, [
       el('div', { class: 'pz-hero-extra' }, [popular(), trust()]),
-      showcase(),
+      eventBanner(),
+      deals(),
       categories(),
-      featured(),
     ]);
   }
 

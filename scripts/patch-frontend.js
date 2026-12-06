@@ -114,6 +114,54 @@ const PATCHES = [
     "children:[(0,G.jsx)(Vm,{}),(0,G.jsx)(`p`,{className:`mt-3 text-xs leading-5 text-slate-400`",
     "children:[(0,G.jsx)(Vm,{}),(0,G.jsxs)(`a`,{href:`/terminos`,className:`pz-terminos flex min-h-10 w-full items-center gap-2 rounded-lg px-2 text-left text-sm font-semibold text-slate-600 outline-none transition-colors hover:bg-slate-100 hover:text-slate-950 focus-visible:ring-2 focus-visible:ring-[var(--brand-coral)] focus-visible:ring-offset-2`,children:[(0,G.jsxs)(`svg`,{xmlns:`http://www.w3.org/2000/svg`,width:`24`,height:`24`,viewBox:`0 0 24 24`,fill:`none`,stroke:`currentColor`,strokeWidth:`2`,strokeLinecap:`round`,strokeLinejoin:`round`,className:`size-4`,\"aria-hidden\":`true`,children:[(0,G.jsx)(`path`,{d:`M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z`}),(0,G.jsx)(`path`,{d:`M14 2v4a2 2 0 0 0 2 2h4`}),(0,G.jsx)(`path`,{d:`M10 9H8`}),(0,G.jsx)(`path`,{d:`M16 13H8`}),(0,G.jsx)(`path`,{d:`M16 17H8`})]}),` Términos y condiciones`]}),(0,G.jsx)(`p`,{className:`mt-3 text-xs leading-5 text-slate-400`"],
 
+  // Cabecera más limpia: sin eslogan ni «N tiendas activas».
+  // El eslogan también se quitó de public/index.html y producto.html.
+  ['cabecera sin eslogan',
+    ",(0,G.jsx)(`p`,{className:`hidden text-xs text-slate-500 sm:block`,children:`Compara mejor. Compra informado.`})",
+    ''],
+  ['cabecera sin «tiendas activas»',
+    "Ce.length>0&&(0,G.jsxs)(Ef,{variant:`outline`,className:`hidden h-8 gap-1.5 border-emerald-200 bg-emerald-50 px-3 font-semibold text-emerald-800 md:flex`,children:[(0,G.jsx)(`span`,{className:`size-2 rounded-full bg-emerald-500`}),` `,Ce.length,` tiendas activas`]}),",
+    ''],
+  // El botón de tema lleva la clase pz-tema: con sesión iniciada se oculta y el cambio de tema
+  // pasa al menú de la cuenta (public/cuenta.js). Misma clase en public/index.html.
+  ['clase del botón de tema',
+    'className:`size-10 rounded-xl bg-white text-slate-700 shadow-none dark:bg-slate-900 dark:text-slate-100`,"aria-label":a?',
+    'className:`pz-tema size-10 rounded-xl bg-white text-slate-700 shadow-none dark:bg-slate-900 dark:text-slate-100`,"aria-label":a?'],
+  // Sin el texto de ayuda bajo el buscador (también quitado de public/index.html).
+  ['buscador sin texto de ayuda',
+    ",(0,G.jsxs)(`div`,{className:`mt-2.5 hidden items-start gap-2 text-[13px] leading-5 text-slate-400 sm:flex`,children:[(0,G.jsx)(te,{className:`mt-0.5 size-3.5 shrink-0`,\"aria-hidden\":`true`}),(0,G.jsx)(`p`,{id:`search-help`,children:`Escribe la marca, el modelo y, si aplica, la capacidad. También puedes presionar Enter.`})]})",
+    ''],
+  ['buscador: descripción sin el texto de ayuda',
+    '"aria-describedby":`search-help search-feedback`', '"aria-describedby":`search-feedback`'],
+  // Logos de tiendas junto a su nombre: texto alternativo vacío (el nombre ya se lee al lado).
+  ['logos de tiendas sin texto alternativo repetido',
+    '(0,G.jsx)(`img`,{src:s,alt:r.name,', '(0,G.jsx)(`img`,{src:s,alt:``,'],
+  // Al buscar, en cualquier tamaño de pantalla se lleva la vista a los resultados (antes solo en
+  // móvil), para que la entrada de las tarjetas se vea; sin animación con movimiento reducido.
+  ['ir a los resultados al buscar, en todas las pantallas',
+    'i.trim().length>=2&&window.matchMedia(`(max-width: 639px)`).matches&&requestAnimationFrame(()=>document.getElementById(`results-title`)?.scrollIntoView({behavior:`smooth`,block:`start`}))',
+    'i.trim().length>=2&&requestAnimationFrame(()=>document.getElementById(`results-title`)?.scrollIntoView({behavior:window.matchMedia(`(prefers-reduced-motion: reduce)`).matches?`auto`:`smooth`,block:`start`}))'],
+  // Navegación lateral: cada botón lleva data-nav con su sección (también en public/index.html),
+  // para poder ocultar secciones desde CSS sin cambiar el orden de los elementos.
+  ['data-nav en la navegación lateral',
+    'Ie.map(n=>(0,G.jsxs)(`button`,{type:`button`,', 'Ie.map(n=>(0,G.jsxs)(`button`,{type:`button`,"data-nav":n.id,'],
+  // «Conectores» pasa a ser «Calendario de ofertas» (mismo id interno de pestaña).
+  // Ícono nuevo (calendar-days de Lucide), etiqueta y contenido; public/calendario.js llena
+  // #pz-calendario. La etiqueta y el ícono también cambian en public/index.html.
+  ['ícono de calendario',
+    'Ae.node;var je=y(Ae),',
+    'Ae.node;var je=y(Ae),__pzCal=y({name:`calendar-days`,size:24,node:[[`path`,{d:`M8 2v4`,key:`c1`}],[`path`,{d:`M16 2v4`,key:`c2`}],[`rect`,{width:`18`,height:`18`,x:`3`,y:`4`,rx:`2`,key:`c3`}],[`path`,{d:`M3 10h18`,key:`c4`}],[`path`,{d:`M8 14h.01`,key:`c5`}],[`path`,{d:`M12 14h.01`,key:`c6`}],[`path`,{d:`M16 14h.01`,key:`c7`}],[`path`,{d:`M8 18h.01`,key:`c8`}],[`path`,{d:`M12 18h.01`,key:`c9`}],[`path`,{d:`M16 18h.01`,key:`c10`}]]}),'],
+  ['sección Calendario en la navegación',
+    '{id:`conectores`,label:`Conectores`,icon:je}',
+    '{id:`conectores`,label:`Calendario`,icon:__pzCal}'],
+  ['contenido de la sección Calendario',
+    require('fs').readFileSync(require('path').join(__dirname, 'conectores-original.txt'), 'utf8'),
+    '(0,G.jsxs)(cp,{value:`conectores`,children:[(0,G.jsx)(eh,{title:`Calendario de ofertas`,text:`Las fechas de descuentos en Perú, con cuenta regresiva y qué conviene buscar en cada una.`}),(0,G.jsx)(`div`,{id:`pz-calendario`})]})'],
+  // Tarjetas con precio atado a un plan de operadora: compiten por el mejor precio y el texto del
+  // precio dice qué plan exige («Precio con Plan Max Ilimitado S/ 95.90 al mes»).
+  ['texto del precio con plan de operadora',
+    'children:!e.priceVerified&&e.kind===`product`?`Precio no incluido en la comparación`:',
+    'children:e.planPrice&&e.priceVerified&&(e.conditions||[]).find(c=>/al mes$/.test(c))?`Precio con ${(e.conditions||[]).find(c=>/al mes$/.test(c))}`:!e.priceVerified&&e.kind===`product`?`Precio no incluido en la comparación`:'],
 ];
 
 let applied = 0;

@@ -193,7 +193,7 @@ ok(describeOperator({ title: 'iPhone 17 + Portabilidad + Postpago + Max Ilimitad
     { ...base, id: 'c2', title: 'iPhone 16 128GB Negro', price: 3299, store: 'Promart', storeId: 'promart', url: 'https://www.promart.pe/x/p' },
   ], it);
   const c1 = res.find((r) => r.id === 'c1'), c2 = res.find((r) => r.id === 'c2');
-  ok(c1 && !c1.priceVerified, 'precio de S/ 0.01 con plan mensual no entra al mejor precio');
+  ok(!c1, 'precio de S/ 0.01 en cuotas (P(12c)) no se muestra ni entra al mejor precio');
   ok(c2 && c2.priceVerified, 'precio al contado de tienda sí es comparable');
 }
 
@@ -315,8 +315,9 @@ ok(describeOperator({ title: 'iPhone 17 + Portabilidad + Postpago + Max Ilimitad
       mk('promart:4', 'iPhone 17 Pro Max 256GB Naranja', 4899),
     ], it);
     const claro = res.find((r) => r.id === 'claro:3');
-    ok(claro && claro.planPrice && claro.listPrice === null, 'S/ 0.01 con plan: sin "precio regular" (no muestra -100 %)');
-    ok(claro.matchScore < res.find((r) => r.id === 'promart:4').matchScore, 'S/ 0.01 con plan va después de alternativas con precio real');
+    ok(!claro, 'variante en cuotas (P(12c), S/ 0.01 de cuota inicial): no se muestra');
+    const plan0 = processItems([mk('claro:5', 'iPhone 18 Pro Black + Portabilidad + Postpago + Plan Max Ilimitado 95.90', 3.5, { listPrice: 9821 })], it)[0];
+    ok(plan0 && plan0.planPrice && plan0.listPrice === null, 'precio simbólico con plan: sin "precio regular" (no muestra -100 %)');
     ok(typeof engine.search === 'function', 'motor cargado');
     const { otherConditionOnly } = require('../engine/index');
     ok(typeof otherConditionOnly === 'function' && otherConditionOnly(it, res)?.query === `${it.normalized} reacondicionado` && otherConditionOnly(it, res).from === 2649,
@@ -393,6 +394,8 @@ ok(describeOperator({ title: 'iPhone 17 + Portabilidad + Postpago + Max Ilimitad
   const offers = entel.mapRecords([rec]);
   ok(offers.length === 3 && offers.every((o) => !o.url.includes('?')), 'Entel: el enlace no lleva "?…" (con eso la ficha de Entel no muestra el producto)', offers.map((o) => o.url).join(' '));
   ok(new Set(offers.map((o) => o.url)).size === 3 && offers.find((o) => o.purchaseMode === 'renewal').url.endsWith('#renovacion'), 'Entel: un enlace distinto por modalidad (#renovacion, #linea-nueva)');
+  const same = entel.mapRecords([{ attributes: { ...rec.attributes, priceContadoLN: ['4840'], hasMG: ['1'], priceContadoMG: ['4840'], isLiberated: ['0'] } }]);
+  ok(same.length === 1 && same[0].purchaseModeLabel === 'Renovación, línea nueva o migración', 'Entel: modalidades con el mismo precio se muestran como una sola oferta', same.map((o) => o.purchaseModeLabel).join(' | '));
 }
 
 {
@@ -404,6 +407,24 @@ ok(describeOperator({ title: 'iPhone 17 + Portabilidad + Postpago + Max Ilimitad
     + '<div class="price-box" data-product-id="93912"><span data-price-amount="1299" data-price-type="finalPrice"></span><span data-price-amount="2299" data-price-type="oldPrice"></span></div></div></li>';
   const items = parseListing(html, { id: 'hiraoka', name: 'Hiraoka' });
   ok(items.length === 1 && items[0].title === 'Lavadora Hisense 22 Kg' && items[0].brand === 'HISENSE' && items[0].price === 1299 && items[0].listPrice === 2299 && items[0].id === 'hiraoka:93912', 'lee nombre, marca, precio e id del listado');
+}
+
+{
+  console.log('\nConector VTEX (Claro: solo precio al contado)');
+  const { mapProducts } = require('../engine/sources/vtex');
+  const sku = (id, name, price, list, pago) => ({ itemId: id, name, nameComplete: name, ...(pago ? { Pago: [pago] } : {}),
+    sellers: [{ sellerDefault: true, commertialOffer: { Price: price, ListPrice: list, AvailableQuantity: 100 } }] });
+  const prod = { productId: '115802', productName: 'Galaxy S25 Ultra', linkText: 'galaxy-s25-ultra', items: [
+    sku('1', 'Galaxy S25 Ultra Titanium Black + Renovación + Postpago + Max Ilimitado 95.90 P(0c)', 3639, 4809),
+    sku('2', 'Galaxy S25 Ultra Titanium Black + Renovación + Postpago + Max Ilimitado 95.90 P(csi)', 3789, 4804),
+    sku('3', 'Galaxy S25 Ultra Titanium Black + Renovación + Postpago + Max Ilimitado 95.90 P(6c)', 1209, 5212),
+    sku('4', 'Galaxy S25 Ultra Titanium Black + Renovación + Postpago + Max Ilimitado 95.90 P(12c)', 0.01, 6014),
+    sku('5', 'Galaxy S25 Ultra Titanium Black + Portabilidad + Postpago + Plan Max Negocios Ilimitado 95', 989, 7938, '18 cuotas'),
+  ] };
+  const out = mapProducts([prod], { id: 'claro', name: 'Claro', host: 'tienda.claro.com.pe' });
+  ok(out.length === 1 && out[0].price === 3639, 'descarta cuotas, cuota inicial y S/ 0.01; deja el contado', out.map((o) => o.price).join(' '));
+  ok(out[0] && !/\(0c\)/.test(out[0].title) && out[0].title.endsWith('95.90'), 'quita el código de pago del título', out[0] && out[0].title);
+  ok(out[0] && /[?&]skuId=1(&|$)/.test(out[0].url) && /[?&]cuota=0(&|$)/.test(out[0].url), 'el enlace abre la variante exacta al contado (skuId y cuota=0)', out[0] && out[0].url);
 }
 
 console.log(`\n${pass} pruebas correctas, ${fail} con error`);

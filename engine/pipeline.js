@@ -21,6 +21,10 @@ function processItem(raw, intent) {
   if (!title) return null;
   // Solo productos disponibles: si la tienda indica que no hay stock, no se muestra.
   if (raw.available === false) return null;
+  // Variantes de pago en cuotas de las operadoras («… P(12c)», «N(18c)», «P(csi)»): su precio es
+  // solo la cuota inicial (S/ 0.01, S/ 989…). Se deja únicamente la variante al contado (0c).
+  const payCode = title.match(/[A-Z]\((\d{1,2})c\)\s*$|[A-Z]\(csi\)\s*$/i);
+  if (payCode && payCode[1] !== '0') return null;
   const item = { ...raw, title, variant: raw.variant ? decodeEntities(String(raw.variant)) : raw.variant };
   const tokens = normalizeText(title);
   vocab.learn(tokens);
@@ -117,15 +121,16 @@ function processItem(raw, intent) {
   const contextText = normalizeText(`${title} ${item.priceContextLabel || ''}`).join(' ');
   const installment = INSTALLMENT.test(contextText) && !/\bal contado\b/.test(contextText);
   const priceOk = Number.isFinite(price) && price > 0;
-  // Precio atado a un plan mensual (p. ej. "S/ 0.01 + Plan Max 109.90 (12c)") o simbólico: no es
-  // un precio al contado comparable con el de otras tiendas.
-  const planFee = op.conditions.some((c) => /al mes$/.test(c)) || /\(\d{1,2}c\)/i.test(title);
+  // Precio al contado atado a un plan mensual de operadora (p. ej. «+ Max Ilimitado 95.90»): SÍ
+  // compite por el mejor precio; la condición (el plan) se muestra en la tarjeta y la persona decide.
+  // Las variantes en cuotas ya se descartaron arriba; un precio simbólico (< S/ 10) nunca compite.
+  const planFee = op.conditions.some((c) => /al mes$/.test(c));
   const symbolic = priceOk && price < 10 && kind !== 'accessory';
   // Estado del producto: reacondicionado o usado no se compara con nuevo salvo que se busque así.
   const condition = item.condition && item.condition !== 'new' ? item.condition : conditionFrom(title);
   const wantsCondition = /\b(reacondicionad|refurbish|seminuev|semi nuev|usad|segunda mano|open box|renovad|reempacad)/.test(normalizeText(intent.query).join(' '));
   const otherCondition = condition !== 'new' && !wantsCondition;
-  const priceVerified = Boolean(priceOk && !installment && !planFee && !symbolic && !otherCondition && item.available !== false && item.variantPriceVerified !== false
+  const priceVerified = Boolean(priceOk && !installment && !symbolic && !otherCondition && item.available !== false && item.variantPriceVerified !== false
     && (kind === 'accessory' || (tier === 'exact' && !unknownSpecs.length) || (intent.accessory && tier === 'exact')));
 
   const bundleNote = shape.bundleItems.length ? `Incluye: ${shape.bundleItems.join(', ')}` : null;
@@ -172,12 +177,12 @@ function processItem(raw, intent) {
     originalImageUrl: item.imageUrl || null,
     imageUrl: proxiedImage(item.imageUrl, { page: item.imagePage, color: item.imageColor }),
   };
-  // Precio atado a un plan o simbólico (S/ 0.01 + plan postpago): no se muestra un "-100 %" frente al
-  // precio regular y va después de las ofertas con precio real del mismo nivel (la página ordena por
-  // matchScore antes que por precio, y si no, S/ 0.01 quedaba primero).
-  if (planFee || symbolic) {
+  // Precio con plan: se marca para mostrar la condición junto al precio (compite igual que los demás).
+  if (planFee) out.planPrice = true;
+  // Precio simbólico: sin «-100 %» frente al precio regular y después de las ofertas con precio real.
+  if (symbolic) {
     out.planPrice = true;
-    if (symbolic) out.listPrice = null;
+    out.listPrice = null;
     out.matchScore = Math.max(0, (out.matchScore || 0) - 0.1);
   }
   out.dataQuality = quality(out);

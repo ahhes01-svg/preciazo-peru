@@ -36,10 +36,10 @@
   --ap-ink-2: #6e6e73;         /* texto secundario: 4.9:1 sobre blanco */
   --ap-line: #d2d2d7;
   --ap-blue: #0071e3;
-  --ap-blue-hover: #0077ed;
+  --ap-blue-hover: #0068d6;   /* blanco encima: 5.3:1 */
   --ap-blue-press: #006edb;
   --ap-blue-text: #0066cc;     /* azul para texto: 5.6:1 sobre blanco */
-  --ap-green: #248a3d;
+  --ap-green: #1f7a35;
   --ap-green-soft: #e8f5ec;
   --ap-orange: #b64400;        /* ahorro / descuento, como en Apple Store */
   --ap-orange-soft: #fff1e6;
@@ -315,7 +315,7 @@ section.bg-\[var\(--brand-navy\)\] input {
   box-shadow: none !important;
 }
 section.bg-\[var\(--brand-navy\)\] input::placeholder {
-  color: #86868b;
+  color: var(--ap-ink-2);
 }
 section.bg-\[var\(--brand-navy\)\] .rounded-2xl.border > * {
   background: transparent;
@@ -1046,6 +1046,7 @@ html.dark .pz-cat-icon {
     scroll-snap-type: x mandatory;
     margin-inline: -12px;
     padding: 2px 12px 8px;
+    scroll-padding-inline: 12px; /* sin esto el primer recuadro se pega al borde */
     scrollbar-width: none;
   }
   .pz-cats::-webkit-scrollbar {
@@ -1312,7 +1313,7 @@ html.dark .pz-cat-icon {
   }
 }
 html.dark .pz-tile-badge {
-  background: #248a3d;
+  background: #1f7a35;
 }
 /* Tarjetas angostas (celular, dos columnas): «Monitorear» sin campana para que el texto quepa. */
 @media (max-width: 639px) {
@@ -1479,6 +1480,35 @@ aside a.pz-terminos svg {
 .pz-menu-item:hover { background: var(--ap-fill); }
 .pz-menu-item.is-danger { color: #d70015; }
 html.dark .pz-menu-item.is-danger { color: #ff6961; }
+.pz-menu-tema { gap: 10px; }
+.pz-menu-tema svg { flex: none; color: var(--ap-ink-2); }
+.pz-menu-sep { height: 1px; margin: 6px 12px; background: var(--ap-line); }
+
+/* Cabecera: el botón de tema es un icono discreto junto a «Iniciar sesión»;
+   con sesión iniciada se oculta (está en el menú de la cuenta). */
+header .pz-tema {
+  width: 36px;
+  height: 36px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--ap-ink-2);
+}
+header .pz-tema:hover { background: var(--ap-fill); color: var(--ap-ink); }
+html.pz-con-cuenta header .pz-tema { display: none; }
+
+/* «N tiendas oficiales activas», en el pie de la barra lateral. */
+.pz-punto {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: #30d158;
+  box-shadow: 0 0 0 3px rgba(48, 209, 88, 0.22);
+  vertical-align: 1px;
+}
+.pz-pie-tiendas { display: block; margin-top: 4px; }
+.pz-pie-tiendas .pz-punto { width: 6px; height: 6px; margin-right: 6px; box-shadow: none; }
 .pz-toast {
   position: fixed;
   left: 50%;
@@ -1530,7 +1560,7 @@ main article [data-slot="badge"] {
 }
 @media (max-width: 639px) {
   main article [data-slot="badge"] {
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     letter-spacing: -0.01em;
     padding-inline: 7px;
   }
@@ -1576,4 +1606,662 @@ main article .aspect-\[16\/10\] img {
   height: 100%;
   object-fit: contain;
   padding: 6%;
+}
+
+/* ───────────── Aviso de fechas de compra (portada.js) ───────────── */
+.pz-evento {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: min(1060px, 100%);
+  margin: clamp(28px, 4vw, 40px) auto 0;
+  padding: 14px 14px 14px 18px;
+  border-radius: 18px;
+  background:
+    linear-gradient(var(--ap-surface), var(--ap-surface)) padding-box,
+    linear-gradient(120deg, #0071e3, #22a06b) border-box;
+  border: 1.5px solid transparent;
+}
+.pz-evento-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #0071e3, #22a06b);
+  color: #fff;
+}
+.pz-evento-icon svg { width: 22px; height: 22px; }
+.pz-evento-text { min-width: 0; flex: 1; }
+.pz-evento-title { margin: 0; color: var(--ap-ink); font-size: 1rem; font-weight: 700; letter-spacing: -0.01em; }
+.pz-evento-sub { margin: 2px 0 0; color: var(--ap-ink-2); font-size: 0.875rem; line-height: 1.45; }
+.pz-evento-cta {
+  flex: none;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ap-ink);
+  color: var(--ap-surface);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 100ms ease-out, opacity 160ms ease;
+}
+.pz-evento-cta:hover { opacity: 0.88; }
+.pz-evento-cta:active { transform: scale(0.97); }
+.pz-evento-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ap-ink-2);
+  cursor: pointer;
+}
+.pz-evento-close:hover { background: var(--ap-fill); color: var(--ap-ink); }
+.pz-evento-x svg { width: 16px; height: 16px; display: block; }
+.pz-evento-cta:focus-visible,
+.pz-evento-close:focus-visible { outline: 3px solid rgba(0, 113, 227, 0.5); outline-offset: 2px; }
+@media (max-width: 639px) {
+  .pz-evento { flex-wrap: wrap; gap: 12px; padding: 14px; position: relative; margin-top: 24px; }
+  .pz-evento-text { flex-basis: calc(100% - 100px); padding-right: 28px; }
+  .pz-evento-cta { width: 100%; }
+  .pz-evento-close { position: absolute; top: 8px; right: 8px; }
+}
+
+
+/* ───────────── Revisión de UX (accesibilidad, contraste y toque) ───────────── */
+.pz-live-panel { min-width: 0; }
+
+/* Contraste: texto verde de Tailwind (emerald) al mismo verde accesible. */
+main .text-emerald-700,
+main .text-emerald-600 { color: var(--ap-green) !important; }
+html.dark main .text-emerald-700,
+html.dark main .text-emerald-600 { color: #30d158 !important; }
+/* «Exacto» en azul y textos secundarios sobre fondos de color, en oscuro. */
+html.dark main article .text-blue-700 { color: #6cb4ff !important; }
+html.dark main .bg-emerald-50 .text-slate-500,
+html.dark main .bg-emerald-50 p { color: #c7c7cc !important; }
+/* Botones azules en oscuro: blanco sobre #0071e3 (4.7:1); el azul claro daba 3.6:1. */
+html.dark .bg-\[var\(--brand-coral\)\],
+html.dark .pz-live-cta { background: #0071e3 !important; }
+html.dark .bg-\[var\(--brand-coral\)\]:hover,
+html.dark .pz-live-cta:hover { background: #0077ed !important; }
+/* Texto de 11 px en las cifras de resultados: 12 px. */
+main .text-\[10px\],
+main .text-\[11px\],
+main .sm\:text-\[11px\],
+main article [data-slot="badge"] { font-size: 0.75rem !important; }
+
+/* Toque: objetivos de 44 px en pantallas táctiles (móvil y tablet). */
+@media (max-width: 767px), (pointer: coarse) {
+  header .pz-tema { width: 44px; height: 44px; }
+  .pz-live-tab,
+  .pz-chip { min-height: 44px; }
+  .pz-arrow { width: 44px; height: 44px; }
+  .pz-evento-close { width: 44px; height: 44px; top: 4px; right: 4px; }
+  .pz-evento-cta { min-height: 44px; }
+  main article .pz-acciones > * { min-height: 44px !important; }
+  header .ml-auto > button,
+  header button[aria-label="Abrir menú"] { min-width: 44px; min-height: 44px; }
+  aside a.pz-terminos,
+  aside [data-slot="dialog-trigger"] { min-height: 44px; }
+}
+
+/* Con una búsqueda en el móvil, el hero se compacta para que los resultados queden a la vista:
+   se ocultan el titular y la descripción; el buscador sigue arriba para cambiar la consulta. */
+@media (max-width: 639px) {
+  html[data-busqueda] main section h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  html[data-busqueda] main section h1 + p { display: none; }
+}
+
+
+/* ───────────── Movimiento ─────────────
+   Momento principal: al llegar los resultados, las tarjetas suben en orden de precio (la más
+   barata primero). El resto es continuidad (tema, aviso, comparación en vivo) y respuesta.
+   Solo transform y opacity; con movimiento reducido quedan fundidos sin desplazamiento. */
+:root { --pz-ease-out: cubic-bezier(0.16, 1, 0.3, 1); }
+
+/* Nada de «transition: all» (Tailwind/shadcn): solo lo que cambia de verdad. */
+.transition-all {
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform, translate, scale !important;
+}
+
+/* Tarjetas de resultados: escalonado corto, tope de 8 pasos (≈300 ms en total). */
+/* Rápido y sutil: 240 ms, 6 px, y un escalonado corto solo en la primera fila (tope 60 ms);
+   las tarjetas que llegan después (otra tienda respondió) aparecen sin esperar su turno. */
+@keyframes pz-card-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+main article.group.w-full {
+  animation: pz-card-in 240ms var(--pz-ease-out) backwards;
+}
+main article.group.w-full:nth-child(2) { animation-delay: 20ms; }
+main article.group.w-full:nth-child(3) { animation-delay: 40ms; }
+main article.group.w-full:nth-child(4) { animation-delay: 60ms; }
+/* Al pasar el mouse la tarjeta no se mueve (se saldría de debajo del puntero): solo la sombra. */
+main article.group.w-full:hover { translate: none !important; }
+
+/* Comparación en vivo: las filas entran en orden al cambiar de producto. La lista reserva
+   el alto de 5 filas (el máximo) para que la tarjeta y su botón no salten si hay menos tiendas. */
+.pz-live-list { min-height: 240px; }
+@keyframes pz-row-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+.pz-live-row:not(.is-placeholder) { animation: pz-row-in 320ms var(--pz-ease-out) backwards; }
+.pz-live-row:nth-child(2) { animation-delay: 40ms; }
+.pz-live-row:nth-child(3) { animation-delay: 80ms; }
+.pz-live-row:nth-child(4) { animation-delay: 120ms; }
+.pz-live-row:nth-child(5) { animation-delay: 160ms; }
+
+/* Punto «En vivo»: el halo es un pseudo-elemento que escala (compuesto en la GPU);
+   antes animaba box-shadow, que repinta en cada cuadro. */
+.pz-live-dot {
+  position: relative;
+  animation: none !important;
+}
+.pz-live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--ap-green);
+  opacity: 0;
+  animation: pz-halo 2.4s ease-out 2; /* dos pulsos y se detiene: un bucle infinito no aporta */
+}
+@keyframes pz-halo {
+  0% { opacity: 0.45; transform: scale(1); }
+  70%, 100% { opacity: 0; transform: scale(2.6); }
+}
+
+/* Cambio de tema: fundido corto entre los dos temas (View Transitions, en cuenta.js). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 240ms;
+  animation-timing-function: ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes pz-card-in { from { opacity: 0; } }
+  @keyframes pz-row-in { from { opacity: 0; } }
+  /* ux.css reduce toda animación a 0,01 ms; estos fundidos sí se conservan (sin desplazamiento). */
+  main article.group.w-full { animation-duration: 200ms !important; animation-delay: 0ms !important; }
+  .pz-live-row:not(.is-placeholder) { animation-duration: 200ms !important; animation-delay: 0ms !important; }
+  .pz-live-dot::after { animation: none; }
+}
+
+/* Texto de ejemplo del buscador: gris secundario (5:1) en lugar de #86868b (3,6:1). */
+input::placeholder { color: var(--ap-ink-2); opacity: 1; }
+
+/* Tarjeta de resultado al pasar el mouse: sombra suave (sin moverse). La del mejor precio
+   conserva su anillo verde y suma la misma sombra. */
+main article.rounded-xl.group:hover {
+  box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.28) !important;
+}
+main article.rounded-xl.group[class*="ring-emerald"]:hover,
+main article.rounded-xl.group[class*="border-emerald"]:hover {
+  box-shadow: 0 0 0 2px var(--ap-green), 0 12px 28px -14px rgba(0, 0, 0, 0.28) !important;
+}
+html.dark main article.rounded-xl.group:hover {
+  box-shadow: 0 0 0 1px var(--ap-line), 0 12px 28px -14px rgba(0, 0, 0, 0.8) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  /* La franja de logos deja de desplazarse; se puede recorrer a mano. */
+  .store-marquee-track { animation: none !important; }
+  :has(> .store-marquee-track) { overflow-x: auto !important; }
+}
+
+/* Al llevar la vista a los resultados, el título queda debajo de la cabecera fija. */
+#results-title { scroll-margin-top: 88px; }
+
+/* Barra de progreso en el aviso «N de M tiendas completadas» (resultados.js). */
+.pz-progreso-box { position: relative; overflow: hidden; }
+.pz-progreso {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: color-mix(in srgb, var(--ap-blue) 14%, transparent);
+}
+.pz-progreso > span {
+  display: block;
+  height: 100%;
+  background: var(--ap-blue);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pz-progreso > span { transition: none; }
+}
+/* Foto de la tarjeta mientras carga: recuadro gris claro y fundido al llegar (resultados.js). */
+main article .pz-img-cargando { opacity: 0; }
+main article .aspect-\[4\/3\] img,
+main article .aspect-square img { transition: opacity 180ms ease; }
+main article :has(> img.pz-img-cargando) { background: var(--ap-fill) !important; transition: background-color 260ms ease; }
+
+/* ───────────── Calendario de ofertas (calendario.js) ───────────── */
+#pz-calendario { max-width: 880px; }
+.pz-cal-next {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 20px;
+  padding: 22px;
+  border-radius: 22px;
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(var(--ap-surface), var(--ap-surface)) padding-box,
+    linear-gradient(120deg, #0071e3, #22a06b) border-box;
+}
+.pz-cal-count {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #0071e3, #22a06b);
+  color: #fff;
+  text-align: center;
+}
+.pz-cal-num { font-size: 2.25rem; font-weight: 700; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.pz-cal-unit { margin-top: 4px; font-size: 0.8125rem; font-weight: 600; }
+.pz-cal-kicker { margin: 0; color: var(--ap-ink-2); font-size: 0.8125rem; font-weight: 600; }
+.pz-cal-next-title { margin: 2px 0 0; color: var(--ap-ink); font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
+.pz-cal-when { margin: 4px 0 0; color: var(--ap-ink); font-size: 0.875rem; font-weight: 500; }
+.pz-cal-note { margin: 6px 0 0; color: var(--ap-ink-2); font-size: 0.875rem; line-height: 1.5; max-width: 60ch; }
+.pz-cal-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.pz-cal-chips .pz-chip { min-height: 36px; font-size: 0.8125rem; box-shadow: inset 0 0 0 1px var(--ap-line); }
+.pz-cal-next .pz-evento-cta { align-self: center; }
+
+.pz-cal-list { margin: 28px 0 0; padding: 0; list-style: none; }
+.pz-cal-item {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 18px;
+  padding: 18px 4px;
+  border-top: 1px solid var(--ap-line);
+}
+.pz-cal-item:first-child { border-top: 0; }
+.pz-cal-date {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  height: 64px;
+  border-radius: 16px;
+  background: var(--ap-surface);
+  box-shadow: inset 0 0 0 1px var(--ap-line);
+}
+.pz-cal-day { color: var(--ap-ink); font-size: 1.375rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.pz-cal-month { margin-top: 3px; color: var(--ap-ink-2); font-size: 0.75rem; font-weight: 600; }
+.pz-cal-item-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.pz-cal-item-title { margin: 0; color: var(--ap-ink); font-size: 1.0625rem; font-weight: 700; letter-spacing: -0.01em; }
+.pz-cal-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--ap-fill);
+  color: var(--ap-ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.pz-cal-pill.is-ahora,
+.pz-cal-pill.is-pronto { background: var(--ap-green-soft); color: var(--ap-green); }
+.pz-cal-foot { margin: 20px 0 0; color: var(--ap-ink-2); font-size: 0.8125rem; }
+
+@media (max-width: 639px) {
+  .pz-cal-next { grid-template-columns: auto minmax(0, 1fr); padding: 18px; gap: 14px; }
+  .pz-cal-count { width: 72px; height: 72px; border-radius: 16px; }
+  .pz-cal-num { font-size: 1.75rem; }
+  .pz-cal-next .pz-evento-cta { grid-column: 1 / -1; width: 100%; min-height: 44px; }
+  .pz-cal-next-title { font-size: 1.25rem; }
+  .pz-cal-item { grid-template-columns: 52px minmax(0, 1fr); gap: 14px; }
+  .pz-cal-date { height: 56px; }
+  .pz-cal-chips .pz-chip { min-height: 44px; }
+}
+
+/* Portada: el aviso y la comparación en vivo usan el mismo ancho y borde izquierdo que
+   «Explora por categoría» y «Comparados hoy» (antes quedaban más angostos y centrados). */
+#pz-portada .pz-live,
+#pz-portada .pz-evento { max-width: none; margin-left: 0; margin-right: 0; }
+
+/* ═════════════ Dónde se ahorra más hoy (portada.js · deals) ═════════════
+   Protagonista de la portada. El N.º 1 es una tarjeta oscura con el ahorro en grande y la
+   escalera de precios; del 2 al 7, tarjetas claras compactas. Mismo logo y colores de marca;
+   el contraste oscuro/claro marca la jerarquía. */
+.pz-deals { margin-top: clamp(36px, 5vw, 56px); }
+.pz-deals-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.pz-deals-title {
+  margin: 0;
+  color: var(--ap-ink);
+  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+.pz-deals-sub { margin: 8px 0 0; max-width: 62ch; color: var(--ap-ink-2); font-size: 0.9375rem; line-height: 1.5; }
+.pz-deals-time { flex: none; color: var(--ap-ink-2); font-size: 0.8125rem; font-weight: 500; white-space: nowrap; }
+.pz-deals-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+/* N.º 1: tarjeta oscura a todo el ancho. */
+.pz-deal-hero {
+  grid-column: 1 / -1;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(20px, 3vw, 40px);
+  padding: clamp(16px, 2vw, 22px);
+  border-radius: 28px;
+  overflow: hidden;
+  background: #1d1d1f;
+  color: #f5f5f7;
+  isolation: isolate;
+}
+.pz-deal-hero::before {
+  /* Luz de marca en una esquina: azul→verde, muy tenue. */
+  content: "";
+  position: absolute;
+  inset: auto -10% -40% 35%;
+  height: 120%;
+  background: radial-gradient(closest-side, rgba(34, 160, 107, 0.28), rgba(0, 113, 227, 0.12) 60%, transparent);
+  z-index: -1;
+  pointer-events: none;
+}
+.pz-deal-hero-media {
+  display: grid;
+  place-items: center;
+  min-height: 260px;
+  border-radius: 20px;
+  background: #fff;
+}
+.pz-deal-hero-media img { width: 78%; max-height: 300px; object-fit: contain; }
+.pz-deal-hero-body { align-self: center; padding: 8px 8px 8px 0; min-width: 0; }
+.pz-deal-rank { margin: 0; color: #a1a1a6; font-size: 0.875rem; font-weight: 600; }
+.pz-deal-rank span {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: linear-gradient(120deg, #0071e3, #22a06b);
+  color: #fff;
+  font-weight: 700;
+}
+.pz-deal-hero-name {
+  margin: 12px 0 0;
+  color: #f5f5f7;
+  font-size: clamp(1.375rem, 2.4vw, 1.875rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.pz-deal-save { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 12px; margin: 14px 0 0; }
+.pz-deal-save-label { color: #a1a1a6; font-size: 0.9375rem; font-weight: 600; }
+.pz-deal-save-amount {
+  color: #30d158;
+  font-size: clamp(2.5rem, 5.2vw, 4rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+  font-variant-numeric: tabular-nums;
+}
+.pz-deal-save-pct {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(48, 209, 88, 0.16);
+  color: #30d158;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.pz-deal-best { margin: 10px 0 0; color: #c7c7cc; font-size: 0.875rem; line-height: 1.5; }
+.pz-ladder { margin: 18px 0 0; padding: 0; list-style: none; }
+.pz-ladder-row {
+  display: grid;
+  grid-template-columns: minmax(80px, 8.5rem) minmax(40px, 1fr) 5.5rem;
+  align-items: center;
+  gap: 12px;
+  min-height: 34px;
+  font-size: 0.875rem;
+}
+.pz-ladder-store { color: #c7c7cc; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pz-ladder-price { color: #f5f5f7; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.pz-ladder-row.is-best .pz-ladder-store { color: #f5f5f7; font-weight: 600; }
+.pz-ladder-row.is-best .pz-ladder-price { color: #30d158; }
+.pz-ladder-bar { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.pz-ladder-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.45);
+  transform: scaleX(var(--w));
+  transform-origin: left center;
+}
+.pz-ladder-row.is-best .pz-ladder-bar > span { background: #30d158; }
+.pz-deal-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 20px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: #f5f5f7;
+  color: #1d1d1f;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 180ms ease, transform 100ms ease-out;
+}
+.pz-deal-cta:hover { background: #fff; }
+.pz-deal-cta:active { transform: scale(0.97); }
+.pz-deal-cta:focus-visible { outline: 3px solid rgba(48, 209, 88, 0.6); outline-offset: 3px; }
+
+/* Del 2 en adelante: tarjetas claras compactas (toda la tarjeta es el enlace). */
+.pz-deal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 12px 16px;
+  border-radius: 22px;
+  background: var(--ap-surface);
+  color: var(--ap-ink);
+  text-decoration: none;
+  transition: box-shadow 200ms ease;
+}
+.pz-deal:hover { box-shadow: 0 14px 30px -16px rgba(0, 0, 0, 0.3); }
+.pz-deal:focus-visible { outline: 3px solid rgba(0, 113, 227, 0.5); outline-offset: 3px; }
+.pz-deal-num {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--ap-ink);
+  color: var(--ap-surface);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.pz-deal-media {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  border-radius: 16px;
+  background: #fff;
+  overflow: hidden;
+}
+.pz-deal-media img {
+  width: 72%;
+  height: 80%;
+  object-fit: contain;
+  transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pz-deal:hover .pz-deal-media img { transform: scale(1.05); }
+.pz-deal-pill {
+  align-self: flex-start;
+  margin-top: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--ap-green-soft);
+  color: var(--ap-green);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.pz-deal-name {
+  margin-top: 10px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+.pz-deal-price { margin-top: 6px; color: var(--ap-ink-2); font-size: 0.875rem; }
+.pz-deal-price strong { color: var(--ap-ink); font-size: 1rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pz-deal-meta { margin-top: 2px; color: var(--ap-ink-2); font-size: 0.8125rem; }
+
+/* Siluetas mientras cargan. */
+.pz-deal-hero.is-skeleton { min-height: 300px; background: var(--ap-fill); }
+.pz-deal.is-skeleton { min-height: 300px; background: var(--ap-surface); }
+.pz-deal-hero.is-skeleton::before { display: none; }
+.is-skeleton { animation: pz-skel 1.4s ease-in-out infinite; }
+@keyframes pz-skel { 50% { opacity: 0.55; } }
+
+/* Entrada: las tarjetas suben en orden del ranking y la escalera de precios crece. */
+@keyframes pz-deal-in { from { opacity: 0; transform: translateY(14px); } }
+.pz-deals.is-in .pz-deal-hero,
+.pz-deals.is-in .pz-deal { animation: pz-deal-in 460ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+.pz-deals.is-in .pz-deal:nth-child(2) { animation-delay: 60ms; }
+.pz-deals.is-in .pz-deal:nth-child(3) { animation-delay: 100ms; }
+.pz-deals.is-in .pz-deal:nth-child(4) { animation-delay: 140ms; }
+.pz-deals.is-in .pz-deal:nth-child(5) { animation-delay: 180ms; }
+.pz-deals.is-in .pz-deal:nth-child(6) { animation-delay: 220ms; }
+.pz-deals.is-in .pz-deal:nth-child(n+7) { animation-delay: 260ms; }
+@keyframes pz-ladder-in { from { transform: scaleX(0); } }
+.pz-deals.is-in .pz-ladder-bar > span { animation: pz-ladder-in 700ms cubic-bezier(0.16, 1, 0.3, 1) 200ms backwards; }
+
+/* Modo oscuro: el N.º 1 se separa del fondo negro con el borde de marca. */
+html.dark .pz-deal-hero {
+  background:
+    linear-gradient(#1c1c1e, #1c1c1e) padding-box,
+    linear-gradient(120deg, #0071e3, #22a06b) border-box;
+  border: 1.5px solid transparent;
+}
+html.dark .pz-deal-num { background: #f5f5f7; color: #1d1d1f; }
+
+@media (max-width: 1023px) {
+  .pz-deals-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  .pz-deals-head { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .pz-deal-hero { grid-template-columns: 1fr; border-radius: 24px; }
+  .pz-deal-hero-media { min-height: 200px; }
+  .pz-deal-hero-body { padding: 0 4px 6px; }
+  .pz-deal-cta { width: 100%; justify-content: center; }
+}
+@media (max-width: 479px) {
+  .pz-deals-grid { gap: 10px; }
+  .pz-deal { padding: 8px 8px 12px; border-radius: 18px; }
+  .pz-deal-num { top: 14px; left: 14px; min-width: 24px; height: 24px; font-size: 0.75rem; }
+  .pz-deal-pill { font-size: 0.75rem; padding: 3px 8px; }
+  .pz-deal-name { font-size: 0.9375rem; }
+  .pz-deal-price strong { font-size: 0.9375rem; }
+  .pz-ladder-row { grid-template-columns: minmax(70px, 6.5rem) minmax(30px, 1fr) 4.75rem; gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-skeleton { animation: none !important; }
+  .pz-deals.is-in .pz-deal-hero,
+  .pz-deals.is-in .pz-deal { animation: pz-fade 200ms ease backwards !important; }
+  .pz-deals.is-in .pz-ladder-bar > span { animation: none !important; }
+  .pz-deal:hover .pz-deal-media img { transform: none; }
+}
+@keyframes pz-fade { from { opacity: 0; } }
+
+/* Buscador: al escribir no aparece un recuadro dentro de la cápsula. El foco lo muestra la cápsula
+   entera (borde azul y halo, en :focus-within), que sigue siendo visible con teclado. */
+#product-search:focus,
+#product-search:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+
+
+/* Títulos de tarjeta a 2 líneas: sin que asome el borde superior de la tercera línea (Chrome
+   nuevo calcula line-clamp de otra forma y la 3.ª línea se veía recortada bajo el título). */
+main article h3.line-clamp-2 {
+  max-height: 2lh;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+/* Ventana «Inicia sesión para monitorear» (cuenta.js). */
+.pz-login-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.36);
+  animation: pz-scrim-in 160ms ease-out;
+}
+.pz-login-card {
+  width: min(400px, 100%);
+  padding: 26px 24px 18px;
+  border-radius: 24px;
+  background: var(--ap-surface);
+  color: var(--ap-ink);
+  text-align: center;
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.45);
+  animation: pz-login-in 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pz-login-title { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
+.pz-login-text { margin: 8px 0 20px; color: var(--ap-ink-2); font-size: 0.9375rem; line-height: 1.5; }
+.pz-login.pz-login-big { display: flex; justify-content: center; width: 100%; min-height: 48px; font-size: 1rem; }
+.pz-login.pz-login-big .pz-login-long { display: inline; }
+.pz-login-later {
+  margin-top: 8px;
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ap-ink-2);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pz-login-later:hover { background: var(--ap-fill); color: var(--ap-ink); }
+.pz-login-later:focus-visible { outline: 3px solid rgba(0, 113, 227, 0.5); outline-offset: 2px; }
+@keyframes pz-scrim-in { from { opacity: 0; } }
+@keyframes pz-login-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+@media (prefers-reduced-motion: reduce) {
+  .pz-login-scrim, .pz-login-card { animation-duration: 1ms !important; }
 }

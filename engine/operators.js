@@ -60,12 +60,16 @@ const MODES = [
 
 // Condiciones publicadas: modalidad, plan con precio mensual y cuotas.
 function purchaseConditions(item) {
-  const text = normalizeText(`${item.title} ${item.purchaseModeLabel || ''} ${item.priceContextLabel || ''}`).join(' ');
+  // Una oferta válida en varias modalidades («Renovación, línea nueva o migración») es UNA
+  // condición alternativa, no varias que se suman («Renovación + Línea nueva + Migración»).
+  const alternatives = /,| o /.test(item.purchaseModeLabel || '');
+  const text = normalizeText(`${item.title} ${alternatives ? '' : item.purchaseModeLabel || ''} ${item.priceContextLabel || ''}`).join(' ');
   const conditions = [];
+  if (alternatives) conditions.push(item.purchaseModeLabel);
   for (const [re, , label] of MODES) if (re.test(text)) conditions.push(label);
   const raw = String(item.title || '');
   const plan = raw.match(/\+\s*([^+]*?\b(?:ilimitado|plan|max|full|chip)\b[^+]*?)\s*(\d+[.,]\d{2})\b/i);
-  if (plan) conditions.push(`Plan ${plan[1].trim()} S/ ${plan[2].replace(',', '.')} al mes`);
+  if (plan) conditions.push(`Plan ${plan[1].trim().replace(/^plan\s+/i, '')} S/ ${plan[2].replace(',', '.')} al mes`);
   if (item.planName && !plan) conditions.push(`Requiere plan ${item.planName}`);
   if (/\bcuotas?\b/.test(text)) conditions.push('Pago en cuotas');
   return [...new Set(conditions)];

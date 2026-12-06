@@ -47,9 +47,20 @@
     return s.charAt(0).toUpperCase();
   }
 
+  // Con sesión iniciada, el botón de tema de la cabecera (.pz-tema) se oculta y el cambio
+  // de tema vive en el menú de la cuenta. El menú pulsa ese mismo botón para que React
+  // guarde la preferencia como siempre.
+  var MOON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+  var SUN = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+  function isDark() { return document.documentElement.classList.contains('dark'); }
+  function paintTheme(item) {
+    item.innerHTML = (isDark() ? SUN : MOON) + '<span>' + (isDark() ? 'Modo claro' : 'Modo oscuro') + '</span>';
+  }
+
   function render() {
     if (!root) return;
     root.textContent = '';
+    document.documentElement.classList.toggle('pz-con-cuenta', !!(state.enabled && state.user));
     if (!state.loaded || !state.enabled) return;
 
     if (!state.user) {
@@ -65,6 +76,8 @@
       ? el('img', { src: u.picture, alt: '', width: '32', height: '32', referrerpolicy: 'no-referrer' })
       : el('span', { class: 'pz-avatar-letter', text: initials(u) });
     var btn = el('button', { type: 'button', class: 'pz-avatar', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-label': 'Tu cuenta: ' + (u.name || u.email || '') }, [avatar]);
+    var theme = el('button', { type: 'button', role: 'menuitem', class: 'pz-menu-item pz-menu-tema' });
+    paintTheme(theme);
     var logout = el('button', { type: 'button', role: 'menuitem', class: 'pz-menu-item', text: 'Cerrar sesión' });
     var del = el('button', { type: 'button', role: 'menuitem', class: 'pz-menu-item is-danger', text: 'Eliminar mi cuenta' });
     var menu = el('div', { class: 'pz-menu', role: 'menu', hidden: '' }, [
@@ -73,6 +86,8 @@
         u.email ? el('p', { class: 'pz-menu-email', text: u.email }) : null,
       ]),
       el('p', { class: 'pz-menu-note', text: 'Tus productos monitoreados se guardan en tu cuenta y los ves en cualquier dispositivo.' }),
+      theme,
+      el('div', { class: 'pz-menu-sep', role: 'separator' }),
       logout,
       del,
     ]);
@@ -80,18 +95,28 @@
     function open(v) {
       menu.hidden = !v;
       btn.setAttribute('aria-expanded', v ? 'true' : 'false');
-      if (v) logout.focus();
+      if (v) { paintTheme(theme); theme.focus(); }
     }
     btn.addEventListener('click', function (e) { e.stopPropagation(); open(menu.hidden); });
     document.addEventListener('click', function (e) { if (!root.contains(e.target)) open(false); });
     menu.addEventListener('keydown', function (e) {
-      var items = [logout, del];
+      var items = [theme, logout, del];
       var i = items.indexOf(document.activeElement);
       if (e.key === 'Escape') { open(false); btn.focus(); }
       else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i + items.length - 1) % items.length].focus(); }
     });
 
+    theme.addEventListener('click', function () {
+      var b = document.querySelector('.pz-tema');
+      if (b) b.click();
+      else {
+        var dark = !isDark();
+        document.documentElement.classList.toggle('dark', dark);
+        try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}
+      }
+      requestAnimationFrame(function () { paintTheme(theme); });
+    });
     logout.addEventListener('click', function () {
       fetch('/api/auth/logout', { method: 'POST' }).finally(function () {
         location.href = location.pathname + '?cuenta=salida';
@@ -123,6 +148,85 @@
     render();
     return true;
   }
+
+  // Cambio de tema con un fundido corto (View Transitions) en lugar de un salto. Envuelve el clic
+  // del botón de tema de React: se espera a que cambie la clase de <html> para tomar la foto nueva.
+  var themeFlag = false;
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest('.pz-tema');
+    if (!btn || themeFlag || !document.startViewTransition) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    e.preventDefault();
+    e.stopPropagation();
+    document.startViewTransition(function () {
+      return new Promise(function (resolve) {
+        var html = document.documentElement;
+        var mo = new MutationObserver(function () { mo.disconnect(); resolve(); });
+        mo.observe(html, { attributes: true, attributeFilter: ['class'] });
+        setTimeout(function () { mo.disconnect(); resolve(); }, 300);
+        themeFlag = true;
+        try { btn.click(); } finally { themeFlag = false; }
+      });
+    });
+  }, true);
+
+  // ───────────── Monitorear exige iniciar sesión ─────────────
+  // Sin sesión, «Monitorear», «Agregar enlace» y las secciones Monitoreados y Alertas abren una
+  // ventana para entrar con Google; al volver, la persona queda en la misma página. El servidor
+  // también rechaza guardar sin sesión (401), así que esto es la cara amable de esa regla.
+  var dialog = null;
+  var lastFocus = null;
+  function closeLogin() {
+    if (!dialog) return;
+    dialog.remove();
+    dialog = null;
+    document.removeEventListener('keydown', onDialogKey, true);
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  function onDialogKey(e) {
+    if (!dialog) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeLogin(); return; }
+    if (e.key === 'Tab') {
+      var f = dialog.querySelectorAll('a[href], button');
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  }
+  function askLogin(reason) {
+    if (dialog) return;
+    lastFocus = document.activeElement;
+    var title = el('h2', { id: 'pz-login-title', class: 'pz-login-title', text: reason === 'lista' ? 'Inicia sesión para ver lo que monitoreas' : 'Inicia sesión para monitorear' });
+    var go = el('a', { class: 'pz-login pz-login-big', href: '/api/auth/google?next=' + encodeURIComponent(next()), html: G + '<span>Continuar con Google</span>' });
+    var later = el('button', { type: 'button', class: 'pz-login-later', text: 'Ahora no' });
+    later.addEventListener('click', closeLogin);
+    var card = el('div', { class: 'pz-login-card', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'pz-login-title', 'aria-describedby': 'pz-login-text' }, [
+      title,
+      el('p', { id: 'pz-login-text', class: 'pz-login-text', text: 'Guarda productos, recibe avisos cuando bajen de precio y míralos en cualquier dispositivo. Solo necesitas tu cuenta de Google.' }),
+      go,
+      later,
+    ]);
+    dialog = el('div', { class: 'pz-login-scrim' }, [card]);
+    dialog.addEventListener('mousedown', function (e) { if (e.target === dialog) closeLogin(); });
+    document.body.appendChild(dialog);
+    document.addEventListener('keydown', onDialogKey, true);
+    go.focus();
+  }
+  function needsLogin() { return state.loaded && state.enabled && !state.user; }
+  document.addEventListener('click', function (e) {
+    if (!needsLogin() || !e.target.closest) return;
+    var btn = e.target.closest('button, a');
+    if (!btn || (dialog && dialog.contains(btn))) return;
+    var text = (btn.textContent || '').trim();
+    var label = btn.getAttribute('aria-label') || '';
+    var nav = btn.getAttribute('data-nav') || '';
+    var monitor = (btn.closest('main article') && /^Monitorear$/.test(text)) || label === 'Agregar enlace';
+    var lista = nav === 'monitoreo' || nav === 'alertas' || /-trigger-(monitoreo|alertas)$/.test(btn.id || '');
+    if (!monitor && !lista) return;
+    e.preventDefault();
+    e.stopPropagation();
+    askLogin(lista ? 'lista' : 'monitor');
+  }, true);
 
   function start() {
     // Aviso del resultado al volver de Google, y se quita de la dirección.
