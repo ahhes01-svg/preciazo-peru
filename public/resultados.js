@@ -45,6 +45,8 @@
     });
     var moved = 0;
     plan.forEach(function (it) {
+      // Oculta por el límite de «Mostrar más»: no tiene posición; se olvida la anterior.
+      if (!it.c.getClientRects().length) { last.delete(it.c); return; }
       var now = pagePos(it.c);
       last.set(it.c, { x: now.x, y: now.y });
       if (!it.before) return; // tarjeta nueva: la anima su entrada en CSS
@@ -118,16 +120,89 @@
     });
   }
 
+  // ───────── Mostrar 25 resultados y un botón «Mostrar más resultados» ─────────
+  // React pinta la lista completa; aquí solo se ocultan con CSS las tarjetas después del límite
+  // (nth-child), así el orden por precio, los filtros y la animación siguen igual. El límite
+  // vuelve a 25 en cada búsqueda nueva.
+  var STEP = 25;
+  var limit = STEP;
+  var lastQuery = null;
+  var limitStyle = document.createElement('style');
+  limitStyle.id = 'pz-limite-css';
+  document.head.appendChild(limitStyle);
+  var moreBox = null;
+
+  function query() {
+    try { return new URLSearchParams(location.search).get('q') || ''; } catch (e) { return ''; }
+  }
+  function resultList() {
+    var card = document.querySelector('main article.group');
+    return card ? card.parentElement : null;
+  }
+  function buildMore() {
+    var box = document.createElement('div');
+    box.id = 'pz-mas';
+    box.className = 'pz-mas';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'pz-mas-btn';
+    var status = document.createElement('p');
+    status.className = 'pz-mas-estado';
+    status.setAttribute('aria-live', 'polite');
+    btn.addEventListener('click', function () {
+      var list = resultList();
+      var first = list && mainCards(list)[limit];
+      limit += STEP;
+      applyLimit();
+      // El foco pasa a la primera tarjeta nueva para que el teclado siga desde ahí.
+      var link = first && first.querySelector('a[href], button');
+      if (link) link.focus({ preventScroll: true });
+    });
+    box.appendChild(status);
+    box.appendChild(btn);
+    return box;
+  }
+  // Resultados principales: las tarjetas antes de la fila «Ver N productos relacionados».
+  // Los relacionados (después de esa fila) no se limitan: los abre el usuario.
+  function mainCards(list) {
+    var out = [];
+    for (var el = list.firstElementChild; el; el = el.nextElementSibling) {
+      if (el === moreBox) continue;
+      if (el.tagName !== 'ARTICLE') break;
+      out.push(el);
+    }
+    return out;
+  }
+  function applyLimit() {
+    var q = query();
+    if (q !== lastQuery) { lastQuery = q; limit = STEP; }
+    var list = resultList();
+    if (!moreBox) moreBox = buildMore();
+    if (!list) { if (moreBox.parentNode) moreBox.remove(); return; }
+    if (!list.hasAttribute('data-pz-lista')) list.setAttribute('data-pz-lista', '');
+    var cards = mainCards(list);
+    var total = cards.length;
+    limitStyle.textContent = '[data-pz-lista] > article.group:nth-child(n+' + (limit + 1) + '):not(div ~ article){display:none!important}';
+    if (total <= limit) { if (moreBox.parentNode) moreBox.remove(); return; }
+    // Va dentro de la grilla, justo después del último resultado principal (ocupa toda la fila).
+    var lastCard = cards[cards.length - 1];
+    if (lastCard.nextElementSibling !== moreBox) lastCard.after(moreBox);
+    var shown = Math.min(limit, total);
+    var next = Math.min(STEP, total - shown);
+    moreBox.querySelector('.pz-mas-estado').textContent = 'Viendo ' + shown + ' de ' + total + ' resultados';
+    moreBox.querySelector('.pz-mas-btn').textContent = 'Mostrar ' + next + ' más';
+  }
+
   var queued = false;
   var observer = new MutationObserver(function (records) {
     // La medición «después» se hace en el mismo tick del cambio, antes del siguiente cuadro.
     var touchesCards = records.some(function (r) {
       return r.type === 'childList' && (r.target.querySelector && r.target.querySelector(':scope > article.group'));
     });
-    if (touchesCards) { flip(); watchImages(); }
+    if (touchesCards) { applyLimit(); flip(); watchImages(); }
     if (!queued) {
       queued = true;
-      requestAnimationFrame(function () { queued = false; progress(); if (!touchesCards) resnap(); });
+      requestAnimationFrame(function () { queued = false; applyLimit(); progress(); if (!touchesCards) resnap(); });
     }
   });
 
@@ -135,6 +210,7 @@
     var main = document.querySelector('main');
     if (!main) return false;
     observer.observe(main, { childList: true, subtree: true, characterData: true });
+    applyLimit();
     snapshot(Array.prototype.slice.call(document.querySelectorAll(CARD)));
     // Si cambia el tamaño de la ventana o se hace scroll, las posiciones guardadas en página siguen
     // valiendo; al cambiar el ancho, se vuelven a tomar.
