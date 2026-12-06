@@ -1940,3 +1940,267 @@ main article :has(> img.pz-img-cargando) { background: var(--ap-fill) !important
    «Explora por categoría» y «Comparados hoy» (antes quedaban más angostos y centrados). */
 #pz-portada .pz-live,
 #pz-portada .pz-evento { max-width: none; margin-left: 0; margin-right: 0; }
+
+/* ═════════════ Dónde se ahorra más hoy (portada.js · deals) ═════════════
+   Protagonista de la portada. El N.º 1 es una tarjeta oscura con el ahorro en grande y la
+   escalera de precios; del 2 al 7, tarjetas claras compactas. Mismo logo y colores de marca;
+   el contraste oscuro/claro marca la jerarquía. */
+.pz-deals { margin-top: clamp(36px, 5vw, 56px); }
+.pz-deals-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.pz-deals-title {
+  margin: 0;
+  color: var(--ap-ink);
+  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+.pz-deals-sub { margin: 8px 0 0; max-width: 62ch; color: var(--ap-ink-2); font-size: 0.9375rem; line-height: 1.5; }
+.pz-deals-time { flex: none; color: var(--ap-ink-2); font-size: 0.8125rem; font-weight: 500; white-space: nowrap; }
+.pz-deals-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+/* N.º 1: tarjeta oscura a todo el ancho. */
+.pz-deal-hero {
+  grid-column: 1 / -1;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(20px, 3vw, 40px);
+  padding: clamp(16px, 2vw, 22px);
+  border-radius: 28px;
+  overflow: hidden;
+  background: #1d1d1f;
+  color: #f5f5f7;
+  isolation: isolate;
+}
+.pz-deal-hero::before {
+  /* Luz de marca en una esquina: azul→verde, muy tenue. */
+  content: "";
+  position: absolute;
+  inset: auto -10% -40% 35%;
+  height: 120%;
+  background: radial-gradient(closest-side, rgba(34, 160, 107, 0.28), rgba(0, 113, 227, 0.12) 60%, transparent);
+  z-index: -1;
+  pointer-events: none;
+}
+.pz-deal-hero-media {
+  display: grid;
+  place-items: center;
+  min-height: 260px;
+  border-radius: 20px;
+  background: #fff;
+}
+.pz-deal-hero-media img { width: 78%; max-height: 300px; object-fit: contain; }
+.pz-deal-hero-body { align-self: center; padding: 8px 8px 8px 0; min-width: 0; }
+.pz-deal-rank { margin: 0; color: #a1a1a6; font-size: 0.875rem; font-weight: 600; }
+.pz-deal-rank span {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: linear-gradient(120deg, #0071e3, #22a06b);
+  color: #fff;
+  font-weight: 700;
+}
+.pz-deal-hero-name {
+  margin: 12px 0 0;
+  color: #f5f5f7;
+  font-size: clamp(1.375rem, 2.4vw, 1.875rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.pz-deal-save { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 12px; margin: 14px 0 0; }
+.pz-deal-save-label { color: #a1a1a6; font-size: 0.9375rem; font-weight: 600; }
+.pz-deal-save-amount {
+  color: #30d158;
+  font-size: clamp(2.5rem, 5.2vw, 4rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+  font-variant-numeric: tabular-nums;
+}
+.pz-deal-save-pct {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(48, 209, 88, 0.16);
+  color: #30d158;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.pz-deal-best { margin: 10px 0 0; color: #c7c7cc; font-size: 0.875rem; line-height: 1.5; }
+.pz-ladder { margin: 18px 0 0; padding: 0; list-style: none; }
+.pz-ladder-row {
+  display: grid;
+  grid-template-columns: minmax(80px, 8.5rem) minmax(40px, 1fr) 5.5rem;
+  align-items: center;
+  gap: 12px;
+  min-height: 34px;
+  font-size: 0.875rem;
+}
+.pz-ladder-store { color: #c7c7cc; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pz-ladder-price { color: #f5f5f7; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.pz-ladder-row.is-best .pz-ladder-store { color: #f5f5f7; font-weight: 600; }
+.pz-ladder-row.is-best .pz-ladder-price { color: #30d158; }
+.pz-ladder-bar { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.pz-ladder-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.45);
+  transform: scaleX(var(--w));
+  transform-origin: left center;
+}
+.pz-ladder-row.is-best .pz-ladder-bar > span { background: #30d158; }
+.pz-deal-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 20px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: #f5f5f7;
+  color: #1d1d1f;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 180ms ease, transform 100ms ease-out;
+}
+.pz-deal-cta:hover { background: #fff; }
+.pz-deal-cta:active { transform: scale(0.97); }
+.pz-deal-cta:focus-visible { outline: 3px solid rgba(48, 209, 88, 0.6); outline-offset: 3px; }
+
+/* Del 2 en adelante: tarjetas claras compactas (toda la tarjeta es el enlace). */
+.pz-deal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 12px 16px;
+  border-radius: 22px;
+  background: var(--ap-surface);
+  color: var(--ap-ink);
+  text-decoration: none;
+  transition: box-shadow 200ms ease;
+}
+.pz-deal:hover { box-shadow: 0 14px 30px -16px rgba(0, 0, 0, 0.3); }
+.pz-deal:focus-visible { outline: 3px solid rgba(0, 113, 227, 0.5); outline-offset: 3px; }
+.pz-deal-num {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--ap-ink);
+  color: var(--ap-surface);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.pz-deal-media {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  border-radius: 16px;
+  background: #fff;
+  overflow: hidden;
+}
+.pz-deal-media img {
+  width: 72%;
+  height: 80%;
+  object-fit: contain;
+  transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pz-deal:hover .pz-deal-media img { transform: scale(1.05); }
+.pz-deal-pill {
+  align-self: flex-start;
+  margin-top: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--ap-green-soft);
+  color: var(--ap-green);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.pz-deal-name {
+  margin-top: 10px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+.pz-deal-price { margin-top: 6px; color: var(--ap-ink-2); font-size: 0.875rem; }
+.pz-deal-price strong { color: var(--ap-ink); font-size: 1rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pz-deal-meta { margin-top: 2px; color: var(--ap-ink-2); font-size: 0.8125rem; }
+
+/* Siluetas mientras cargan. */
+.pz-deal-hero.is-skeleton { min-height: 300px; background: var(--ap-fill); }
+.pz-deal.is-skeleton { min-height: 300px; background: var(--ap-surface); }
+.pz-deal-hero.is-skeleton::before { display: none; }
+.is-skeleton { animation: pz-skel 1.4s ease-in-out infinite; }
+@keyframes pz-skel { 50% { opacity: 0.55; } }
+
+/* Entrada: las tarjetas suben en orden del ranking y la escalera de precios crece. */
+@keyframes pz-deal-in { from { opacity: 0; transform: translateY(14px); } }
+.pz-deals.is-in .pz-deal-hero,
+.pz-deals.is-in .pz-deal { animation: pz-deal-in 460ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+.pz-deals.is-in .pz-deal:nth-child(2) { animation-delay: 60ms; }
+.pz-deals.is-in .pz-deal:nth-child(3) { animation-delay: 100ms; }
+.pz-deals.is-in .pz-deal:nth-child(4) { animation-delay: 140ms; }
+.pz-deals.is-in .pz-deal:nth-child(5) { animation-delay: 180ms; }
+.pz-deals.is-in .pz-deal:nth-child(6) { animation-delay: 220ms; }
+.pz-deals.is-in .pz-deal:nth-child(n+7) { animation-delay: 260ms; }
+@keyframes pz-ladder-in { from { transform: scaleX(0); } }
+.pz-deals.is-in .pz-ladder-bar > span { animation: pz-ladder-in 700ms cubic-bezier(0.16, 1, 0.3, 1) 200ms backwards; }
+
+/* Modo oscuro: el N.º 1 se separa del fondo negro con el borde de marca. */
+html.dark .pz-deal-hero {
+  background:
+    linear-gradient(#1c1c1e, #1c1c1e) padding-box,
+    linear-gradient(120deg, #0071e3, #22a06b) border-box;
+  border: 1.5px solid transparent;
+}
+html.dark .pz-deal-num { background: #f5f5f7; color: #1d1d1f; }
+
+@media (max-width: 1023px) {
+  .pz-deals-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  .pz-deals-head { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .pz-deal-hero { grid-template-columns: 1fr; border-radius: 24px; }
+  .pz-deal-hero-media { min-height: 200px; }
+  .pz-deal-hero-body { padding: 0 4px 6px; }
+  .pz-deal-cta { width: 100%; justify-content: center; }
+}
+@media (max-width: 479px) {
+  .pz-deals-grid { gap: 10px; }
+  .pz-deal { padding: 8px 8px 12px; border-radius: 18px; }
+  .pz-deal-num { top: 14px; left: 14px; min-width: 24px; height: 24px; font-size: 0.75rem; }
+  .pz-deal-pill { font-size: 0.75rem; padding: 3px 8px; }
+  .pz-deal-name { font-size: 0.9375rem; }
+  .pz-deal-price strong { font-size: 0.9375rem; }
+  .pz-ladder-row { grid-template-columns: minmax(70px, 6.5rem) minmax(30px, 1fr) 4.75rem; gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-skeleton { animation: none !important; }
+  .pz-deals.is-in .pz-deal-hero,
+  .pz-deals.is-in .pz-deal { animation: pz-fade 200ms ease backwards !important; }
+  .pz-deals.is-in .pz-ladder-bar > span { animation: none !important; }
+  .pz-deal:hover .pz-deal-media img { transform: none; }
+}
+@keyframes pz-fade { from { opacity: 0; } }
