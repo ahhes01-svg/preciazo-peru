@@ -2265,3 +2265,11 @@ main article h3.line-clamp-2 {
 @media (prefers-reduced-motion: reduce) {
   .pz-login-scrim, .pz-login-card { animation-duration: 1ms !important; }
 }
+
+/* Móvil: en la cabecera va solo el nombre «precia↘o» (su z ya es el logo); el cuadro del ícono
+   se oculta para dar aire. Se mantiene en tablet y escritorio. */
+@media (max-width: 639px) {
+  header img[src^="/marca/icono"] { display: none; }
+  header .pz-nombre,
+  header .pz-nombre-oscuro { height: 28px; width: auto; }
+}
