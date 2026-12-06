@@ -168,7 +168,7 @@
     window.open(a.href, '_blank', 'noopener');
   });
 
-  if (q.length < 2) { panelMsg(`No se indicó un producto. <a class="text-[var(--brand-coral)]" href="/">Volver al buscador</a>`); return; }
+  if (q.length < 2) { panelMsg(`No se indicó un producto. <a class="text-[var(--brand-coral)]" style="text-decoration:underline;text-underline-offset:2px" href="/">Volver al buscador</a>`); return; }
 
   fetch(`/api/product?q=${encodeURIComponent(q)}${selectedId ? `&id=${encodeURIComponent(selectedId)}` : ''}`)
     .then((r) => r.json().then((d) => (r.ok ? d : Promise.reject(new Error(d.error || 'Error')))))
