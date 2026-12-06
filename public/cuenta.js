@@ -170,6 +170,64 @@
     });
   }, true);
 
+  // ───────────── Monitorear exige iniciar sesión ─────────────
+  // Sin sesión, «Monitorear», «Agregar enlace» y las secciones Monitoreados y Alertas abren una
+  // ventana para entrar con Google; al volver, la persona queda en la misma página. El servidor
+  // también rechaza guardar sin sesión (401), así que esto es la cara amable de esa regla.
+  var dialog = null;
+  var lastFocus = null;
+  function closeLogin() {
+    if (!dialog) return;
+    dialog.remove();
+    dialog = null;
+    document.removeEventListener('keydown', onDialogKey, true);
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  function onDialogKey(e) {
+    if (!dialog) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeLogin(); return; }
+    if (e.key === 'Tab') {
+      var f = dialog.querySelectorAll('a[href], button');
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  }
+  function askLogin(reason) {
+    if (dialog) return;
+    lastFocus = document.activeElement;
+    var title = el('h2', { id: 'pz-login-title', class: 'pz-login-title', text: reason === 'lista' ? 'Inicia sesión para ver lo que monitoreas' : 'Inicia sesión para monitorear' });
+    var go = el('a', { class: 'pz-login pz-login-big', href: '/api/auth/google?next=' + encodeURIComponent(next()), html: G + '<span>Continuar con Google</span>' });
+    var later = el('button', { type: 'button', class: 'pz-login-later', text: 'Ahora no' });
+    later.addEventListener('click', closeLogin);
+    var card = el('div', { class: 'pz-login-card', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'pz-login-title', 'aria-describedby': 'pz-login-text' }, [
+      title,
+      el('p', { id: 'pz-login-text', class: 'pz-login-text', text: 'Guarda productos, recibe avisos cuando bajen de precio y míralos en cualquier dispositivo. Solo necesitas tu cuenta de Google.' }),
+      go,
+      later,
+    ]);
+    dialog = el('div', { class: 'pz-login-scrim' }, [card]);
+    dialog.addEventListener('mousedown', function (e) { if (e.target === dialog) closeLogin(); });
+    document.body.appendChild(dialog);
+    document.addEventListener('keydown', onDialogKey, true);
+    go.focus();
+  }
+  function needsLogin() { return state.loaded && state.enabled && !state.user; }
+  document.addEventListener('click', function (e) {
+    if (!needsLogin() || !e.target.closest) return;
+    var btn = e.target.closest('button, a');
+    if (!btn || (dialog && dialog.contains(btn))) return;
+    var text = (btn.textContent || '').trim();
+    var label = btn.getAttribute('aria-label') || '';
+    var nav = btn.getAttribute('data-nav') || '';
+    var monitor = (btn.closest('main article') && /^Monitorear$/.test(text)) || label === 'Agregar enlace';
+    var lista = nav === 'monitoreo' || nav === 'alertas' || /-trigger-(monitoreo|alertas)$/.test(btn.id || '');
+    if (!monitor && !lista) return;
+    e.preventDefault();
+    e.stopPropagation();
+    askLogin(lista ? 'lista' : 'monitor');
+  }, true);
+
   function start() {
     // Aviso del resultado al volver de Google, y se quita de la dirección.
     var params = new URLSearchParams(location.search);
