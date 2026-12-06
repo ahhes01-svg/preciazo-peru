@@ -2273,3 +2273,21 @@ main article h3.line-clamp-2 {
   header .pz-nombre,
   header .pz-nombre-oscuro { height: 28px; width: auto; }
 }
+
+/* ═════════════ Resultados compactos ═════════════
+   Los filtros quedan detrás del botón «Filtros» también en tablet y escritorio (antes ocupaban
+   ~160 px fijos sobre los resultados). El panel se abre a la derecha en pantallas grandes. */
+@media (min-width: 1024px) {
+  main section .mt-5.hidden.lg\:block { display: none !important; }
+  main section .flex.items-center.gap-2.lg\:hidden { display: flex !important; flex: none; }
+  main section .flex.items-center.gap-2.lg\:hidden > button { flex: none; min-width: 148px; padding-inline: 18px; }
+  [data-slot="sheet-content"][class*="rounded-t-3xl"] {
+    top: 0 !important;
+    bottom: 0 !important;
+    left: auto !important;
+    right: 0 !important;
+    width: min(440px, 92vw) !important;
+    max-height: none !important;
+    border-radius: 24px 0 0 24px !important;
+  }
+}

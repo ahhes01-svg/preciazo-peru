@@ -289,7 +289,6 @@
       el('div', { class: 'pz-deals-head' }, [
         el('div', {}, [
           el('h2', { class: 'pz-deals-title', id: 'pz-deals-title', text: 'Dónde se ahorra más hoy' }),
-          el('p', { class: 'pz-deals-sub', text: 'Los productos más buscados, comparados ahora en las tiendas oficiales y ordenados por cuánto ahorras frente a su precio típico.' }),
         ]),
         updated,
       ]),
@@ -381,7 +380,7 @@
 
   function build() {
     return el('div', { id: 'pz-portada' }, [
-      el('div', { class: 'pz-hero-extra' }, [popular(), trust()]),
+      el('div', { class: 'pz-hero-extra' }, [popular()]),
       eventBanner(),
       deals(),
       categories(),
