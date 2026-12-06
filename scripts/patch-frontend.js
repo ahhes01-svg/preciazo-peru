@@ -162,6 +162,11 @@ const PATCHES = [
   ['texto del precio con plan de operadora',
     'children:!e.priceVerified&&e.kind===`product`?`Precio no incluido en la comparación`:',
     'children:e.planPrice&&e.priceVerified&&(e.conditions||[]).find(c=>/al mes$/.test(c))?`Precio con ${(e.conditions||[]).find(c=>/al mes$/.test(c))}`:!e.priceVerified&&e.kind===`product`?`Precio no incluido en la comparación`:'],
+  // Cabecera de resultados más compacta: sin «Actualizado … · N/M tiendas respondieron» (cada
+  // tarjeta ya dice la hora de consulta y el progreso se ve mientras se busca).
+  ['resultados sin la línea «Actualizado … tiendas respondieron»',
+    'L&&(0,G.jsxs)(`p`,{className:`mt-1 text-xs text-slate-400`,children:[`Actualizado `,Mm(L.updatedAt),` · `,L.responded,`/`,L.queried,` tiendas respondieron`,L.cacheHit?` · resultado precargado`:``]})',
+    '!1'],
 ];
 
 let applied = 0;

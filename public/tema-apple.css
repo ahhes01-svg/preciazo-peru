@@ -2273,3 +2273,57 @@ main article h3.line-clamp-2 {
   header .pz-nombre,
   header .pz-nombre-oscuro { height: 28px; width: auto; }
 }
+
+/* ═════════════ Resultados compactos ═════════════
+   Los filtros quedan detrás del botón «Filtros» también en tablet y escritorio (antes ocupaban
+   ~160 px fijos sobre los resultados). El panel se abre a la derecha en pantallas grandes. */
+@media (min-width: 1024px) {
+  main section .mt-5.hidden.lg\:block { display: none !important; }
+  main section .flex.items-center.gap-2.lg\:hidden { display: flex !important; flex: none; }
+  main section .flex.items-center.gap-2.lg\:hidden > button { flex: none; min-width: 148px; padding-inline: 18px; }
+  [data-slot="sheet-content"][class*="rounded-t-3xl"] {
+    top: 0 !important;
+    bottom: 0 !important;
+    left: auto !important;
+    right: 0 !important;
+    width: min(440px, 92vw) !important;
+    max-height: none !important;
+    border-radius: 24px 0 0 24px !important;
+  }
+}
+
+/* ── Pie de página: confianza + legal (sale de la barra lateral) ── */
+#main-navigation > .mt-7.rounded-2xl.border-emerald-100,
+#main-navigation > .mt-5.border-t { display: none !important; }
+.pz-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+  margin-top: 48px;
+  padding: 24px 4px 8px;
+  border-top: 1px solid var(--ap-line);
+  color: var(--ap-ink-2);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.pz-footer-trust { display: flex; align-items: flex-start; gap: 12px; max-width: 46ch; }
+.pz-footer-icon { flex: none; display: inline-flex; width: 20px; height: 20px; margin-top: 1px; color: var(--ap-green); }
+.pz-footer-icon svg { width: 100%; height: 100%; }
+.pz-footer-title { margin: 0; color: var(--ap-ink); font-size: 0.875rem; font-weight: 600; }
+.pz-footer-text { margin: 2px 0 0; }
+.pz-footer-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; text-align: right; }
+.pz-footer-links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 20px; }
+.pz-footer-links a {
+  display: inline-flex; align-items: center; min-height: 44px;
+  color: var(--ap-ink); font-weight: 500; text-decoration: none;
+  border-radius: 6px; transition: color 160ms ease;
+}
+.pz-footer-links a:hover { color: var(--ap-blue-text, var(--ap-blue)); text-decoration: underline; text-underline-offset: 3px; }
+.pz-footer-links a:focus-visible { outline: 2px solid var(--ap-blue); outline-offset: 2px; }
+.pz-footer-copy { margin: 0; }
+@media (max-width: 767px) {
+  .pz-footer { flex-direction: column; align-items: flex-start; margin-top: 32px; padding-top: 20px; }
+  .pz-footer-meta { align-items: flex-start; text-align: left; }
+  .pz-footer-links { justify-content: flex-start; }
+}

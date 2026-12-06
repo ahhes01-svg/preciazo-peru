@@ -289,7 +289,6 @@
       el('div', { class: 'pz-deals-head' }, [
         el('div', {}, [
           el('h2', { class: 'pz-deals-title', id: 'pz-deals-title', text: 'Dónde se ahorra más hoy' }),
-          el('p', { class: 'pz-deals-sub', text: 'Los productos más buscados, comparados ahora en las tiendas oficiales y ordenados por cuánto ahorras frente a su precio típico.' }),
         ]),
         updated,
       ]),
@@ -381,7 +380,7 @@
 
   function build() {
     return el('div', { id: 'pz-portada' }, [
-      el('div', { class: 'pz-hero-extra' }, [popular(), trust()]),
+      el('div', { class: 'pz-hero-extra' }, [popular()]),
       eventBanner(),
       deals(),
       categories(),
@@ -412,6 +411,33 @@
     return true;
   }
 
+  // Pie de página: confianza + enlaces legales (antes en la barra lateral).
+  function footer() {
+    var f = el('footer', { id: 'pz-footer', class: 'pz-footer' }, [
+      el('div', { class: 'pz-footer-trust' }, [
+        icon('shield', 'pz-footer-icon'),
+        el('div', {}, [
+          el('p', { class: 'pz-footer-title', text: 'Sin precios inventados' }),
+          el('p', { class: 'pz-footer-text', text: 'Mostramos la fuente y avisamos cuando una tienda requiere registro manual.' })
+        ])
+      ]),
+      el('div', { class: 'pz-footer-meta' }, [
+        el('nav', { class: 'pz-footer-links', 'aria-label': 'Información legal' }, [
+          el('a', { href: '/privacidad', text: 'Política de privacidad' }),
+          el('a', { href: '/terminos', text: 'Términos y condiciones' })
+        ]),
+        el('p', { class: 'pz-footer-copy', text: '© ' + new Date().getFullYear() + ' Preciazo Perú' })
+      ])
+    ]);
+    return f;
+  }
+  function placeFooter() {
+    var main = document.querySelector('main');
+    if (!main || !hydrated(main)) return;
+    var f = document.getElementById('pz-footer') || footer();
+    if (f.parentNode !== main || main.lastElementChild !== f) main.appendChild(f);
+  }
+
   var started = false;
   function start() {
     if (started) return;
@@ -423,12 +449,15 @@
       requestAnimationFrame(function () {
         pending = false;
         if (!document.getElementById('pz-portada')) mount(); else markEmptyResults();
+        placeFooter();
       });
     }).observe(document.body, { childList: true, subtree: true });
   }
 
   var tries = 0;
   var timer = setInterval(function () {
+    placeFooter();
+    if (document.getElementById('pz-footer')) start();
     if (mount()) { clearInterval(timer); start(); } else if (++tries > 150) clearInterval(timer);
   }, 100);
 })();
