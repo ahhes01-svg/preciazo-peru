@@ -394,6 +394,8 @@ ok(describeOperator({ title: 'iPhone 17 + Portabilidad + Postpago + Max Ilimitad
   const offers = entel.mapRecords([rec]);
   ok(offers.length === 3 && offers.every((o) => !o.url.includes('?')), 'Entel: el enlace no lleva "?…" (con eso la ficha de Entel no muestra el producto)', offers.map((o) => o.url).join(' '));
   ok(new Set(offers.map((o) => o.url)).size === 3 && offers.find((o) => o.purchaseMode === 'renewal').url.endsWith('#renovacion'), 'Entel: un enlace distinto por modalidad (#renovacion, #linea-nueva)');
+  const same = entel.mapRecords([{ attributes: { ...rec.attributes, priceContadoLN: ['4840'], hasMG: ['1'], priceContadoMG: ['4840'], isLiberated: ['0'] } }]);
+  ok(same.length === 1 && same[0].purchaseModeLabel === 'Renovación, línea nueva o migración', 'Entel: modalidades con el mismo precio se muestran como una sola oferta', same.map((o) => o.purchaseModeLabel).join(' | '));
 }
 
 {
