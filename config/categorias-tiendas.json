@@ -1,0 +1,3634 @@
+{
+  "_info": "Generado por scripts/mapear-categorias.js. Para corregir, edita config/categorias.json (o agrega a \"manual\") y vuelve a generarlo.",
+  "generado": "2026-12-06T17:06:41.735Z",
+  "tiendas": {
+    "coolbox": {
+      "host": "www.coolbox.pe",
+      "categorias": [
+        {
+          "cat": "tecnologia/audifonos",
+          "id": 2,
+          "fq": "C:/1/2/",
+          "path": "Audio > Audífonos",
+          "url": "https://www.coolbox.pe/audio/audifonos",
+          "productos": 511
+        },
+        {
+          "cat": "tecnologia/parlantes",
+          "id": 6,
+          "fq": "C:/1/6/",
+          "path": "Audio > Parlantes",
+          "url": "https://www.coolbox.pe/audio/parlantes",
+          "productos": 333
+        },
+        {
+          "cat": "tecnologia/barras-de-sonido",
+          "id": 207,
+          "fq": "C:/1/206/207/",
+          "path": "Audio > Barras y Sistemas de Sonido > Barras de Sonido",
+          "url": "https://www.coolbox.pe/audio/barras-y-sistemas-de-sonido/barras-de-sonido",
+          "productos": 28
+        },
+        {
+          "cat": "tecnologia/celulares",
+          "id": 21,
+          "fq": "C:/20/21/",
+          "path": "Celulares y Accesorios > Celulares",
+          "url": "https://www.coolbox.pe/celulares-y-accesorios/celulares",
+          "productos": 339
+        },
+        {
+          "cat": "tecnologia/smartwatch",
+          "id": 23,
+          "fq": "C:/20/23/",
+          "path": "Celulares y Accesorios > Relojes inteligentes",
+          "url": "https://www.coolbox.pe/celulares-y-accesorios/relojes-inteligentes",
+          "productos": 259
+        },
+        {
+          "cat": "computo/teclados-mouse",
+          "id": 50,
+          "fq": "C:/47/49/50/",
+          "path": "Cómputo > Accesorios de Cómputo > Teclados",
+          "url": "https://www.coolbox.pe/computo/accesorios-de-computo/teclados",
+          "productos": 49
+        },
+        {
+          "cat": "computo/teclados-mouse",
+          "id": 51,
+          "fq": "C:/47/49/51/",
+          "path": "Cómputo > Accesorios de Cómputo > Mouse",
+          "url": "https://www.coolbox.pe/computo/accesorios-de-computo/mouse",
+          "productos": 102
+        },
+        {
+          "cat": "tecnologia/parlantes",
+          "id": 54,
+          "fq": "C:/47/49/54/",
+          "path": "Cómputo > Accesorios de Cómputo > Parlantes para PC",
+          "url": "https://www.coolbox.pe/computo/accesorios-de-computo/parlantes-para-pc",
+          "productos": 16
+        },
+        {
+          "cat": "computo/redes",
+          "id": 58,
+          "fq": "C:/47/58/",
+          "path": "Cómputo > Conectividad",
+          "url": "https://www.coolbox.pe/computo/conectividad",
+          "productos": 147
+        },
+        {
+          "cat": "computo/impresoras",
+          "id": 64,
+          "fq": "C:/47/64/",
+          "path": "Cómputo > Impresoras y escáneres",
+          "url": "https://www.coolbox.pe/computo/impresoras-y-escaneres",
+          "productos": 830
+        },
+        {
+          "cat": "computo/laptops",
+          "id": 65,
+          "fq": "C:/47/65/",
+          "path": "Cómputo > Laptops",
+          "url": "https://www.coolbox.pe/computo/laptops",
+          "productos": 270
+        },
+        {
+          "cat": "computo/monitores",
+          "id": 66,
+          "fq": "C:/47/66/",
+          "path": "Cómputo > Monitores",
+          "url": "https://www.coolbox.pe/computo/monitores",
+          "productos": 102
+        },
+        {
+          "cat": "tecnologia/tablets",
+          "id": 227,
+          "fq": "C:/47/227/",
+          "path": "Cómputo > Tablets",
+          "url": "https://www.coolbox.pe/computo/tablets",
+          "productos": 159
+        },
+        {
+          "cat": "computo/componentes",
+          "id": 258,
+          "fq": "C:/47/258/",
+          "path": "Cómputo > Componentes de Cómputo",
+          "url": "https://www.coolbox.pe/computo/componentes-de-computo",
+          "productos": 89
+        },
+        {
+          "cat": "computo/computadoras",
+          "id": 855,
+          "fq": "C:/47/855/",
+          "path": "Cómputo > PC de escritorio",
+          "url": "https://www.coolbox.pe/computo/pc-de-escritorio",
+          "productos": 13
+        },
+        {
+          "cat": "tecnologia/parlantes",
+          "id": 90,
+          "fq": "C:/76/86/90/",
+          "path": "Hogar > Smart Home > Parlantes Smart",
+          "url": "https://www.coolbox.pe/hogar/smart-home/parlantes-smart",
+          "productos": 30
+        },
+        {
+          "cat": "electrodomesticos/aspiradoras",
+          "id": 728,
+          "fq": "C:/76/86/728/",
+          "path": "Hogar > Smart Home > Aspiradoras robots y accesorios",
+          "url": "https://www.coolbox.pe/hogar/smart-home/aspiradoras-robots-y-accesorios",
+          "productos": 2
+        },
+        {
+          "cat": "electrodomesticos/cocinas",
+          "id": 96,
+          "fq": "C:/76/94/96/",
+          "path": "Hogar > Cocina > Hornos Empotrables",
+          "url": "https://www.coolbox.pe/hogar/cocina/hornos-empotrables",
+          "productos": 12
+        },
+        {
+          "cat": "electrodomesticos/cocinas",
+          "id": 98,
+          "fq": "C:/76/94/98/",
+          "path": "Hogar > Cocina > Cocina Empotrable",
+          "url": "https://www.coolbox.pe/hogar/cocina/cocina-empotrable",
+          "productos": 43
+        },
+        {
+          "cat": "electrodomesticos/cocinas",
+          "id": 369,
+          "fq": "C:/76/94/369/",
+          "path": "Hogar > Cocina > Cocina de Pie",
+          "url": "https://www.coolbox.pe/hogar/cocina/cocina-de-pie",
+          "productos": 20
+        },
+        {
+          "cat": "electrodomesticos/microondas",
+          "id": 459,
+          "fq": "C:/76/94/459/",
+          "path": "Hogar > Cocina > Microondas",
+          "url": "https://www.coolbox.pe/hogar/cocina/microondas",
+          "productos": 15
+        },
+        {
+          "cat": "electrodomesticos/lavavajillas",
+          "id": 471,
+          "fq": "C:/76/94/471/",
+          "path": "Hogar > Cocina > Lavavajillas",
+          "url": "https://www.coolbox.pe/hogar/cocina/lavavajillas",
+          "productos": 6
+        },
+        {
+          "cat": "electrodomesticos/climatizacion",
+          "id": 358,
+          "fq": "C:/76/95/358/",
+          "path": "Hogar > Climatización > Calefacción",
+          "url": "https://www.coolbox.pe/hogar/climatizacion/calefaccion",
+          "productos": 36
+        },
+        {
+          "cat": "electrodomesticos/climatizacion",
+          "id": 359,
+          "fq": "C:/76/95/359/",
+          "path": "Hogar > Climatización > Aires acondicionados",
+          "url": "https://www.coolbox.pe/hogar/climatizacion/aires-acondicionados",
+          "productos": 2
+        },
+        {
+          "cat": "electrodomesticos/climatizacion",
+          "id": 360,
+          "fq": "C:/76/95/360/",
+          "path": "Hogar > Climatización > Deshumedecedores",
+          "url": "https://www.coolbox.pe/hogar/climatizacion/deshumedecedores",
+          "productos": 27
+        },
+        {
+          "cat": "electrodomesticos/climatizacion",
+          "id": 363,
+          "fq": "C:/76/95/363/",
+          "path": "Hogar > Climatización > Ventiladores",
+          "url": "https://www.coolbox.pe/hogar/climatizacion/ventiladores",
+          "productos": 18
+        },
+        {
+          "cat": "electrodomesticos/climatizacion",
+          "id": 834,
+          "fq": "C:/76/95/834/",
+          "path": "Hogar > Climatización > Purificador de aire",
+          "url": "https://www.coolbox.pe/hogar/climatizacion/purificador-de-aire",
+          "productos": 4
+        },
+        {
+          "cat": "electrodomesticos/refrigeradoras",
+          "id": 213,
+          "fq": "C:/76/135/213/",
+          "path": "Hogar > Refrigeración > Refrigeradoras",
+          "url": "https://www.coolbox.pe/hogar/refrigeracion/refrigeradoras",
+          "productos": 38
+        },
+        {
+          "cat": "electrodomesticos/congeladoras-frigobares",
+          "id": 460,
+          "fq": "C:/76/135/460/",
+          "path": "Hogar > Refrigeración > Cavas",
+          "url": "https://www.coolbox.pe/hogar/refrigeracion/cavas",
+          "productos": 1
+        },
+        {
+          "cat": "electrodomesticos/congeladoras-frigobares",
+          "id": 461,
+          "fq": "C:/76/135/461/",
+          "path": "Hogar > Refrigeración > Congeladoras",
+          "url": "https://www.coolbox.pe/hogar/refrigeracion/congeladoras",
+          "productos": 6
+        },
+        {
+          "cat": "electrodomesticos/pequenos-cocina",
+          "id": 462,
+          "fq": "C:/76/135/462/",
+          "path": "Hogar > Refrigeración > Dispensadores de agua",
+          "url": "https://www.coolbox.pe/hogar/refrigeracion/dispensadores-de-agua",
+          "productos": 3
+        },
+        {
+          "cat": "electrodomesticos/congeladoras-frigobares",
+          "id": 464,
+          "fq": "C:/76/135/464/",
+          "path": "Hogar > Refrigeración > Vitrinas Exhibidor",
+          "url": "https://www.coolbox.pe/hogar/refrigeracion/vitrinas-exhibidor",
+          "productos": 0
+        },
+        {
+          "cat": "electrodomesticos/congeladoras-frigobares",
+          "id": 474,
+          "fq": "C:/76/135/474/",
+          "path": "Hogar > Refrigeración > Frigobares",
+          "url": "https://www.coolbox.pe/hogar/refrigeracion/frigobares",
+          "productos": 8
+        },
+        {
+          "cat": "electrodomesticos/aspiradoras",
+          "id": 201,
+          "fq": "C:/76/185/201/",
+          "path": "Hogar > Aspiradoras, robots y accesorios > Aspiradoras robot",
+          "url": "https://www.coolbox.pe/hogar/aspiradoras-robots-y-accesorios/aspiradoras-robot",
+          "productos": 8
+        },
+        {
+          "cat": "electrodomesticos/aspiradoras",
+          "id": 732,
+          "fq": "C:/76/185/732/",
+          "path": "Hogar > Aspiradoras, robots y accesorios > Hidrolavadoras",
+          "url": "https://www.coolbox.pe/hogar/aspiradoras-robots-y-accesorios/hidrolavadoras",
+          "productos": 0
+        },
+        {
+          "cat": "electrodomesticos/hornos-electricos",
+          "id": 4,
+          "fq": "C:/76/409/4/",
+          "path": "Hogar > Electrodomésticos > Hornos Eléctricos",
+          "url": "https://www.coolbox.pe/hogar/electrodomesticos/hornos-electricos",
+          "productos": 6
+        },
+        {
+          "cat": "electrodomesticos/licuadoras",
+          "id": 5,
+          "fq": "C:/76/409/5/",
+          "path": "Hogar > Electrodomésticos > Licuadoras",
+          "url": "https://www.coolbox.pe/hogar/electrodomesticos/licuadoras",
+          "productos": 27
+        },
+        {
+          "cat": "electrodomesticos/pequenos-cocina",
+          "id": 139,
+          "fq": "C:/76/409/139/",
+          "path": "Hogar > Electrodomésticos > Ollas Arroceras",
+          "url": "https://www.coolbox.pe/hogar/electrodomesticos/ollas-arroceras",
+          "productos": 11
+        },
+        {
+          "cat": "electrodomesticos/freidoras-de-aire",
+          "id": 186,
+          "fq": "C:/76/409/186/",
+          "path": "Hogar > Electrodomésticos > Freidoras",
+          "url": "https://www.coolbox.pe/hogar/electrodomesticos/freidoras",
+          "productos": 14
+        },
+        {
+          "cat": "electrodomesticos/pequenos-cocina",
+          "id": 212,
+          "fq": "C:/76/409/212/",
+          "path": "Hogar > Electrodomésticos > Hervidores",
+          "url": "https://www.coolbox.pe/hogar/electrodomesticos/hervidores",
+          "productos": 24
+        },
+        {
+          "cat": "electrodomesticos/cafeteras",
+          "id": 454,
+          "fq": "C:/76/409/454/",
+          "path": "Hogar > Electrodomésticos > Cafeteras",
+          "url": "https://www.coolbox.pe/hogar/electrodomesticos/cafeteras",
+          "productos": 44
+        },
+        {
+          "cat": "electrodomesticos/licuadoras",
+          "id": 529,
+          "fq": "C:/76/409/529/",
+          "path": "Hogar > Electrodomésticos > Batidoras",
+          "url": "https://www.coolbox.pe/hogar/electrodomesticos/batidoras",
+          "productos": 11
+        },
+        {
+          "cat": "electrodomesticos/licuadoras",
+          "id": 931,
+          "fq": "C:/76/409/931/",
+          "path": "Hogar > Electrodomésticos > Exprimidores",
+          "url": "https://www.coolbox.pe/hogar/electrodomesticos/exprimidores",
+          "productos": 8
+        },
+        {
+          "cat": "electrodomesticos/lavadoras",
+          "id": 467,
+          "fq": "C:/76/466/467/",
+          "path": "Hogar > Lavado > Lavadora Secadora",
+          "url": "https://www.coolbox.pe/hogar/lavado/lavadora-secadora",
+          "productos": 1
+        },
+        {
+          "cat": "electrodomesticos/lavadoras",
+          "id": 526,
+          "fq": "C:/76/466/526/",
+          "path": "Hogar > Lavado > Lavadoras",
+          "url": "https://www.coolbox.pe/hogar/lavado/lavadoras",
+          "productos": 14
+        },
+        {
+          "cat": "electrodomesticos/secadoras",
+          "id": 527,
+          "fq": "C:/76/466/527/",
+          "path": "Hogar > Lavado > Secadoras",
+          "url": "https://www.coolbox.pe/hogar/lavado/secadoras",
+          "productos": 3
+        },
+        {
+          "cat": "electrodomesticos/planchas",
+          "id": 747,
+          "fq": "C:/76/746/747/",
+          "path": "Hogar > Cuidado de la Ropa > Planchas",
+          "url": "https://www.coolbox.pe/hogar/cuidado-de-la-ropa/planchas",
+          "productos": 17
+        },
+        {
+          "cat": "electrodomesticos/planchas",
+          "id": 748,
+          "fq": "C:/76/746/748/",
+          "path": "Hogar > Cuidado de la Ropa > Vaporizadores",
+          "url": "https://www.coolbox.pe/hogar/cuidado-de-la-ropa/vaporizadores",
+          "productos": 4
+        },
+        {
+          "cat": "electrodomesticos/termas",
+          "id": 902,
+          "fq": "C:/76/902/",
+          "path": "Hogar > Calentadores de agua",
+          "url": "https://www.coolbox.pe/hogar/calentadores-de-agua",
+          "productos": 90
+        },
+        {
+          "cat": "computo/teclados-mouse",
+          "id": 173,
+          "fq": "C:/171/520/173/",
+          "path": "Gamer > Accesorios Gamer > Mouses Gamer",
+          "url": "https://www.coolbox.pe/gamer/accesorios-gamer/mouses-gamer",
+          "productos": 23
+        },
+        {
+          "cat": "computo/teclados-mouse",
+          "id": 177,
+          "fq": "C:/171/520/177/",
+          "path": "Gamer > Accesorios Gamer > Teclados Gamer",
+          "url": "https://www.coolbox.pe/gamer/accesorios-gamer/teclados-gamer",
+          "productos": 40
+        },
+        {
+          "cat": "tecnologia/parlantes",
+          "id": 592,
+          "fq": "C:/171/520/592/",
+          "path": "Gamer > Accesorios Gamer > Parlantes para pc y laptops",
+          "url": "https://www.coolbox.pe/gamer/accesorios-gamer/parlantes-para-pc-y-laptops",
+          "productos": 3
+        },
+        {
+          "cat": "computo/monitores",
+          "id": 538,
+          "fq": "C:/171/538/",
+          "path": "Gamer > Monitores Gamer",
+          "url": "https://www.coolbox.pe/gamer/monitores-gamer",
+          "productos": 72
+        },
+        {
+          "cat": "computo/laptops",
+          "id": 626,
+          "fq": "C:/171/626/",
+          "path": "Gamer > Laptops Gamer",
+          "url": "https://www.coolbox.pe/gamer/laptops-gamer",
+          "productos": 47
+        },
+        {
+          "cat": "tecnologia/consolas",
+          "id": 867,
+          "fq": "C:/171/867/",
+          "path": "Gamer > Consolas",
+          "url": "https://www.coolbox.pe/gamer/consolas",
+          "productos": 106
+        },
+        {
+          "cat": "computo/almacenamiento",
+          "id": 48,
+          "fq": "C:/48/",
+          "path": "Almacenamiento",
+          "url": "https://www.coolbox.pe/almacenamiento",
+          "productos": 88
+        },
+        {
+          "cat": "tecnologia/proyectores",
+          "id": 74,
+          "fq": "C:/101/74/",
+          "path": "TV y Video > Proyectores",
+          "url": "https://www.coolbox.pe/tv-y-video/proyectores",
+          "productos": 62
+        },
+        {
+          "cat": "tecnologia/televisores",
+          "id": 102,
+          "fq": "C:/101/102/",
+          "path": "TV y Video > Televisores",
+          "url": "https://www.coolbox.pe/tv-y-video/televisores",
+          "productos": 93
+        },
+        {
+          "cat": "tecnologia/accesorios-celulares",
+          "id": 140,
+          "fq": "C:/295/140/",
+          "path": "Pilas Cargadores y Baterias > Baterías Externas",
+          "url": "https://www.coolbox.pe/pilas-cargadores-y-baterias/baterias-externas",
+          "productos": 76
+        },
+        {
+          "cat": "tecnologia/accesorios-celulares",
+          "id": 198,
+          "fq": "C:/295/198/",
+          "path": "Pilas Cargadores y Baterias > Cargadores",
+          "url": "https://www.coolbox.pe/pilas-cargadores-y-baterias/cargadores",
+          "productos": 79
+        },
+        {
+          "cat": "tecnologia/camaras",
+          "id": 305,
+          "fq": "C:/305/",
+          "path": "Cámaras de Acción y Drones",
+          "url": "https://www.coolbox.pe/camaras-de-accion-y-drones",
+          "productos": 136
+        },
+        {
+          "cat": "tecnologia/camaras",
+          "id": 766,
+          "fq": "C:/766/",
+          "path": "Fotografía",
+          "url": "https://www.coolbox.pe/fotografia",
+          "productos": 546
+        },
+        {
+          "cat": "tecnologia/smartwatch",
+          "id": 955,
+          "fq": "C:/955/",
+          "path": "Smartwatch y Wearables",
+          "url": "https://www.coolbox.pe/smartwatch-y-wearables",
+          "productos": 131
+        }
+      ]
+    },
+    "oechsle": {
+      "host": "www.oechsle.pe",
+      "categorias": [
+        {
+          "cat": "tecnologia/barras-de-sonido",
+          "id": 205,
+          "fq": "C:/160/167/205/",
+          "path": "Tecnologia > Audio > Home Theater",
+          "url": "https://www.oechsle.pe/tecnologia/audio/home-theater",
+          "productos": 963
+        },
+        {
+          "cat": "tecnologia/parlantes",
+          "id": 238,
+          "fq": "C:/160/167/238/",
+          "path": "Tecnologia > Audio > Parlantes y Altavoces",
+          "url": "https://www.oechsle.pe/tecnologia/audio/parlantes-y-altavoces",
+          "productos": 3680
+        },
+        {
+          "cat": "tecnologia/barras-de-sonido",
+          "id": 567,
+          "fq": "C:/160/167/567/",
+          "path": "Tecnologia > Audio > SoundBar",
+          "url": "https://www.oechsle.pe/tecnologia/audio/soundbar",
+          "productos": 199
+        },
+        {
+          "cat": "computo/impresoras",
+          "id": 208,
+          "fq": "C:/160/168/208/",
+          "path": "Tecnologia > Computo > Impresoras y Multifuncionales",
+          "url": "https://www.oechsle.pe/tecnologia/computo/impresoras-y-multifuncionales",
+          "productos": 1672
+        },
+        {
+          "cat": "computo/laptops",
+          "id": 209,
+          "fq": "C:/160/168/209/",
+          "path": "Tecnologia > Computo > Laptops",
+          "url": "https://www.oechsle.pe/tecnologia/computo/laptops",
+          "productos": 1674
+        },
+        {
+          "cat": "tecnologia/tablets",
+          "id": 212,
+          "fq": "C:/160/168/212/",
+          "path": "Tecnologia > Computo > Tablets",
+          "url": "https://www.oechsle.pe/tecnologia/computo/tablets",
+          "productos": 778
+        },
+        {
+          "cat": "computo/laptops",
+          "id": 1222376,
+          "fq": "C:/160/168/1222376/",
+          "path": "Tecnologia > Computo > Laptops Gamers",
+          "url": "https://www.oechsle.pe/tecnologia/computo/laptops-gamers",
+          "productos": 149
+        },
+        {
+          "cat": "tecnologia/proyectores",
+          "id": 1222934,
+          "fq": "C:/160/168/1222934/",
+          "path": "Tecnologia > Computo > Proyectores",
+          "url": "https://www.oechsle.pe/tecnologia/computo/proyectores",
+          "productos": 522
+        },
+        {
+          "cat": "computo/monitores",
+          "id": 2746665,
+          "fq": "C:/160/168/2746665/",
+          "path": "Tecnologia > Computo > Monitores",
+          "url": "https://www.oechsle.pe/tecnologia/computo/monitores",
+          "productos": 3
+        },
+        {
+          "cat": "computo/computadoras",
+          "id": 2746668,
+          "fq": "C:/160/168/2746668/",
+          "path": "Tecnologia > Computo > Computadora de Escritorio",
+          "url": "https://www.oechsle.pe/tecnologia/computo/computadora-de-escritorio",
+          "productos": 1
+        },
+        {
+          "cat": "tecnologia/camaras",
+          "id": 169,
+          "fq": "C:/160/169/",
+          "path": "Tecnologia > Cámaras",
+          "url": "https://www.oechsle.pe/tecnologia/camaras",
+          "productos": 23317
+        },
+        {
+          "cat": "tecnologia/celulares",
+          "id": 217,
+          "fq": "C:/160/170/217/",
+          "path": "Tecnologia > Telefonia > Celulares",
+          "url": "https://www.oechsle.pe/tecnologia/telefonia/celulares",
+          "productos": 1895
+        },
+        {
+          "cat": "tecnologia/accesorios-celulares",
+          "id": 240,
+          "fq": "C:/160/170/240/",
+          "path": "Tecnologia > Telefonia > Accesorios para Celulares",
+          "url": "https://www.oechsle.pe/tecnologia/telefonia/accesorios-para-celulares",
+          "productos": 522
+        },
+        {
+          "cat": "tecnologia/smartwatch",
+          "id": 1222621,
+          "fq": "C:/160/170/1222621/",
+          "path": "Tecnologia > Telefonia > Smartwatch",
+          "url": "https://www.oechsle.pe/tecnologia/telefonia/smartwatch",
+          "productos": 737
+        },
+        {
+          "cat": "computo/almacenamiento",
+          "id": 2746109,
+          "fq": "C:/160/170/2746109/",
+          "path": "Tecnologia > Telefonia > Memorias micro SD",
+          "url": "https://www.oechsle.pe/tecnologia/telefonia/memorias-micro-sd",
+          "productos": 130
+        },
+        {
+          "cat": "tecnologia/televisores",
+          "id": 171,
+          "fq": "C:/160/171/",
+          "path": "Tecnologia > Televisores",
+          "url": "https://www.oechsle.pe/tecnologia/televisores",
+          "productos": 2385
+        },
+        {
+          "cat": "tecnologia/videojuegos",
+          "id": 172,
+          "fq": "C:/160/172/",
+          "path": "Tecnologia > Videojuegos",
+          "url": "https://www.oechsle.pe/tecnologia/videojuegos",
+          "productos": 2323
+        },
+        {
+          "cat": "computo/monitores",
+          "id": 1222493,
+          "fq": "C:/160/206/1222493/",
+          "path": "Tecnologia > Accesorios de Cómputo > Monitores",
+          "url": "https://www.oechsle.pe/tecnologia/accesorios-de-computo/monitores",
+          "productos": 1457
+        },
+        {
+          "cat": "computo/teclados-mouse",
+          "id": 1222995,
+          "fq": "C:/160/206/1222995/",
+          "path": "Tecnologia > Accesorios de Cómputo > Mouse Gamer",
+          "url": "https://www.oechsle.pe/tecnologia/accesorios-de-computo/mouse-gamer",
+          "productos": 509
+        },
+        {
+          "cat": "computo/almacenamiento",
+          "id": 1222998,
+          "fq": "C:/160/206/1222998/",
+          "path": "Tecnologia > Accesorios de Cómputo > Discos Duros y Memorias",
+          "url": "https://www.oechsle.pe/tecnologia/accesorios-de-computo/discos-duros-y-memorias",
+          "productos": 783
+        },
+        {
+          "cat": "computo/almacenamiento",
+          "id": 2746091,
+          "fq": "C:/160/206/2746091/",
+          "path": "Tecnologia > Accesorios de Cómputo > Memorias USB",
+          "url": "https://www.oechsle.pe/tecnologia/accesorios-de-computo/memorias-usb",
+          "productos": 293
+        },
+        {
+          "cat": "computo/redes",
+          "id": 2746100,
+          "fq": "C:/160/1222405/2746100/",
+          "path": "Tecnologia > Smart Home Domótica > Repetidores wifi",
+          "url": "https://www.oechsle.pe/tecnologia/smart-home-domotica/repetidores-wifi",
+          "productos": 2
+        },
+        {
+          "cat": "tecnologia/audifonos",
+          "id": 1222982,
+          "fq": "C:/160/1222982/",
+          "path": "Tecnologia > Audífonos",
+          "url": "https://www.oechsle.pe/tecnologia/audifonos",
+          "productos": 5755
+        },
+        {
+          "cat": "tecnologia/tablets",
+          "id": 2746368,
+          "fq": "C:/160/2746355/2746368/",
+          "path": "Tecnologia > Tienda Apple Peru > Ipad",
+          "url": "https://www.oechsle.pe/tecnologia/tienda-apple-peru/ipad",
+          "productos": 456
+        },
+        {
+          "cat": "computo/laptops",
+          "id": 2746371,
+          "fq": "C:/160/2746355/2746371/",
+          "path": "Tecnologia > Tienda Apple Peru > Macbook",
+          "url": "https://www.oechsle.pe/tecnologia/tienda-apple-peru/macbook",
+          "productos": 123
+        },
+        {
+          "cat": "computo/computadoras",
+          "id": 2746667,
+          "fq": "C:/160/2746667/",
+          "path": "Tecnologia > Computadora de Escritorio",
+          "url": "https://www.oechsle.pe/tecnologia/computadora-de-escritorio",
+          "productos": 0
+        },
+        {
+          "cat": "tecnologia/smartwatch",
+          "id": 2746682,
+          "fq": "C:/160/2746678/2746682/",
+          "path": "Tecnologia > Samsung Perú > Smartwatch Samsung",
+          "url": "https://www.oechsle.pe/tecnologia/samsung-peru/smartwatch-samsung",
+          "productos": 5
+        },
+        {
+          "cat": "electrodomesticos/licuadoras",
+          "id": 180,
+          "fq": "C:/161/164/180/",
+          "path": "Electrohogar > Electrodomesticos > Batidoras",
+          "url": "https://www.oechsle.pe/electrohogar/electrodomesticos/batidoras",
+          "productos": 825
+        },
+        {
+          "cat": "electrodomesticos/cafeteras",
+          "id": 182,
+          "fq": "C:/161/164/182/",
+          "path": "Electrohogar > Electrodomesticos > Cafeteras",
+          "url": "https://www.oechsle.pe/electrohogar/electrodomesticos/cafeteras",
+          "productos": 911
+        },
+        {
+          "cat": "electrodomesticos/licuadoras",
+          "id": 188,
+          "fq": "C:/161/164/188/",
+          "path": "Electrohogar > Electrodomesticos > Licuadoras",
+          "url": "https://www.oechsle.pe/electrohogar/electrodomesticos/licuadoras",
+          "productos": 2220
+        },
+        {
+          "cat": "electrodomesticos/pequenos-cocina",
+          "id": 190,
+          "fq": "C:/161/164/190/",
+          "path": "Electrohogar > Electrodomesticos > Ollas Arroceras",
+          "url": "https://www.oechsle.pe/electrohogar/electrodomesticos/ollas-arroceras",
+          "productos": 782
+        },
+        {
+          "cat": "electrodomesticos/pequenos-cocina",
+          "id": 191,
+          "fq": "C:/161/164/191/",
+          "path": "Electrohogar > Electrodomesticos > Parrillas Electricas",
+          "url": "https://www.oechsle.pe/electrohogar/electrodomesticos/parrillas-electricas",
+          "productos": 197
+        },
+        {
+          "cat": "electrodomesticos/planchas",
+          "id": 192,
+          "fq": "C:/161/164/192/",
+          "path": "Electrohogar > Electrodomesticos > Planchas",
+          "url": "https://www.oechsle.pe/electrohogar/electrodomesticos/planchas",
+          "productos": 13
+        },
+        {
+          "cat": "electrodomesticos/pequenos-cocina",
+          "id": 195,
+          "fq": "C:/161/164/195/",
+          "path": "Electrohogar > Electrodomesticos > Wafleras",
+          "url": "https://www.oechsle.pe/electrohogar/electrodomesticos/wafleras",
+          "productos": 328
+        },
+        {
+          "cat": "electrodomesticos/licuadoras",
+          "id": 1222323,
+          "fq": "C:/161/164/1222323/",
+          "path": "Electrohogar > Electrodomesticos > Procesadores de Alimentos",
+          "url": "https://www.oechsle.pe/electrohogar/electrodomesticos/procesadores-de-alimentos",
+          "productos": 123
+        },
+        {
+          "cat": "electrodomesticos/freidoras-de-aire",
+          "id": 2745730,
+          "fq": "C:/161/164/2745730/",
+          "path": "Electrohogar > Electrodomesticos > Freidoras de Aire",
+          "url": "https://www.oechsle.pe/electrohogar/electrodomesticos/freidoras-de-aire",
+          "productos": 673
+        },
+        {
+          "cat": "electrodomesticos/pequenos-cocina",
+          "id": 2746169,
+          "fq": "C:/161/164/2746169/",
+          "path": "Electrohogar > Electrodomesticos > Dispensadores de agua",
+          "url": "https://www.oechsle.pe/electrohogar/electrodomesticos/dispensadores-de-agua",
+          "productos": 179
+        },
+        {
+          "cat": "electrodomesticos/pequenos-cocina",
+          "id": 2746170,
+          "fq": "C:/161/164/2746170/",
+          "path": "Electrohogar > Electrodomesticos > Tostadoras",
+          "url": "https://www.oechsle.pe/electrohogar/electrodomesticos/tostadoras",
+          "productos": 87
+        },
+        {
+          "cat": "electrodomesticos/pequenos-cocina",
+          "id": 2746171,
+          "fq": "C:/161/164/2746171/",
+          "path": "Electrohogar > Electrodomesticos > Sandwicheras",
+          "url": "https://www.oechsle.pe/electrohogar/electrodomesticos/sandwicheras",
+          "productos": 535
+        },
+        {
+          "cat": "electrodomesticos/licuadoras",
+          "id": 2746172,
+          "fq": "C:/161/164/2746172/",
+          "path": "Electrohogar > Electrodomesticos > Exprimidores",
+          "url": "https://www.oechsle.pe/electrohogar/electrodomesticos/exprimidores",
+          "productos": 253
+        },
+        {
+          "cat": "electrodomesticos/cocinas",
+          "id": 135,
+          "fq": "C:/161/198/135/",
+          "path": "Electrohogar > Cocina > Cocinas de Mesa",
+          "url": "https://www.oechsle.pe/electrohogar/cocina/cocinas-de-mesa",
+          "productos": 105
+        },
+        {
+          "cat": "electrodomesticos/cocinas",
+          "id": 148,
+          "fq": "C:/161/198/148/",
+          "path": "Electrohogar > Cocina > Combos de Cocina",
+          "url": "https://www.oechsle.pe/electrohogar/cocina/combos-de-cocina",
+          "productos": 52
+        },
+        {
+          "cat": "electrodomesticos/hornos-electricos",
+          "id": 186,
+          "fq": "C:/161/198/186/",
+          "path": "Electrohogar > Cocina > Hornos Eléctricos",
+          "url": "https://www.oechsle.pe/electrohogar/cocina/hornos-electricos",
+          "productos": 254
+        },
+        {
+          "cat": "electrodomesticos/microondas",
+          "id": 187,
+          "fq": "C:/161/198/187/",
+          "path": "Electrohogar > Cocina > Hornos Microondas",
+          "url": "https://www.oechsle.pe/electrohogar/cocina/hornos-microondas",
+          "productos": 637
+        },
+        {
+          "cat": "electrodomesticos/cocinas",
+          "id": 231,
+          "fq": "C:/161/198/231/",
+          "path": "Electrohogar > Cocina > Cocinas de Inducción",
+          "url": "https://www.oechsle.pe/electrohogar/cocina/cocinas-de-induccion",
+          "productos": 88
+        },
+        {
+          "cat": "electrodomesticos/cocinas",
+          "id": 300,
+          "fq": "C:/161/198/300/",
+          "path": "Electrohogar > Cocina > Cocinas Empotrables",
+          "url": "https://www.oechsle.pe/electrohogar/cocina/cocinas-empotrables",
+          "productos": 283
+        },
+        {
+          "cat": "electrodomesticos/cocinas",
+          "id": 335,
+          "fq": "C:/161/198/335/",
+          "path": "Electrohogar > Cocina > Hornos Empotrables",
+          "url": "https://www.oechsle.pe/electrohogar/cocina/hornos-empotrables",
+          "productos": 64
+        },
+        {
+          "cat": "electrodomesticos/cocinas",
+          "id": 336,
+          "fq": "C:/161/198/336/",
+          "path": "Electrohogar > Cocina > Cocinas de Pie",
+          "url": "https://www.oechsle.pe/electrohogar/cocina/cocinas-de-pie",
+          "productos": 716
+        },
+        {
+          "cat": "electrodomesticos/cocinas",
+          "id": 2746127,
+          "fq": "C:/161/198/2746127/",
+          "path": "Electrohogar > Cocina > Hornos a gas",
+          "url": "https://www.oechsle.pe/electrohogar/cocina/hornos-a-gas",
+          "productos": 2
+        },
+        {
+          "cat": "electrodomesticos/cocinas",
+          "id": 2746157,
+          "fq": "C:/161/198/2746157/",
+          "path": "Electrohogar > Cocina > Cocinas Electricas",
+          "url": "https://www.oechsle.pe/electrohogar/cocina/cocinas-electricas",
+          "productos": 302
+        },
+        {
+          "cat": "electrodomesticos/refrigeradoras",
+          "id": 329,
+          "fq": "C:/161/201/329/",
+          "path": "Electrohogar > Refrigeracion > Refrigeradoras",
+          "url": "https://www.oechsle.pe/electrohogar/refrigeracion/refrigeradoras",
+          "productos": 838
+        },
+        {
+          "cat": "electrodomesticos/congeladoras-frigobares",
+          "id": 330,
+          "fq": "C:/161/201/330/",
+          "path": "Electrohogar > Refrigeracion > Congeladoras",
+          "url": "https://www.oechsle.pe/electrohogar/refrigeracion/congeladoras",
+          "productos": 277
+        },
+        {
+          "cat": "electrodomesticos/congeladoras-frigobares",
+          "id": 331,
+          "fq": "C:/161/201/331/",
+          "path": "Electrohogar > Refrigeracion > Frigobares",
+          "url": "https://www.oechsle.pe/electrohogar/refrigeracion/frigobares",
+          "productos": 250
+        },
+        {
+          "cat": "electrodomesticos/congeladoras-frigobares",
+          "id": 2746153,
+          "fq": "C:/161/201/2746153/",
+          "path": "Electrohogar > Refrigeracion > Vineras",
+          "url": "https://www.oechsle.pe/electrohogar/refrigeracion/vineras",
+          "productos": 16
+        },
+        {
+          "cat": "electrodomesticos/congeladoras-frigobares",
+          "id": 2746154,
+          "fq": "C:/161/201/2746154/",
+          "path": "Electrohogar > Refrigeracion > Visicooler",
+          "url": "https://www.oechsle.pe/electrohogar/refrigeracion/visicooler",
+          "productos": 75
+        },
+        {
+          "cat": "electrodomesticos/climatizacion",
+          "id": 324,
+          "fq": "C:/161/260/324/",
+          "path": "Electrohogar > Climatización > Aires acondicionados",
+          "url": "https://www.oechsle.pe/electrohogar/climatizacion/aires-acondicionados",
+          "productos": 52
+        },
+        {
+          "cat": "electrodomesticos/climatizacion",
+          "id": 325,
+          "fq": "C:/161/260/325/",
+          "path": "Electrohogar > Climatización > Estufas y calefactores",
+          "url": "https://www.oechsle.pe/electrohogar/climatizacion/estufas-y-calefactores",
+          "productos": 752
+        },
+        {
+          "cat": "electrodomesticos/climatizacion",
+          "id": 326,
+          "fq": "C:/161/260/326/",
+          "path": "Electrohogar > Climatización > Deshumedecedores",
+          "url": "https://www.oechsle.pe/electrohogar/climatizacion/deshumedecedores",
+          "productos": 318
+        },
+        {
+          "cat": "electrodomesticos/termas",
+          "id": 327,
+          "fq": "C:/161/260/327/",
+          "path": "Electrohogar > Climatización > Duchas eléctricas",
+          "url": "https://www.oechsle.pe/electrohogar/climatizacion/duchas-electricas",
+          "productos": 213
+        },
+        {
+          "cat": "electrodomesticos/termas",
+          "id": 328,
+          "fq": "C:/161/260/328/",
+          "path": "Electrohogar > Climatización > Termas",
+          "url": "https://www.oechsle.pe/electrohogar/climatizacion/termas",
+          "productos": 43
+        },
+        {
+          "cat": "electrodomesticos/climatizacion",
+          "id": 478,
+          "fq": "C:/161/260/478/",
+          "path": "Electrohogar > Climatización > Ventiladores",
+          "url": "https://www.oechsle.pe/electrohogar/climatizacion/ventiladores",
+          "productos": 634
+        },
+        {
+          "cat": "electrodomesticos/climatizacion",
+          "id": 2746112,
+          "fq": "C:/161/260/2746112/",
+          "path": "Electrohogar > Climatización > Purificadores de Aire",
+          "url": "https://www.oechsle.pe/electrohogar/climatizacion/purificadores-de-aire",
+          "productos": 50
+        },
+        {
+          "cat": "electrodomesticos/termas",
+          "id": 2746118,
+          "fq": "C:/161/260/2746118/",
+          "path": "Electrohogar > Climatización > Termas y calentadores",
+          "url": "https://www.oechsle.pe/electrohogar/climatizacion/termas-y-calentadores",
+          "productos": 243
+        },
+        {
+          "cat": "electrodomesticos/lavadoras",
+          "id": 200,
+          "fq": "C:/161/332/200/",
+          "path": "Electrohogar > Lavado > Lavadoras",
+          "url": "https://www.oechsle.pe/electrohogar/lavado/lavadoras",
+          "productos": 669
+        },
+        {
+          "cat": "electrodomesticos/secadoras",
+          "id": 202,
+          "fq": "C:/161/332/202/",
+          "path": "Electrohogar > Lavado > Secadoras",
+          "url": "https://www.oechsle.pe/electrohogar/lavado/secadoras",
+          "productos": 66
+        },
+        {
+          "cat": "electrodomesticos/lavadoras",
+          "id": 333,
+          "fq": "C:/161/332/333/",
+          "path": "Electrohogar > Lavado > Lavasecas",
+          "url": "https://www.oechsle.pe/electrohogar/lavado/lavasecas",
+          "productos": 42
+        },
+        {
+          "cat": "electrodomesticos/lavavajillas",
+          "id": 497,
+          "fq": "C:/161/332/497/",
+          "path": "Electrohogar > Lavado > Lavavajillas",
+          "url": "https://www.oechsle.pe/electrohogar/lavado/lavavajillas",
+          "productos": 19
+        },
+        {
+          "cat": "electrodomesticos/lavadoras",
+          "id": 2746155,
+          "fq": "C:/161/332/2746155/",
+          "path": "Electrohogar > Lavado > Centros de Lavado",
+          "url": "https://www.oechsle.pe/electrohogar/lavado/centros-de-lavado",
+          "productos": 8
+        },
+        {
+          "cat": "electrodomesticos/aspiradoras",
+          "id": 179,
+          "fq": "C:/161/2745818/179/",
+          "path": "Electrohogar > Limpieza del Hogar > Aspiradoras",
+          "url": "https://www.oechsle.pe/electrohogar/limpieza-del-hogar/aspiradoras",
+          "productos": 740
+        },
+        {
+          "cat": "electrodomesticos/aspiradoras",
+          "id": 1222468,
+          "fq": "C:/161/2745818/1222468/",
+          "path": "Electrohogar > Limpieza del Hogar > Hidrolavadoras",
+          "url": "https://www.oechsle.pe/electrohogar/limpieza-del-hogar/hidrolavadoras",
+          "productos": 271
+        },
+        {
+          "cat": "electrodomesticos/aspiradoras",
+          "id": 2746166,
+          "fq": "C:/161/2745818/2746166/",
+          "path": "Electrohogar > Limpieza del Hogar > Lustradoras",
+          "url": "https://www.oechsle.pe/electrohogar/limpieza-del-hogar/lustradoras",
+          "productos": 3
+        },
+        {
+          "cat": "electrodomesticos/planchas",
+          "id": 2746173,
+          "fq": "C:/161/2745818/2746173/",
+          "path": "Electrohogar > Limpieza del Hogar > Planchas de ropa",
+          "url": "https://www.oechsle.pe/electrohogar/limpieza-del-hogar/planchas-de-ropa",
+          "productos": 426
+        },
+        {
+          "cat": "electrodomesticos/planchas",
+          "id": 2746174,
+          "fq": "C:/161/2745818/2746174/",
+          "path": "Electrohogar > Limpieza del Hogar > Planchas a vapor",
+          "url": "https://www.oechsle.pe/electrohogar/limpieza-del-hogar/planchas-a-vapor",
+          "productos": 592
+        },
+        {
+          "cat": "electrodomesticos/aspiradoras",
+          "id": 2746444,
+          "fq": "C:/2746426/2746431/2746444/",
+          "path": "Smarthome y Domótica > Robots del hogar > Aspiradoras robot",
+          "url": "https://www.oechsle.pe/smarthome-y-domotica/robots-del-hogar/aspiradoras-robot",
+          "productos": 38
+        },
+        {
+          "cat": "computo/redes",
+          "id": 2746434,
+          "fq": "C:/2746426/2746434/",
+          "path": "Smarthome y Domótica > Conectividad",
+          "url": "https://www.oechsle.pe/smarthome-y-domotica/conectividad",
+          "productos": 883
+        },
+        {
+          "cat": "tecnologia/smartwatch",
+          "id": 2746460,
+          "fq": "C:/2746452/2746453/2746460/",
+          "path": "Wellness > Control y Medición > Relojes inteligentes",
+          "url": "https://www.oechsle.pe/wellness/control-y-medicion/relojes-inteligentes",
+          "productos": 117
+        },
+        {
+          "cat": "computo/teclados-mouse",
+          "id": 2746671,
+          "fq": "C:/2746669/2746671/",
+          "path": "Zona Gamer > Teclados Gamer",
+          "url": "https://www.oechsle.pe/zona-gamer/teclados-gamer",
+          "productos": 0
+        },
+        {
+          "cat": "computo/laptops",
+          "id": 2746672,
+          "fq": "C:/2746669/2746672/",
+          "path": "Zona Gamer > Laptops Gamer",
+          "url": "https://www.oechsle.pe/zona-gamer/laptops-gamer",
+          "productos": 0
+        },
+        {
+          "cat": "tecnologia/audifonos",
+          "id": 2746673,
+          "fq": "C:/2746669/2746673/",
+          "path": "Zona Gamer > Audífonos Gamer",
+          "url": "https://www.oechsle.pe/zona-gamer/audifonos-gamer",
+          "productos": 0
+        },
+        {
+          "cat": "computo/teclados-mouse",
+          "id": 2746674,
+          "fq": "C:/2746669/2746674/",
+          "path": "Zona Gamer > Mouse Gamer",
+          "url": "https://www.oechsle.pe/zona-gamer/mouse-gamer",
+          "productos": 0
+        },
+        {
+          "cat": "computo/computadoras",
+          "id": 2746675,
+          "fq": "C:/2746669/2746675/",
+          "path": "Zona Gamer > PC Gamer",
+          "url": "https://www.oechsle.pe/zona-gamer/pc-gamer",
+          "productos": 0
+        }
+      ]
+    },
+    "plaza-vea": {
+      "host": "www.plazavea.com.pe",
+      "categorias": [
+        {
+          "cat": "electrodomesticos/cocinas",
+          "id": 747,
+          "fq": "C:/679/690/747/",
+          "path": "Electrohogar > Cocinas > Cocinas de Pie",
+          "url": "https://www.plazavea.com.pe/electrohogar/cocinas/cocinas-de-pie",
+          "productos": 2012
+        },
+        {
+          "cat": "electrodomesticos/cocinas",
+          "id": 1210,
+          "fq": "C:/679/690/1210/",
+          "path": "Electrohogar > Cocinas > Hornos Empotrables",
+          "url": "https://www.plazavea.com.pe/electrohogar/cocinas/hornos-empotrables",
+          "productos": 275
+        },
+        {
+          "cat": "electrodomesticos/cocinas",
+          "id": 1453,
+          "fq": "C:/679/690/1453/",
+          "path": "Electrohogar > Cocinas > Cocinas Empotrables",
+          "url": "https://www.plazavea.com.pe/electrohogar/cocinas/cocinas-empotrables",
+          "productos": 1119
+        },
+        {
+          "cat": "electrodomesticos/lavadoras",
+          "id": 749,
+          "fq": "C:/679/691/749/",
+          "path": "Electrohogar > Lavado > Lavaseca",
+          "url": "https://www.plazavea.com.pe/electrohogar/lavado/lavaseca",
+          "productos": 172
+        },
+        {
+          "cat": "electrodomesticos/lavadoras",
+          "id": 750,
+          "fq": "C:/679/691/750/",
+          "path": "Electrohogar > Lavado > Lavadoras",
+          "url": "https://www.plazavea.com.pe/electrohogar/lavado/lavadoras",
+          "productos": 1506
+        },
+        {
+          "cat": "electrodomesticos/secadoras",
+          "id": 751,
+          "fq": "C:/679/691/751/",
+          "path": "Electrohogar > Lavado > Secadoras",
+          "url": "https://www.plazavea.com.pe/electrohogar/lavado/secadoras",
+          "productos": 128
+        },
+        {
+          "cat": "electrodomesticos/congeladoras-frigobares",
+          "id": 754,
+          "fq": "C:/679/693/754/",
+          "path": "Electrohogar > Refrigeración > Congeladoras",
+          "url": "https://www.plazavea.com.pe/electrohogar/refrigeracion/congeladoras",
+          "productos": 861
+        },
+        {
+          "cat": "electrodomesticos/congeladoras-frigobares",
+          "id": 755,
+          "fq": "C:/679/693/755/",
+          "path": "Electrohogar > Refrigeración > Frigobares",
+          "url": "https://www.plazavea.com.pe/electrohogar/refrigeracion/frigobares",
+          "productos": 757
+        },
+        {
+          "cat": "electrodomesticos/refrigeradoras",
+          "id": 756,
+          "fq": "C:/679/693/756/",
+          "path": "Electrohogar > Refrigeración > Refrigeradoras",
+          "url": "https://www.plazavea.com.pe/electrohogar/refrigeracion/refrigeradoras",
+          "productos": 1853
+        },
+        {
+          "cat": "electrodomesticos/congeladoras-frigobares",
+          "id": 757,
+          "fq": "C:/679/693/757/",
+          "path": "Electrohogar > Refrigeración > Vineras",
+          "url": "https://www.plazavea.com.pe/electrohogar/refrigeracion/vineras",
+          "productos": 76
+        },
+        {
+          "cat": "electrodomesticos/congeladoras-frigobares",
+          "id": 1452,
+          "fq": "C:/679/693/1452/",
+          "path": "Electrohogar > Refrigeración > Vitrinas Verticales",
+          "url": "https://www.plazavea.com.pe/electrohogar/refrigeracion/vitrinas-verticales",
+          "productos": 215
+        },
+        {
+          "cat": "electrodomesticos/microondas",
+          "id": 753,
+          "fq": "C:/679/694/753/",
+          "path": "Electrohogar > Electrodomésticos de Cocina > Hornos Microondas",
+          "url": "https://www.plazavea.com.pe/electrohogar/electrodomesticos-de-cocina/hornos-microondas",
+          "productos": 1169
+        },
+        {
+          "cat": "electrodomesticos/pequenos-cocina",
+          "id": 785,
+          "fq": "C:/679/694/785/",
+          "path": "Electrohogar > Electrodomésticos de Cocina > Ollas Arroceras",
+          "url": "https://www.plazavea.com.pe/electrohogar/electrodomesticos-de-cocina/ollas-arroceras",
+          "productos": 1937
+        },
+        {
+          "cat": "electrodomesticos/licuadoras",
+          "id": 787,
+          "fq": "C:/679/694/787/",
+          "path": "Electrohogar > Electrodomésticos de Cocina > Batidoras",
+          "url": "https://www.plazavea.com.pe/electrohogar/electrodomesticos-de-cocina/batidoras",
+          "productos": 1598
+        },
+        {
+          "cat": "electrodomesticos/hornos-electricos",
+          "id": 788,
+          "fq": "C:/679/694/788/",
+          "path": "Electrohogar > Electrodomésticos de Cocina > Hornos Eléctricos",
+          "url": "https://www.plazavea.com.pe/electrohogar/electrodomesticos-de-cocina/hornos-electricos",
+          "productos": 542
+        },
+        {
+          "cat": "electrodomesticos/licuadoras",
+          "id": 789,
+          "fq": "C:/679/694/789/",
+          "path": "Electrohogar > Electrodomésticos de Cocina > Licuadoras",
+          "url": "https://www.plazavea.com.pe/electrohogar/electrodomesticos-de-cocina/licuadoras",
+          "productos": 4012
+        },
+        {
+          "cat": "electrodomesticos/cafeteras",
+          "id": 791,
+          "fq": "C:/679/694/791/",
+          "path": "Electrohogar > Electrodomésticos de Cocina > Cafeteras",
+          "url": "https://www.plazavea.com.pe/electrohogar/electrodomesticos-de-cocina/cafeteras",
+          "productos": 1788
+        },
+        {
+          "cat": "electrodomesticos/pequenos-cocina",
+          "id": 792,
+          "fq": "C:/679/694/792/",
+          "path": "Electrohogar > Electrodomésticos de Cocina > Wafleras",
+          "url": "https://www.plazavea.com.pe/electrohogar/electrodomesticos-de-cocina/wafleras",
+          "productos": 846
+        },
+        {
+          "cat": "electrodomesticos/pequenos-cocina",
+          "id": 1455,
+          "fq": "C:/679/694/1455/",
+          "path": "Electrohogar > Electrodomésticos de Cocina > Dispensadores de Agua",
+          "url": "https://www.plazavea.com.pe/electrohogar/electrodomesticos-de-cocina/dispensadores-de-agua",
+          "productos": 463
+        },
+        {
+          "cat": "electrodomesticos/freidoras-de-aire",
+          "id": 1763,
+          "fq": "C:/679/694/1763/",
+          "path": "Electrohogar > Electrodomésticos de Cocina > Freidoras de aire",
+          "url": "https://www.plazavea.com.pe/electrohogar/electrodomesticos-de-cocina/freidoras-de-aire",
+          "productos": 1528
+        },
+        {
+          "cat": "electrodomesticos/pequenos-cocina",
+          "id": 2542,
+          "fq": "C:/679/694/2542/",
+          "path": "Electrohogar > Electrodomésticos de Cocina > Sandwicheras",
+          "url": "https://www.plazavea.com.pe/electrohogar/electrodomesticos-de-cocina/sandwicheras",
+          "productos": 851
+        },
+        {
+          "cat": "electrodomesticos/licuadoras",
+          "id": 2544,
+          "fq": "C:/679/694/2544/",
+          "path": "Electrohogar > Electrodomésticos de Cocina > Exprimidores",
+          "url": "https://www.plazavea.com.pe/electrohogar/electrodomesticos-de-cocina/exprimidores",
+          "productos": 491
+        },
+        {
+          "cat": "electrodomesticos/pequenos-cocina",
+          "id": 2547,
+          "fq": "C:/679/694/2547/",
+          "path": "Electrohogar > Electrodomésticos de Cocina > Tostadoras",
+          "url": "https://www.plazavea.com.pe/electrohogar/electrodomesticos-de-cocina/tostadoras",
+          "productos": 191
+        },
+        {
+          "cat": "electrodomesticos/climatizacion",
+          "id": 744,
+          "fq": "C:/679/696/744/",
+          "path": "Electrohogar > Climatización > Ventiladores",
+          "url": "https://www.plazavea.com.pe/electrohogar/climatizacion/ventiladores",
+          "productos": 4451
+        },
+        {
+          "cat": "electrodomesticos/climatizacion",
+          "id": 745,
+          "fq": "C:/679/696/745/",
+          "path": "Electrohogar > Climatización > Aire Acondicionado",
+          "url": "https://www.plazavea.com.pe/electrohogar/climatizacion/aire-acondicionado",
+          "productos": 664
+        },
+        {
+          "cat": "electrodomesticos/climatizacion",
+          "id": 1045,
+          "fq": "C:/679/696/1045/",
+          "path": "Electrohogar > Climatización > Estufas y Calefactores",
+          "url": "https://www.plazavea.com.pe/electrohogar/climatizacion/estufas-y-calefactores",
+          "productos": 1288
+        },
+        {
+          "cat": "electrodomesticos/climatizacion",
+          "id": 1066,
+          "fq": "C:/679/696/1066/",
+          "path": "Electrohogar > Climatización > Deshumedecedores Eléctricos",
+          "url": "https://www.plazavea.com.pe/electrohogar/climatizacion/deshumedecedores-electricos",
+          "productos": 573
+        },
+        {
+          "cat": "electrodomesticos/termas",
+          "id": 1109,
+          "fq": "C:/679/696/1109/",
+          "path": "Electrohogar > Climatización > Termas a Gas",
+          "url": "https://www.plazavea.com.pe/electrohogar/climatizacion/termas-a-gas",
+          "productos": 295
+        },
+        {
+          "cat": "electrodomesticos/termas",
+          "id": 1458,
+          "fq": "C:/679/696/1458/",
+          "path": "Electrohogar > Climatización > Termas a Eléctricas",
+          "url": "https://www.plazavea.com.pe/electrohogar/climatizacion/termas-a-electricas",
+          "productos": 382
+        },
+        {
+          "cat": "electrodomesticos/termas",
+          "id": 1459,
+          "fq": "C:/679/696/1459/",
+          "path": "Electrohogar > Climatización > Rapiduchas",
+          "url": "https://www.plazavea.com.pe/electrohogar/climatizacion/rapiduchas",
+          "productos": 324
+        },
+        {
+          "cat": "electrodomesticos/climatizacion",
+          "id": 5229,
+          "fq": "C:/679/696/5229/",
+          "path": "Electrohogar > Climatización > Enfriadores de Aire",
+          "url": "https://www.plazavea.com.pe/electrohogar/climatizacion/enfriadores-de-aire",
+          "productos": 194
+        },
+        {
+          "cat": "electrodomesticos/climatizacion",
+          "id": 5230,
+          "fq": "C:/679/696/5230/",
+          "path": "Electrohogar > Climatización > Purificadores de Aire",
+          "url": "https://www.plazavea.com.pe/electrohogar/climatizacion/purificadores-de-aire",
+          "productos": 66
+        },
+        {
+          "cat": "electrodomesticos/aspiradoras",
+          "id": 793,
+          "fq": "C:/679/1416/793/",
+          "path": "Electrohogar > Electrodomésticos del hogar > Aspiradoras",
+          "url": "https://www.plazavea.com.pe/electrohogar/electrodomesticos-del-hogar/aspiradoras",
+          "productos": 1933
+        },
+        {
+          "cat": "electrodomesticos/aspiradoras",
+          "id": 1456,
+          "fq": "C:/679/1416/1456/",
+          "path": "Electrohogar > Electrodomésticos del hogar > Hidrolavadoras",
+          "url": "https://www.plazavea.com.pe/electrohogar/electrodomesticos-del-hogar/hidrolavadoras",
+          "productos": 585
+        },
+        {
+          "cat": "electrodomesticos/planchas",
+          "id": 2762,
+          "fq": "C:/679/1416/2762/",
+          "path": "Electrohogar > Electrodomésticos del hogar > Vaporizadores",
+          "url": "https://www.plazavea.com.pe/electrohogar/electrodomesticos-del-hogar/vaporizadores",
+          "productos": 450
+        },
+        {
+          "cat": "electrodomesticos/planchas",
+          "id": 2763,
+          "fq": "C:/679/1416/2763/",
+          "path": "Electrohogar > Electrodomésticos del hogar > Planchas a vapor",
+          "url": "https://www.plazavea.com.pe/electrohogar/electrodomesticos-del-hogar/planchas-a-vapor",
+          "productos": 1308
+        },
+        {
+          "cat": "electrodomesticos/aspiradoras",
+          "id": 2764,
+          "fq": "C:/679/1416/2764/",
+          "path": "Electrohogar > Electrodomésticos del hogar > Lustradoras",
+          "url": "https://www.plazavea.com.pe/electrohogar/electrodomesticos-del-hogar/lustradoras",
+          "productos": 16
+        },
+        {
+          "cat": "electrodomesticos/planchas",
+          "id": 2765,
+          "fq": "C:/679/1416/2765/",
+          "path": "Electrohogar > Electrodomésticos del hogar > Planchas de ropa",
+          "url": "https://www.plazavea.com.pe/electrohogar/electrodomesticos-del-hogar/planchas-de-ropa",
+          "productos": 356
+        },
+        {
+          "cat": "tecnologia/audifonos",
+          "id": 761,
+          "fq": "C:/678/682/761/",
+          "path": "Tecnología > Audio > Audífonos",
+          "url": "https://www.plazavea.com.pe/tecnologia/audio/audifonos",
+          "productos": 9091
+        },
+        {
+          "cat": "tecnologia/parlantes",
+          "id": 764,
+          "fq": "C:/678/682/764/",
+          "path": "Tecnología > Audio > Parlantes",
+          "url": "https://www.plazavea.com.pe/tecnologia/audio/parlantes",
+          "productos": 7121
+        },
+        {
+          "cat": "computo/teclados-mouse",
+          "id": 758,
+          "fq": "C:/678/683/758/",
+          "path": "Tecnología > Computo > Teclados",
+          "url": "https://www.plazavea.com.pe/tecnologia/computo/teclados",
+          "productos": 3380
+        },
+        {
+          "cat": "computo/teclados-mouse",
+          "id": 759,
+          "fq": "C:/678/683/759/",
+          "path": "Tecnología > Computo > Mouses",
+          "url": "https://www.plazavea.com.pe/tecnologia/computo/mouses",
+          "productos": 3863
+        },
+        {
+          "cat": "computo/almacenamiento",
+          "id": 760,
+          "fq": "C:/678/683/760/",
+          "path": "Tecnología > Computo > Tarjetas de Memoria",
+          "url": "https://www.plazavea.com.pe/tecnologia/computo/tarjetas-de-memoria",
+          "productos": 487
+        },
+        {
+          "cat": "computo/computadoras",
+          "id": 765,
+          "fq": "C:/678/683/765/",
+          "path": "Tecnología > Computo > All in One",
+          "url": "https://www.plazavea.com.pe/tecnologia/computo/all-in-one",
+          "productos": 2040
+        },
+        {
+          "cat": "computo/laptops",
+          "id": 766,
+          "fq": "C:/678/683/766/",
+          "path": "Tecnología > Computo > Laptops",
+          "url": "https://www.plazavea.com.pe/tecnologia/computo/laptops",
+          "productos": 6313
+        },
+        {
+          "cat": "computo/impresoras",
+          "id": 767,
+          "fq": "C:/678/683/767/",
+          "path": "Tecnología > Computo > Impresoras y Multifuncionales",
+          "url": "https://www.plazavea.com.pe/tecnologia/computo/impresoras-y-multifuncionales",
+          "productos": 2735
+        },
+        {
+          "cat": "tecnologia/proyectores",
+          "id": 797,
+          "fq": "C:/678/683/797/",
+          "path": "Tecnología > Computo > Proyectores",
+          "url": "https://www.plazavea.com.pe/tecnologia/computo/proyectores",
+          "productos": 842
+        },
+        {
+          "cat": "tecnologia/tablets",
+          "id": 940,
+          "fq": "C:/678/683/940/",
+          "path": "Tecnología > Computo > Tablets",
+          "url": "https://www.plazavea.com.pe/tecnologia/computo/tablets",
+          "productos": 2436
+        },
+        {
+          "cat": "computo/almacenamiento",
+          "id": 1028,
+          "fq": "C:/678/683/1028/",
+          "path": "Tecnología > Computo > Memorias USB y Discos Duros",
+          "url": "https://www.plazavea.com.pe/tecnologia/computo/memorias-usb-y-discos-duros",
+          "productos": 2123
+        },
+        {
+          "cat": "computo/laptops",
+          "id": 1090,
+          "fq": "C:/678/683/1090/",
+          "path": "Tecnología > Computo > Laptops Gamers",
+          "url": "https://www.plazavea.com.pe/tecnologia/computo/laptops-gamers",
+          "productos": 614
+        },
+        {
+          "cat": "computo/monitores",
+          "id": 1444,
+          "fq": "C:/678/683/1444/",
+          "path": "Tecnología > Computo > Monitores",
+          "url": "https://www.plazavea.com.pe/tecnologia/computo/monitores",
+          "productos": 3370
+        },
+        {
+          "cat": "tecnologia/camaras",
+          "id": 685,
+          "fq": "C:/678/685/",
+          "path": "Tecnología > Fotografía",
+          "url": "https://www.plazavea.com.pe/tecnologia/fotografia",
+          "productos": 26868
+        },
+        {
+          "cat": "tecnologia/celulares",
+          "id": 917,
+          "fq": "C:/678/686/917/",
+          "path": "Tecnología > Telefonía > Celulares y Smartphones",
+          "url": "https://www.plazavea.com.pe/tecnologia/telefonia/celulares-y-smartphones",
+          "productos": 12112
+        },
+        {
+          "cat": "tecnologia/accesorios-celulares",
+          "id": 1038,
+          "fq": "C:/678/686/1038/",
+          "path": "Tecnología > Telefonía > Cargadores y Cables",
+          "url": "https://www.plazavea.com.pe/tecnologia/telefonia/cargadores-y-cables",
+          "productos": 4476
+        },
+        {
+          "cat": "tecnologia/accesorios-celulares",
+          "id": 1067,
+          "fq": "C:/678/686/1067/",
+          "path": "Tecnología > Telefonía > Accesorios para Celulares",
+          "url": "https://www.plazavea.com.pe/tecnologia/telefonia/accesorios-para-celulares",
+          "productos": 3881
+        },
+        {
+          "cat": "tecnologia/smartwatch",
+          "id": 1447,
+          "fq": "C:/678/686/1447/",
+          "path": "Tecnología > Telefonía > Smartwatch",
+          "url": "https://www.plazavea.com.pe/tecnologia/telefonia/smartwatch",
+          "productos": 1998
+        },
+        {
+          "cat": "tecnologia/televisores",
+          "id": 687,
+          "fq": "C:/678/687/",
+          "path": "Tecnología > Televisores",
+          "url": "https://www.plazavea.com.pe/tecnologia/televisores",
+          "productos": 6958
+        },
+        {
+          "cat": "tecnologia/videojuegos",
+          "id": 689,
+          "fq": "C:/678/689/",
+          "path": "Tecnología > Videojuegos",
+          "url": "https://www.plazavea.com.pe/tecnologia/videojuegos",
+          "productos": 7071
+        }
+      ]
+    },
+    "promart": {
+      "host": "www.promart.pe",
+      "categorias": [
+        {
+          "cat": "electrodomesticos/cocinas",
+          "id": 608,
+          "fq": "C:/599/601/608/",
+          "path": "Electrohogar > Cocinas y Hornos > Cocinas de pie",
+          "url": "https://www.promart.pe/electrohogar/cocinas-y-hornos/cocinas-de-pie",
+          "productos": 924
+        },
+        {
+          "cat": "electrodomesticos/cocinas",
+          "id": 609,
+          "fq": "C:/599/601/609/",
+          "path": "Electrohogar > Cocinas y Hornos > Cocinas empotrables",
+          "url": "https://www.promart.pe/electrohogar/cocinas-y-hornos/cocinas-empotrables",
+          "productos": 436
+        },
+        {
+          "cat": "electrodomesticos/cocinas",
+          "id": 610,
+          "fq": "C:/599/601/610/",
+          "path": "Electrohogar > Cocinas y Hornos > Hornos empotrables",
+          "url": "https://www.promart.pe/electrohogar/cocinas-y-hornos/hornos-empotrables",
+          "productos": 142
+        },
+        {
+          "cat": "electrodomesticos/cocinas",
+          "id": 1033,
+          "fq": "C:/599/601/1033/",
+          "path": "Electrohogar > Cocinas y Hornos > Combos de cocina",
+          "url": "https://www.promart.pe/electrohogar/cocinas-y-hornos/combos-de-cocina",
+          "productos": 139
+        },
+        {
+          "cat": "electrodomesticos/cocinas",
+          "id": 1183,
+          "fq": "C:/599/601/1183/",
+          "path": "Electrohogar > Cocinas y Hornos > Cocinas de mesa",
+          "url": "https://www.promart.pe/electrohogar/cocinas-y-hornos/cocinas-de-mesa",
+          "productos": 242
+        },
+        {
+          "cat": "electrodomesticos/lavavajillas",
+          "id": 2074,
+          "fq": "C:/599/601/2074/",
+          "path": "Electrohogar > Cocinas y Hornos > Lavavajillas",
+          "url": "https://www.promart.pe/electrohogar/cocinas-y-hornos/lavavajillas",
+          "productos": 14
+        },
+        {
+          "cat": "electrodomesticos/licuadoras",
+          "id": 612,
+          "fq": "C:/599/602/612/",
+          "path": "Electrohogar > Electrodomésticos > Batidoras",
+          "url": "https://www.promart.pe/electrohogar/electrodomesticos/batidoras",
+          "productos": 797
+        },
+        {
+          "cat": "electrodomesticos/planchas",
+          "id": 613,
+          "fq": "C:/599/602/613/",
+          "path": "Electrohogar > Electrodomésticos > Planchas",
+          "url": "https://www.promart.pe/electrohogar/electrodomesticos/planchas",
+          "productos": 1020
+        },
+        {
+          "cat": "electrodomesticos/licuadoras",
+          "id": 615,
+          "fq": "C:/599/602/615/",
+          "path": "Electrohogar > Electrodomésticos > Licuadoras",
+          "url": "https://www.promart.pe/electrohogar/electrodomesticos/licuadoras",
+          "productos": 2141
+        },
+        {
+          "cat": "electrodomesticos/pequenos-cocina",
+          "id": 616,
+          "fq": "C:/599/602/616/",
+          "path": "Electrohogar > Electrodomésticos > Ollas arroceras",
+          "url": "https://www.promart.pe/electrohogar/electrodomesticos/ollas-arroceras",
+          "productos": 729
+        },
+        {
+          "cat": "electrodomesticos/pequenos-cocina",
+          "id": 617,
+          "fq": "C:/599/602/617/",
+          "path": "Electrohogar > Electrodomésticos > Sandwicheras",
+          "url": "https://www.promart.pe/electrohogar/electrodomesticos/sandwicheras",
+          "productos": 507
+        },
+        {
+          "cat": "electrodomesticos/microondas",
+          "id": 618,
+          "fq": "C:/599/602/618/",
+          "path": "Electrohogar > Electrodomésticos > Hornos microondas",
+          "url": "https://www.promart.pe/electrohogar/electrodomesticos/hornos-microondas",
+          "productos": 583
+        },
+        {
+          "cat": "electrodomesticos/cafeteras",
+          "id": 800,
+          "fq": "C:/599/602/800/",
+          "path": "Electrohogar > Electrodomésticos > Cafeteras",
+          "url": "https://www.promart.pe/electrohogar/electrodomesticos/cafeteras",
+          "productos": 807
+        },
+        {
+          "cat": "electrodomesticos/hornos-electricos",
+          "id": 802,
+          "fq": "C:/599/602/802/",
+          "path": "Electrohogar > Electrodomésticos > Hornos eléctricos",
+          "url": "https://www.promart.pe/electrohogar/electrodomesticos/hornos-electricos",
+          "productos": 242
+        },
+        {
+          "cat": "electrodomesticos/pequenos-cocina",
+          "id": 1271,
+          "fq": "C:/599/602/1271/",
+          "path": "Electrohogar > Electrodomésticos > Tostadoras",
+          "url": "https://www.promart.pe/electrohogar/electrodomesticos/tostadoras",
+          "productos": 79
+        },
+        {
+          "cat": "electrodomesticos/freidoras-de-aire",
+          "id": 1274,
+          "fq": "C:/599/602/1274/",
+          "path": "Electrohogar > Electrodomésticos > Freidoras de aire",
+          "url": "https://www.promart.pe/electrohogar/electrodomesticos/freidoras-de-aire",
+          "productos": 640
+        },
+        {
+          "cat": "electrodomesticos/pequenos-cocina",
+          "id": 1727,
+          "fq": "C:/599/602/1727/",
+          "path": "Electrohogar > Electrodomésticos > Wafleras",
+          "url": "https://www.promart.pe/electrohogar/electrodomesticos/wafleras",
+          "productos": 295
+        },
+        {
+          "cat": "electrodomesticos/congeladoras-frigobares",
+          "id": 621,
+          "fq": "C:/599/603/621/",
+          "path": "Electrohogar > Refrigeración > Frigobares",
+          "url": "https://www.promart.pe/electrohogar/refrigeracion/frigobares",
+          "productos": 255
+        },
+        {
+          "cat": "electrodomesticos/refrigeradoras",
+          "id": 814,
+          "fq": "C:/599/603/814/",
+          "path": "Electrohogar > Refrigeración > Refrigeradoras",
+          "url": "https://www.promart.pe/electrohogar/refrigeracion/refrigeradoras",
+          "productos": 891
+        },
+        {
+          "cat": "electrodomesticos/pequenos-cocina",
+          "id": 1276,
+          "fq": "C:/599/603/1276/",
+          "path": "Electrohogar > Refrigeración > Dispensadores de agua",
+          "url": "https://www.promart.pe/electrohogar/refrigeracion/dispensadores-de-agua",
+          "productos": 170
+        },
+        {
+          "cat": "electrodomesticos/congeladoras-frigobares",
+          "id": 1726,
+          "fq": "C:/599/603/1726/",
+          "path": "Electrohogar > Refrigeración > Vineras",
+          "url": "https://www.promart.pe/electrohogar/refrigeracion/vineras",
+          "productos": 22
+        },
+        {
+          "cat": "electrodomesticos/lavadoras",
+          "id": 622,
+          "fq": "C:/599/604/622/",
+          "path": "Electrohogar > Lavado y secado > Lavadoras",
+          "url": "https://www.promart.pe/electrohogar/lavado-y-secado/lavadoras",
+          "productos": 685
+        },
+        {
+          "cat": "electrodomesticos/secadoras",
+          "id": 623,
+          "fq": "C:/599/604/623/",
+          "path": "Electrohogar > Lavado y secado > Secadoras de ropa",
+          "url": "https://www.promart.pe/electrohogar/lavado-y-secado/secadoras-de-ropa",
+          "productos": 62
+        },
+        {
+          "cat": "electrodomesticos/lavadoras",
+          "id": 842,
+          "fq": "C:/599/604/842/",
+          "path": "Electrohogar > Lavado y secado > Lavaseca",
+          "url": "https://www.promart.pe/electrohogar/lavado-y-secado/lavaseca",
+          "productos": 69
+        },
+        {
+          "cat": "electrodomesticos/lavavajillas",
+          "id": 872,
+          "fq": "C:/599/604/872/",
+          "path": "Electrohogar > Lavado y secado > Lavavajillas",
+          "url": "https://www.promart.pe/electrohogar/lavado-y-secado/lavavajillas",
+          "productos": 0
+        },
+        {
+          "cat": "electrodomesticos/climatizacion",
+          "id": 624,
+          "fq": "C:/599/605/624/",
+          "path": "Electrohogar > Climatización > Aire acondicionado",
+          "url": "https://www.promart.pe/electrohogar/climatizacion/aire-acondicionado",
+          "productos": 74
+        },
+        {
+          "cat": "electrodomesticos/climatizacion",
+          "id": 625,
+          "fq": "C:/599/605/625/",
+          "path": "Electrohogar > Climatización > Deshumedecedores",
+          "url": "https://www.promart.pe/electrohogar/climatizacion/deshumedecedores",
+          "productos": 294
+        },
+        {
+          "cat": "electrodomesticos/climatizacion",
+          "id": 626,
+          "fq": "C:/599/605/626/",
+          "path": "Electrohogar > Climatización > Estufas y calefactores",
+          "url": "https://www.promart.pe/electrohogar/climatizacion/estufas-y-calefactores",
+          "productos": 708
+        },
+        {
+          "cat": "electrodomesticos/climatizacion",
+          "id": 1439,
+          "fq": "C:/599/605/1439/",
+          "path": "Electrohogar > Climatización > Purificadores de aire",
+          "url": "https://www.promart.pe/electrohogar/climatizacion/purificadores-de-aire",
+          "productos": 49
+        },
+        {
+          "cat": "electrodomesticos/climatizacion",
+          "id": 1762,
+          "fq": "C:/599/605/1762/",
+          "path": "Electrohogar > Climatización > Enfriadores de Aire",
+          "url": "https://www.promart.pe/electrohogar/climatizacion/enfriadores-de-aire",
+          "productos": 18
+        },
+        {
+          "cat": "electrodomesticos/climatizacion",
+          "id": 1766,
+          "fq": "C:/599/605/1766/",
+          "path": "Electrohogar > Climatización > Humidificadores",
+          "url": "https://www.promart.pe/electrohogar/climatizacion/humidificadores",
+          "productos": 78
+        },
+        {
+          "cat": "electrodomesticos/termas",
+          "id": 733,
+          "fq": "C:/687/961/733/",
+          "path": "Baño > Rapiduchas y duchas eléctricas > Duchas eléctricas",
+          "url": "https://www.promart.pe/bano/rapiduchas-y-duchas-electricas/duchas-electricas",
+          "productos": 68
+        },
+        {
+          "cat": "electrodomesticos/termas",
+          "id": 1275,
+          "fq": "C:/687/961/1275/",
+          "path": "Baño > Rapiduchas y duchas eléctricas > Rapiduchas",
+          "url": "https://www.promart.pe/bano/rapiduchas-y-duchas-electricas/rapiduchas",
+          "productos": 81
+        },
+        {
+          "cat": "electrodomesticos/termas",
+          "id": 962,
+          "fq": "C:/687/962/",
+          "path": "Baño > Termas y calentadores",
+          "url": "https://www.promart.pe/bano/termas-y-calentadores",
+          "productos": 329
+        },
+        {
+          "cat": "tecnologia/celulares",
+          "id": 807,
+          "fq": "C:/804/805/807/",
+          "path": "Tecnología > Telefonía > Celulares y smartphones",
+          "url": "https://www.promart.pe/tecnologia/telefonia/celulares-y-smartphones",
+          "productos": 1757
+        },
+        {
+          "cat": "tecnologia/smartwatch",
+          "id": 1229,
+          "fq": "C:/804/805/1229/",
+          "path": "Tecnología > Telefonía > Smartwatches",
+          "url": "https://www.promart.pe/tecnologia/telefonia/smartwatches",
+          "productos": 586
+        },
+        {
+          "cat": "computo/almacenamiento",
+          "id": 1431,
+          "fq": "C:/804/805/1431/",
+          "path": "Tecnología > Telefonía > Memorias Micro SD",
+          "url": "https://www.promart.pe/tecnologia/telefonia/memorias-micro-sd",
+          "productos": 121
+        },
+        {
+          "cat": "tecnologia/barras-de-sonido",
+          "id": 1117,
+          "fq": "C:/804/806/1117/",
+          "path": "Tecnología > TV y Video > Home Theater",
+          "url": "https://www.promart.pe/tecnologia/tv-y-video/home-theater",
+          "productos": 909
+        },
+        {
+          "cat": "tecnologia/televisores",
+          "id": 1149,
+          "fq": "C:/804/806/1149/",
+          "path": "Tecnología > TV y Video > Televisores",
+          "url": "https://www.promart.pe/tecnologia/tv-y-video/televisores",
+          "productos": 2630
+        },
+        {
+          "cat": "tecnologia/audifonos",
+          "id": 836,
+          "fq": "C:/804/830/836/",
+          "path": "Tecnología > Audio > Audífonos",
+          "url": "https://www.promart.pe/tecnologia/audio/audifonos",
+          "productos": 3907
+        },
+        {
+          "cat": "tecnologia/parlantes",
+          "id": 1283,
+          "fq": "C:/804/830/1283/",
+          "path": "Tecnología > Audio > Parlantes",
+          "url": "https://www.promart.pe/tecnologia/audio/parlantes",
+          "productos": 3725
+        },
+        {
+          "cat": "tecnologia/videojuegos",
+          "id": 832,
+          "fq": "C:/804/832/",
+          "path": "Tecnología > Videojuegos",
+          "url": "https://www.promart.pe/tecnologia/videojuegos",
+          "productos": 3536
+        },
+        {
+          "cat": "computo/redes",
+          "id": 838,
+          "fq": "C:/804/837/838/",
+          "path": "Tecnología > Cómputo > Routers",
+          "url": "https://www.promart.pe/tecnologia/computo/routers",
+          "productos": 328
+        },
+        {
+          "cat": "computo/teclados-mouse",
+          "id": 839,
+          "fq": "C:/804/837/839/",
+          "path": "Tecnología > Cómputo > Mouses",
+          "url": "https://www.promart.pe/tecnologia/computo/mouses",
+          "productos": 2443
+        },
+        {
+          "cat": "computo/laptops",
+          "id": 844,
+          "fq": "C:/804/837/844/",
+          "path": "Tecnología > Cómputo > Laptops",
+          "url": "https://www.promart.pe/tecnologia/computo/laptops",
+          "productos": 1604
+        },
+        {
+          "cat": "tecnologia/tablets",
+          "id": 845,
+          "fq": "C:/804/837/845/",
+          "path": "Tecnología > Cómputo > Tablets",
+          "url": "https://www.promart.pe/tecnologia/computo/tablets",
+          "productos": 713
+        },
+        {
+          "cat": "computo/impresoras",
+          "id": 871,
+          "fq": "C:/804/837/871/",
+          "path": "Tecnología > Cómputo > Impresoras",
+          "url": "https://www.promart.pe/tecnologia/computo/impresoras",
+          "productos": 1436
+        },
+        {
+          "cat": "computo/computadoras",
+          "id": 1263,
+          "fq": "C:/804/837/1263/",
+          "path": "Tecnología > Cómputo > Computadoras de escritorio",
+          "url": "https://www.promart.pe/tecnologia/computo/computadoras-de-escritorio",
+          "productos": 903
+        },
+        {
+          "cat": "computo/monitores",
+          "id": 1264,
+          "fq": "C:/804/837/1264/",
+          "path": "Tecnología > Cómputo > Monitores",
+          "url": "https://www.promart.pe/tecnologia/computo/monitores",
+          "productos": 1343
+        },
+        {
+          "cat": "computo/teclados-mouse",
+          "id": 1266,
+          "fq": "C:/804/837/1266/",
+          "path": "Tecnología > Cómputo > Teclados",
+          "url": "https://www.promart.pe/tecnologia/computo/teclados",
+          "productos": 1831
+        },
+        {
+          "cat": "computo/almacenamiento",
+          "id": 1284,
+          "fq": "C:/804/837/1284/",
+          "path": "Tecnología > Cómputo > USB",
+          "url": "https://www.promart.pe/tecnologia/computo/usb",
+          "productos": 222
+        },
+        {
+          "cat": "computo/almacenamiento",
+          "id": 1358,
+          "fq": "C:/804/837/1358/",
+          "path": "Tecnología > Cómputo > Discos duros",
+          "url": "https://www.promart.pe/tecnologia/computo/discos-duros",
+          "productos": 318
+        },
+        {
+          "cat": "tecnologia/proyectores",
+          "id": 1425,
+          "fq": "C:/804/837/1425/",
+          "path": "Tecnología > Cómputo > Proyectores",
+          "url": "https://www.promart.pe/tecnologia/computo/proyectores",
+          "productos": 479
+        },
+        {
+          "cat": "computo/redes",
+          "id": 1641,
+          "fq": "C:/804/837/1641/",
+          "path": "Tecnología > Cómputo > Switches de red",
+          "url": "https://www.promart.pe/tecnologia/computo/switches-de-red",
+          "productos": 259
+        },
+        {
+          "cat": "computo/componentes",
+          "id": 1694,
+          "fq": "C:/804/837/1694/",
+          "path": "Tecnología > Cómputo > Componentes PC Gamer",
+          "url": "https://www.promart.pe/tecnologia/computo/componentes-pc-gamer",
+          "productos": 513
+        },
+        {
+          "cat": "computo/componentes",
+          "id": 1702,
+          "fq": "C:/804/837/1702/",
+          "path": "Tecnología > Cómputo > Fuentes de poder",
+          "url": "https://www.promart.pe/tecnologia/computo/fuentes-de-poder",
+          "productos": 4
+        },
+        {
+          "cat": "computo/componentes",
+          "id": 1703,
+          "fq": "C:/804/837/1703/",
+          "path": "Tecnología > Cómputo > Memorias RAM",
+          "url": "https://www.promart.pe/tecnologia/computo/memorias-ram",
+          "productos": 108
+        },
+        {
+          "cat": "computo/computadoras",
+          "id": 1710,
+          "fq": "C:/804/837/1710/",
+          "path": "Tecnología > Cómputo > CPU",
+          "url": "https://www.promart.pe/tecnologia/computo/cpu",
+          "productos": 18
+        },
+        {
+          "cat": "computo/teclados-mouse",
+          "id": 1720,
+          "fq": "C:/804/837/1720/",
+          "path": "Tecnología > Cómputo > Mouses gamer",
+          "url": "https://www.promart.pe/tecnologia/computo/mouses-gamer",
+          "productos": 87
+        },
+        {
+          "cat": "computo/teclados-mouse",
+          "id": 1721,
+          "fq": "C:/804/837/1721/",
+          "path": "Tecnología > Cómputo > Teclados gamer",
+          "url": "https://www.promart.pe/tecnologia/computo/teclados-gamer",
+          "productos": 51
+        },
+        {
+          "cat": "computo/redes",
+          "id": 1735,
+          "fq": "C:/804/837/1735/",
+          "path": "Tecnología > Cómputo > Repetidores WiFi",
+          "url": "https://www.promart.pe/tecnologia/computo/repetidores-wifi",
+          "productos": 140
+        },
+        {
+          "cat": "tecnologia/camaras",
+          "id": 1152,
+          "fq": "C:/804/1152/",
+          "path": "Tecnología > Cámaras",
+          "url": "https://www.promart.pe/tecnologia/camaras",
+          "productos": 19379
+        }
+      ]
+    },
+    "shopstar": {
+      "host": "www.shopstar.pe",
+      "categorias": [
+        {
+          "cat": "electrodomesticos/refrigeradoras",
+          "id": 507,
+          "fq": "C:/441/442/507/",
+          "path": "Electrohogar > Refrigeracion > Refrigeradoras",
+          "url": "https://www.shopstar.pe/electrohogar/refrigeracion/refrigeradoras",
+          "productos": 562
+        },
+        {
+          "cat": "electrodomesticos/congeladoras-frigobares",
+          "id": 508,
+          "fq": "C:/441/442/508/",
+          "path": "Electrohogar > Refrigeracion > Congeladoras",
+          "url": "https://www.shopstar.pe/electrohogar/refrigeracion/congeladoras",
+          "productos": 269
+        },
+        {
+          "cat": "electrodomesticos/congeladoras-frigobares",
+          "id": 509,
+          "fq": "C:/441/442/509/",
+          "path": "Electrohogar > Refrigeracion > Frigobares",
+          "url": "https://www.shopstar.pe/electrohogar/refrigeracion/frigobares",
+          "productos": 183
+        },
+        {
+          "cat": "electrodomesticos/congeladoras-frigobares",
+          "id": 2191,
+          "fq": "C:/441/442/2191/",
+          "path": "Electrohogar > Refrigeracion > Visicoolers",
+          "url": "https://www.shopstar.pe/electrohogar/refrigeracion/visicoolers",
+          "productos": 84
+        },
+        {
+          "cat": "electrodomesticos/congeladoras-frigobares",
+          "id": 2192,
+          "fq": "C:/441/442/2192/",
+          "path": "Electrohogar > Refrigeracion > Vineras",
+          "url": "https://www.shopstar.pe/electrohogar/refrigeracion/vineras",
+          "productos": 14
+        },
+        {
+          "cat": "electrodomesticos/pequenos-cocina",
+          "id": 2215,
+          "fq": "C:/441/442/2215/",
+          "path": "Electrohogar > Refrigeracion > Dispensadores de agua",
+          "url": "https://www.shopstar.pe/electrohogar/refrigeracion/dispensadores-de-agua",
+          "productos": 107
+        },
+        {
+          "cat": "electrodomesticos/lavadoras",
+          "id": 511,
+          "fq": "C:/441/445/511/",
+          "path": "Electrohogar > Lavado > Lavadoras",
+          "url": "https://www.shopstar.pe/electrohogar/lavado/lavadoras",
+          "productos": 323
+        },
+        {
+          "cat": "electrodomesticos/secadoras",
+          "id": 513,
+          "fq": "C:/441/445/513/",
+          "path": "Electrohogar > Lavado > Secadoras",
+          "url": "https://www.shopstar.pe/electrohogar/lavado/secadoras",
+          "productos": 32
+        },
+        {
+          "cat": "electrodomesticos/lavavajillas",
+          "id": 1056,
+          "fq": "C:/441/445/1056/",
+          "path": "Electrohogar > Lavado > Lavavajillas",
+          "url": "https://www.shopstar.pe/electrohogar/lavado/lavavajillas",
+          "productos": 15
+        },
+        {
+          "cat": "electrodomesticos/pequenos-cocina",
+          "id": 468,
+          "fq": "C:/441/446/468/",
+          "path": "Electrohogar > Electrodomesticos > Ollas arroceras y Multiusos",
+          "url": "https://www.shopstar.pe/electrohogar/electrodomesticos/ollas-arroceras-y-multiusos",
+          "productos": 454
+        },
+        {
+          "cat": "electrodomesticos/licuadoras",
+          "id": 471,
+          "fq": "C:/441/446/471/",
+          "path": "Electrohogar > Electrodomesticos > Licuadoras",
+          "url": "https://www.shopstar.pe/electrohogar/electrodomesticos/licuadoras",
+          "productos": 1300
+        },
+        {
+          "cat": "electrodomesticos/pequenos-cocina",
+          "id": 479,
+          "fq": "C:/441/446/479/",
+          "path": "Electrohogar > Electrodomesticos > Hervidores",
+          "url": "https://www.shopstar.pe/electrohogar/electrodomesticos/hervidores",
+          "productos": 704
+        },
+        {
+          "cat": "electrodomesticos/cafeteras",
+          "id": 481,
+          "fq": "C:/441/446/481/",
+          "path": "Electrohogar > Electrodomesticos > Cafeteras",
+          "url": "https://www.shopstar.pe/electrohogar/electrodomesticos/cafeteras",
+          "productos": 600
+        },
+        {
+          "cat": "electrodomesticos/microondas",
+          "id": 487,
+          "fq": "C:/441/446/487/",
+          "path": "Electrohogar > Electrodomesticos > Hornos microondas",
+          "url": "https://www.shopstar.pe/electrohogar/electrodomesticos/hornos-microondas",
+          "productos": 391
+        },
+        {
+          "cat": "electrodomesticos/hornos-electricos",
+          "id": 488,
+          "fq": "C:/441/446/488/",
+          "path": "Electrohogar > Electrodomesticos > Hornos electricos",
+          "url": "https://www.shopstar.pe/electrohogar/electrodomesticos/hornos-electricos",
+          "productos": 195
+        },
+        {
+          "cat": "electrodomesticos/licuadoras",
+          "id": 491,
+          "fq": "C:/441/446/491/",
+          "path": "Electrohogar > Electrodomesticos > Batidoras",
+          "url": "https://www.shopstar.pe/electrohogar/electrodomesticos/batidoras",
+          "productos": 456
+        },
+        {
+          "cat": "electrodomesticos/pequenos-cocina",
+          "id": 493,
+          "fq": "C:/441/446/493/",
+          "path": "Electrohogar > Electrodomesticos > Parrillas Eléctricas",
+          "url": "https://www.shopstar.pe/electrohogar/electrodomesticos/parrillas-electricas",
+          "productos": 9
+        },
+        {
+          "cat": "electrodomesticos/licuadoras",
+          "id": 506,
+          "fq": "C:/441/446/506/",
+          "path": "Electrohogar > Electrodomesticos > Procesadores de Alimentos",
+          "url": "https://www.shopstar.pe/electrohogar/electrodomesticos/procesadores-de-alimentos",
+          "productos": 81
+        },
+        {
+          "cat": "electrodomesticos/freidoras-de-aire",
+          "id": 1070,
+          "fq": "C:/441/446/1070/",
+          "path": "Electrohogar > Electrodomesticos > Freidoras",
+          "url": "https://www.shopstar.pe/electrohogar/electrodomesticos/freidoras",
+          "productos": 409
+        },
+        {
+          "cat": "electrodomesticos/cocinas",
+          "id": 453,
+          "fq": "C:/441/448/453/",
+          "path": "Electrohogar > Cocina > Cocinas Empotrables y Encimeras",
+          "url": "https://www.shopstar.pe/electrohogar/cocina/cocinas-empotrables-y-encimeras",
+          "productos": 256
+        },
+        {
+          "cat": "electrodomesticos/cocinas",
+          "id": 461,
+          "fq": "C:/441/448/461/",
+          "path": "Electrohogar > Cocina > Hornos Empotrables",
+          "url": "https://www.shopstar.pe/electrohogar/cocina/hornos-empotrables",
+          "productos": 104
+        },
+        {
+          "cat": "electrodomesticos/cocinas",
+          "id": 2313,
+          "fq": "C:/441/448/2313/",
+          "path": "Electrohogar > Cocina > Cocinas de mesa portátiles",
+          "url": "https://www.shopstar.pe/electrohogar/cocina/cocinas-de-mesa-portatiles",
+          "productos": 171
+        },
+        {
+          "cat": "electrodomesticos/climatizacion",
+          "id": 522,
+          "fq": "C:/441/521/522/",
+          "path": "Electrohogar > Climatizacion > Aire Acondicionado",
+          "url": "https://www.shopstar.pe/electrohogar/climatizacion/aire-acondicionado",
+          "productos": 23
+        },
+        {
+          "cat": "electrodomesticos/climatizacion",
+          "id": 526,
+          "fq": "C:/441/521/526/",
+          "path": "Electrohogar > Climatizacion > Deshumedecedores",
+          "url": "https://www.shopstar.pe/electrohogar/climatizacion/deshumedecedores",
+          "productos": 204
+        },
+        {
+          "cat": "electrodomesticos/climatizacion",
+          "id": 529,
+          "fq": "C:/441/521/529/",
+          "path": "Electrohogar > Climatizacion > Calefaccion",
+          "url": "https://www.shopstar.pe/electrohogar/climatizacion/calefaccion",
+          "productos": 383
+        },
+        {
+          "cat": "electrodomesticos/termas",
+          "id": 2486,
+          "fq": "C:/441/521/2486/",
+          "path": "Electrohogar > Climatizacion > Termas",
+          "url": "https://www.shopstar.pe/electrohogar/climatizacion/termas",
+          "productos": 218
+        },
+        {
+          "cat": "electrodomesticos/termas",
+          "id": 2487,
+          "fq": "C:/441/521/2487/",
+          "path": "Electrohogar > Climatizacion > Rapiduchas",
+          "url": "https://www.shopstar.pe/electrohogar/climatizacion/rapiduchas",
+          "productos": 112
+        },
+        {
+          "cat": "electrodomesticos/aspiradoras",
+          "id": 2218,
+          "fq": "C:/441/2217/2218/",
+          "path": "Electrohogar > Aspirado > Aspiradoras",
+          "url": "https://www.shopstar.pe/electrohogar/aspirado/aspiradoras",
+          "productos": 329
+        },
+        {
+          "cat": "electrodomesticos/aspiradoras",
+          "id": 2219,
+          "fq": "C:/441/2217/2219/",
+          "path": "Electrohogar > Aspirado > Aspiradoras inalámbricas",
+          "url": "https://www.shopstar.pe/electrohogar/aspirado/aspiradoras-inalambricas",
+          "productos": 83
+        },
+        {
+          "cat": "electrodomesticos/aspiradoras",
+          "id": 2220,
+          "fq": "C:/441/2217/2220/",
+          "path": "Electrohogar > Aspirado > Aspiradoras robot",
+          "url": "https://www.shopstar.pe/electrohogar/aspirado/aspiradoras-robot",
+          "productos": 21
+        },
+        {
+          "cat": "electrodomesticos/aspiradoras",
+          "id": 2221,
+          "fq": "C:/441/2217/2221/",
+          "path": "Electrohogar > Aspirado > Hidrolavadoras",
+          "url": "https://www.shopstar.pe/electrohogar/aspirado/hidrolavadoras",
+          "productos": 65
+        },
+        {
+          "cat": "tecnologia/televisores",
+          "id": 449,
+          "fq": "C:/443/449/",
+          "path": "Tecnologia > Televisores",
+          "url": "https://www.shopstar.pe/tecnologia/televisores",
+          "productos": 634
+        },
+        {
+          "cat": "computo/laptops",
+          "id": 485,
+          "fq": "C:/443/477/485/",
+          "path": "Tecnologia > Computo > Laptops",
+          "url": "https://www.shopstar.pe/tecnologia/computo/laptops",
+          "productos": 436
+        },
+        {
+          "cat": "computo/laptops",
+          "id": 489,
+          "fq": "C:/443/477/489/",
+          "path": "Tecnologia > Computo > Laptops 2 en 1",
+          "url": "https://www.shopstar.pe/tecnologia/computo/laptops-2-en-1",
+          "productos": 84
+        },
+        {
+          "cat": "computo/computadoras",
+          "id": 2320,
+          "fq": "C:/443/477/497/2320/",
+          "path": "Tecnologia > Computo > All In One y Desktops > All in one",
+          "url": "https://www.shopstar.pe/tecnologia/computo/all-in-one-y-desktops/all-in-one",
+          "productos": 18
+        },
+        {
+          "cat": "tecnologia/tablets",
+          "id": 499,
+          "fq": "C:/443/477/499/",
+          "path": "Tecnologia > Computo > Tablets",
+          "url": "https://www.shopstar.pe/tecnologia/computo/tablets",
+          "productos": 302
+        },
+        {
+          "cat": "computo/impresoras",
+          "id": 501,
+          "fq": "C:/443/477/501/",
+          "path": "Tecnologia > Computo > Impresoras",
+          "url": "https://www.shopstar.pe/tecnologia/computo/impresoras",
+          "productos": 427
+        },
+        {
+          "cat": "computo/teclados-mouse",
+          "id": 2113,
+          "fq": "C:/443/477/504/2113/",
+          "path": "Tecnologia > Computo > Accesorios de Cómputo > Mouse",
+          "url": "https://www.shopstar.pe/tecnologia/computo/accesorios-de-computo/mouse",
+          "productos": 908
+        },
+        {
+          "cat": "tecnologia/parlantes",
+          "id": 2115,
+          "fq": "C:/443/477/504/2115/",
+          "path": "Tecnologia > Computo > Accesorios de Cómputo > Parlantes y audífonos",
+          "url": "https://www.shopstar.pe/tecnologia/computo/accesorios-de-computo/parlantes-y-audifonos",
+          "productos": 33
+        },
+        {
+          "cat": "computo/teclados-mouse",
+          "id": 2116,
+          "fq": "C:/443/477/504/2116/",
+          "path": "Tecnologia > Computo > Accesorios de Cómputo > Teclados",
+          "url": "https://www.shopstar.pe/tecnologia/computo/accesorios-de-computo/teclados",
+          "productos": 703
+        },
+        {
+          "cat": "computo/monitores",
+          "id": 1611,
+          "fq": "C:/443/477/1611/",
+          "path": "Tecnologia > Computo > Monitores",
+          "url": "https://www.shopstar.pe/tecnologia/computo/monitores",
+          "productos": 309
+        },
+        {
+          "cat": "computo/laptops",
+          "id": 2258,
+          "fq": "C:/443/477/2258/",
+          "path": "Tecnologia > Computo > Macbooks",
+          "url": "https://www.shopstar.pe/tecnologia/computo/macbooks",
+          "productos": 28
+        },
+        {
+          "cat": "tecnologia/celulares",
+          "id": 554,
+          "fq": "C:/443/551/554/",
+          "path": "Tecnologia > Telefonia > Celulares",
+          "url": "https://www.shopstar.pe/tecnologia/telefonia/celulares",
+          "productos": 1174
+        },
+        {
+          "cat": "tecnologia/smartwatch",
+          "id": 1509,
+          "fq": "C:/443/551/1509/",
+          "path": "Tecnologia > Telefonia > Smartwatch",
+          "url": "https://www.shopstar.pe/tecnologia/telefonia/smartwatch",
+          "productos": 4334
+        },
+        {
+          "cat": "tecnologia/barras-de-sonido",
+          "id": 1016,
+          "fq": "C:/443/602/1016/",
+          "path": "Tecnologia > Audio > Home Theater",
+          "url": "https://www.shopstar.pe/tecnologia/audio/home-theater",
+          "productos": 18
+        },
+        {
+          "cat": "tecnologia/barras-de-sonido",
+          "id": 2232,
+          "fq": "C:/443/602/2232/",
+          "path": "Tecnologia > Audio > Soundbar",
+          "url": "https://www.shopstar.pe/tecnologia/audio/soundbar",
+          "productos": 31
+        },
+        {
+          "cat": "tecnologia/audifonos",
+          "id": 2314,
+          "fq": "C:/443/602/2314/",
+          "path": "Tecnologia > Audio > Audifonos",
+          "url": "https://www.shopstar.pe/tecnologia/audio/audifonos",
+          "productos": 2522
+        },
+        {
+          "cat": "tecnologia/parlantes",
+          "id": 2315,
+          "fq": "C:/443/602/2315/",
+          "path": "Tecnologia > Audio > Parlantes",
+          "url": "https://www.shopstar.pe/tecnologia/audio/parlantes",
+          "productos": 1471
+        },
+        {
+          "cat": "tecnologia/camaras",
+          "id": 669,
+          "fq": "C:/443/669/",
+          "path": "Tecnologia > Camaras",
+          "url": "https://www.shopstar.pe/tecnologia/camaras",
+          "productos": 3783
+        },
+        {
+          "cat": "tecnologia/videojuegos",
+          "id": 694,
+          "fq": "C:/443/694/",
+          "path": "Tecnologia > Videojuegos",
+          "url": "https://www.shopstar.pe/tecnologia/videojuegos",
+          "productos": 2160
+        },
+        {
+          "cat": "tecnologia/proyectores",
+          "id": 2248,
+          "fq": "C:/443/2248/",
+          "path": "Tecnologia > Proyectores",
+          "url": "https://www.shopstar.pe/tecnologia/proyectores",
+          "productos": 123
+        },
+        {
+          "cat": "electrodomesticos/termas",
+          "id": 583,
+          "fq": "C:/536/546/583/",
+          "path": "Hogar > Bano > Duchas electricas",
+          "url": "https://www.shopstar.pe/hogar/bano/duchas-electricas",
+          "productos": 78
+        }
+      ]
+    },
+    "wong": {
+      "host": "www.wong.pe",
+      "categorias": [
+        {
+          "cat": "computo/computadoras",
+          "id": 1000038,
+          "fq": "C:/1000144/1000025/1000038/",
+          "path": "Tecnología > Cómputo > All in One",
+          "url": "https://www.wong.pe/tecnologia/computo/all-in-one",
+          "productos": 0
+        },
+        {
+          "cat": "computo/laptops",
+          "id": 1000118,
+          "fq": "C:/1000144/1000025/1000118/",
+          "path": "Tecnología > Cómputo > Laptops",
+          "url": "https://www.wong.pe/tecnologia/computo/laptops",
+          "productos": 12
+        },
+        {
+          "cat": "tecnologia/tablets",
+          "id": 1000119,
+          "fq": "C:/1000144/1000025/1000119/",
+          "path": "Tecnología > Cómputo > Tablets",
+          "url": "https://www.wong.pe/tecnologia/computo/tablets",
+          "productos": 5
+        },
+        {
+          "cat": "computo/almacenamiento",
+          "id": 1001410,
+          "fq": "C:/1000144/1000025/1001410/",
+          "path": "Tecnología > Cómputo > Almacenamiento",
+          "url": "https://www.wong.pe/tecnologia/computo/almacenamiento",
+          "productos": 0
+        },
+        {
+          "cat": "tecnologia/parlantes",
+          "id": 1000044,
+          "fq": "C:/1000144/1000097/1000044/",
+          "path": "Tecnología > Audio > Parlantes",
+          "url": "https://www.wong.pe/tecnologia/audio/parlantes",
+          "productos": 3
+        },
+        {
+          "cat": "tecnologia/audifonos",
+          "id": 1000185,
+          "fq": "C:/1000144/1000097/1000185/",
+          "path": "Tecnología > Audio > Audífonos",
+          "url": "https://www.wong.pe/tecnologia/audio/audifonos",
+          "productos": 11
+        },
+        {
+          "cat": "tecnologia/televisores",
+          "id": 1000098,
+          "fq": "C:/1000144/1000098/",
+          "path": "Tecnología > Televisores",
+          "url": "https://www.wong.pe/tecnologia/televisores",
+          "productos": 30
+        },
+        {
+          "cat": "tecnologia/consolas",
+          "id": 1000049,
+          "fq": "C:/1000144/1000145/1000049/",
+          "path": "Tecnología > Zona Gamer > Consolas",
+          "url": "https://www.wong.pe/tecnologia/zona-gamer/consolas",
+          "productos": 0
+        },
+        {
+          "cat": "tecnologia/videojuegos",
+          "id": 1000052,
+          "fq": "C:/1000144/1000145/1000052/",
+          "path": "Tecnología > Zona Gamer > Videojuegos",
+          "url": "https://www.wong.pe/tecnologia/zona-gamer/videojuegos",
+          "productos": 13
+        },
+        {
+          "cat": "computo/teclados-mouse",
+          "id": 1001416,
+          "fq": "C:/1000144/1000145/1001416/",
+          "path": "Tecnología > Zona Gamer > Teclados y Mouse",
+          "url": "https://www.wong.pe/tecnologia/zona-gamer/teclados-y-mouse",
+          "productos": 0
+        },
+        {
+          "cat": "tecnologia/camaras",
+          "id": 1000146,
+          "fq": "C:/1000144/1000146/",
+          "path": "Tecnología > Cámaras",
+          "url": "https://www.wong.pe/tecnologia/camaras",
+          "productos": 0
+        },
+        {
+          "cat": "tecnologia/accesorios-celulares",
+          "id": 1000045,
+          "fq": "C:/1000144/1000230/1000045/",
+          "path": "Tecnología > Telefonía > Accesorios de Celulares",
+          "url": "https://www.wong.pe/tecnologia/telefonia/accesorios-de-celulares",
+          "productos": 7
+        },
+        {
+          "cat": "tecnologia/celulares",
+          "id": 1000231,
+          "fq": "C:/1000144/1000230/1000231/",
+          "path": "Tecnología > Telefonía > Celulares y Smartphones",
+          "url": "https://www.wong.pe/tecnologia/telefonia/celulares-y-smartphones",
+          "productos": 29
+        },
+        {
+          "cat": "electrodomesticos/climatizacion",
+          "id": 1000105,
+          "fq": "C:/1000003/1000095/1000105/",
+          "path": "Electrohogar > Climatización > Ventiladores",
+          "url": "https://www.wong.pe/electrohogar/climatizacion/ventiladores",
+          "productos": 5
+        },
+        {
+          "cat": "electrodomesticos/climatizacion",
+          "id": 1000635,
+          "fq": "C:/1000003/1000095/1000635/",
+          "path": "Electrohogar > Climatización > Deshumedecedores",
+          "url": "https://www.wong.pe/electrohogar/climatizacion/deshumedecedores",
+          "productos": 0
+        },
+        {
+          "cat": "electrodomesticos/climatizacion",
+          "id": 1000636,
+          "fq": "C:/1000003/1000095/1000636/",
+          "path": "Electrohogar > Climatización > Aire Acondicionado",
+          "url": "https://www.wong.pe/electrohogar/climatizacion/aire-acondicionado",
+          "productos": 0
+        },
+        {
+          "cat": "electrodomesticos/climatizacion",
+          "id": 1000681,
+          "fq": "C:/1000003/1000095/1000681/",
+          "path": "Electrohogar > Climatización > Estufas y Calefactores",
+          "url": "https://www.wong.pe/electrohogar/climatizacion/estufas-y-calefactores",
+          "productos": 1
+        },
+        {
+          "cat": "electrodomesticos/termas",
+          "id": 1001005,
+          "fq": "C:/1000003/1000095/1001005/",
+          "path": "Electrohogar > Climatización > Termas",
+          "url": "https://www.wong.pe/electrohogar/climatizacion/termas",
+          "productos": 0
+        },
+        {
+          "cat": "electrodomesticos/licuadoras",
+          "id": 1000005,
+          "fq": "C:/1000003/1000125/1000005/",
+          "path": "Electrohogar > Electrodomésticos > Licuadoras",
+          "url": "https://www.wong.pe/electrohogar/electrodomesticos/licuadoras",
+          "productos": 25
+        },
+        {
+          "cat": "electrodomesticos/pequenos-cocina",
+          "id": 1000006,
+          "fq": "C:/1000003/1000125/1000006/",
+          "path": "Electrohogar > Electrodomésticos > Ollas Arroceras",
+          "url": "https://www.wong.pe/electrohogar/electrodomesticos/ollas-arroceras",
+          "productos": 22
+        },
+        {
+          "cat": "electrodomesticos/planchas",
+          "id": 1000007,
+          "fq": "C:/1000003/1000125/1000007/",
+          "path": "Electrohogar > Electrodomésticos > Planchas de Ropa",
+          "url": "https://www.wong.pe/electrohogar/electrodomesticos/planchas-de-ropa",
+          "productos": 16
+        },
+        {
+          "cat": "electrodomesticos/pequenos-cocina",
+          "id": 1000008,
+          "fq": "C:/1000003/1000125/1000008/",
+          "path": "Electrohogar > Electrodomésticos > Hervidores",
+          "url": "https://www.wong.pe/electrohogar/electrodomesticos/hervidores",
+          "productos": 19
+        },
+        {
+          "cat": "electrodomesticos/licuadoras",
+          "id": 1000009,
+          "fq": "C:/1000003/1000125/1000009/",
+          "path": "Electrohogar > Electrodomésticos > Batidoras",
+          "url": "https://www.wong.pe/electrohogar/electrodomesticos/batidoras",
+          "productos": 9
+        },
+        {
+          "cat": "electrodomesticos/cafeteras",
+          "id": 1000011,
+          "fq": "C:/1000003/1000125/1000011/",
+          "path": "Electrohogar > Electrodomésticos > Cafeteras",
+          "url": "https://www.wong.pe/electrohogar/electrodomesticos/cafeteras",
+          "productos": 14
+        },
+        {
+          "cat": "electrodomesticos/hornos-electricos",
+          "id": 1000016,
+          "fq": "C:/1000003/1000125/1000016/",
+          "path": "Electrohogar > Electrodomésticos > Hornos Eléctricos",
+          "url": "https://www.wong.pe/electrohogar/electrodomesticos/hornos-electricos",
+          "productos": 5
+        },
+        {
+          "cat": "electrodomesticos/pequenos-cocina",
+          "id": 1001063,
+          "fq": "C:/1000003/1000125/1001063/",
+          "path": "Electrohogar > Electrodomésticos > Dispensadores de Agua",
+          "url": "https://www.wong.pe/electrohogar/electrodomesticos/dispensadores-de-agua",
+          "productos": 0
+        },
+        {
+          "cat": "electrodomesticos/freidoras-de-aire",
+          "id": 1001692,
+          "fq": "C:/1000003/1000125/1001692/",
+          "path": "Electrohogar > Electrodomésticos > Freidoras de Aire",
+          "url": "https://www.wong.pe/electrohogar/electrodomesticos/freidoras-de-aire",
+          "productos": 17
+        },
+        {
+          "cat": "electrodomesticos/cocinas",
+          "id": 1000022,
+          "fq": "C:/1000003/1000126/1000022/",
+          "path": "Electrohogar > Cocina > Cocinas de pie",
+          "url": "https://www.wong.pe/electrohogar/cocina/cocinas-de-pie",
+          "productos": 39
+        },
+        {
+          "cat": "electrodomesticos/microondas",
+          "id": 1000024,
+          "fq": "C:/1000003/1000126/1000024/",
+          "path": "Electrohogar > Cocina > Microondas",
+          "url": "https://www.wong.pe/electrohogar/cocina/microondas",
+          "productos": 22
+        },
+        {
+          "cat": "electrodomesticos/lavavajillas",
+          "id": 1001064,
+          "fq": "C:/1000003/1000126/1001064/",
+          "path": "Electrohogar > Cocina > Lavavajillas",
+          "url": "https://www.wong.pe/electrohogar/cocina/lavavajillas",
+          "productos": 0
+        },
+        {
+          "cat": "electrodomesticos/cocinas",
+          "id": 1001420,
+          "fq": "C:/1000003/1000126/1001420/",
+          "path": "Electrohogar > Cocina > Cocinas Empotrables",
+          "url": "https://www.wong.pe/electrohogar/cocina/cocinas-empotrables",
+          "productos": 0
+        },
+        {
+          "cat": "electrodomesticos/cocinas",
+          "id": 1001421,
+          "fq": "C:/1000003/1000126/1001421/",
+          "path": "Electrohogar > Cocina > Hornos Empotrables",
+          "url": "https://www.wong.pe/electrohogar/cocina/hornos-empotrables",
+          "productos": 1
+        },
+        {
+          "cat": "electrodomesticos/refrigeradoras",
+          "id": 1000020,
+          "fq": "C:/1000003/1000127/1000020/",
+          "path": "Electrohogar > Refrigeración > Refrigeradoras",
+          "url": "https://www.wong.pe/electrohogar/refrigeracion/refrigeradoras",
+          "productos": 38
+        },
+        {
+          "cat": "electrodomesticos/congeladoras-frigobares",
+          "id": 1000055,
+          "fq": "C:/1000003/1000127/1000055/",
+          "path": "Electrohogar > Refrigeración > Congeladoras",
+          "url": "https://www.wong.pe/electrohogar/refrigeracion/congeladoras",
+          "productos": 5
+        },
+        {
+          "cat": "electrodomesticos/congeladoras-frigobares",
+          "id": 1000958,
+          "fq": "C:/1000003/1000127/1000958/",
+          "path": "Electrohogar > Refrigeración > Visicoolers",
+          "url": "https://www.wong.pe/electrohogar/refrigeracion/visicoolers",
+          "productos": 0
+        },
+        {
+          "cat": "electrodomesticos/congeladoras-frigobares",
+          "id": 1001418,
+          "fq": "C:/1000003/1000127/1001418/",
+          "path": "Electrohogar > Refrigeración > Cavas de Vino",
+          "url": "https://www.wong.pe/electrohogar/refrigeracion/cavas-de-vino",
+          "productos": 0
+        },
+        {
+          "cat": "electrodomesticos/congeladoras-frigobares",
+          "id": 1001419,
+          "fq": "C:/1000003/1000127/1001419/",
+          "path": "Electrohogar > Refrigeración > Frigobares",
+          "url": "https://www.wong.pe/electrohogar/refrigeracion/frigobares",
+          "productos": 12
+        },
+        {
+          "cat": "electrodomesticos/lavadoras",
+          "id": 1613,
+          "fq": "C:/1000003/1000128/1613/",
+          "path": "Electrohogar > Lavado y Secado > Centros de Lavado",
+          "url": "https://www.wong.pe/electrohogar/lavado-y-secado/centros-de-lavado",
+          "productos": 4
+        },
+        {
+          "cat": "electrodomesticos/lavadoras",
+          "id": 1000021,
+          "fq": "C:/1000003/1000128/1000021/",
+          "path": "Electrohogar > Lavado y Secado > Lavadoras",
+          "url": "https://www.wong.pe/electrohogar/lavado-y-secado/lavadoras",
+          "productos": 37
+        },
+        {
+          "cat": "electrodomesticos/secadoras",
+          "id": 1000023,
+          "fq": "C:/1000003/1000128/1000023/",
+          "path": "Electrohogar > Lavado y Secado > Secadoras de Ropa",
+          "url": "https://www.wong.pe/electrohogar/lavado-y-secado/secadoras-de-ropa",
+          "productos": 1
+        },
+        {
+          "cat": "electrodomesticos/lavadoras",
+          "id": 1001059,
+          "fq": "C:/1000003/1000128/1001059/",
+          "path": "Electrohogar > Lavado y Secado > Lavasecas",
+          "url": "https://www.wong.pe/electrohogar/lavado-y-secado/lavasecas",
+          "productos": 4
+        }
+      ]
+    },
+    "metro": {
+      "host": "www.metro.pe",
+      "categorias": [
+        {
+          "cat": "electrodomesticos/climatizacion",
+          "id": 1000105,
+          "fq": "C:/1000003/1000095/1000105/",
+          "path": "Electrohogar > Climatización > Ventiladores",
+          "url": "https://www.metro.pe/electrohogar/climatizacion/ventiladores",
+          "productos": 5
+        },
+        {
+          "cat": "electrodomesticos/climatizacion",
+          "id": 1000635,
+          "fq": "C:/1000003/1000095/1000635/",
+          "path": "Electrohogar > Climatización > Deshumedecedores",
+          "url": "https://www.metro.pe/electrohogar/climatizacion/deshumedecedores",
+          "productos": 0
+        },
+        {
+          "cat": "electrodomesticos/climatizacion",
+          "id": 1000636,
+          "fq": "C:/1000003/1000095/1000636/",
+          "path": "Electrohogar > Climatización > Aire Acondicionado",
+          "url": "https://www.metro.pe/electrohogar/climatizacion/aire-acondicionado",
+          "productos": 0
+        },
+        {
+          "cat": "electrodomesticos/climatizacion",
+          "id": 1000681,
+          "fq": "C:/1000003/1000095/1000681/",
+          "path": "Electrohogar > Climatización > Estufas y Calefactores",
+          "url": "https://www.metro.pe/electrohogar/climatizacion/estufas-y-calefactores",
+          "productos": 1
+        },
+        {
+          "cat": "electrodomesticos/termas",
+          "id": 1001005,
+          "fq": "C:/1000003/1000095/1001005/",
+          "path": "Electrohogar > Climatización > Termas",
+          "url": "https://www.metro.pe/electrohogar/climatizacion/termas",
+          "productos": 0
+        },
+        {
+          "cat": "electrodomesticos/licuadoras",
+          "id": 1000005,
+          "fq": "C:/1000003/1000125/1000005/",
+          "path": "Electrohogar > Electrodomésticos > Licuadoras",
+          "url": "https://www.metro.pe/electrohogar/electrodomesticos/licuadoras",
+          "productos": 46
+        },
+        {
+          "cat": "electrodomesticos/pequenos-cocina",
+          "id": 1000006,
+          "fq": "C:/1000003/1000125/1000006/",
+          "path": "Electrohogar > Electrodomésticos > Ollas Arroceras",
+          "url": "https://www.metro.pe/electrohogar/electrodomesticos/ollas-arroceras",
+          "productos": 30
+        },
+        {
+          "cat": "electrodomesticos/planchas",
+          "id": 1000007,
+          "fq": "C:/1000003/1000125/1000007/",
+          "path": "Electrohogar > Electrodomésticos > Planchas de Ropa",
+          "url": "https://www.metro.pe/electrohogar/electrodomesticos/planchas-de-ropa",
+          "productos": 28
+        },
+        {
+          "cat": "electrodomesticos/pequenos-cocina",
+          "id": 1000008,
+          "fq": "C:/1000003/1000125/1000008/",
+          "path": "Electrohogar > Electrodomésticos > Hervidores",
+          "url": "https://www.metro.pe/electrohogar/electrodomesticos/hervidores",
+          "productos": 27
+        },
+        {
+          "cat": "electrodomesticos/licuadoras",
+          "id": 1000009,
+          "fq": "C:/1000003/1000125/1000009/",
+          "path": "Electrohogar > Electrodomésticos > Batidoras",
+          "url": "https://www.metro.pe/electrohogar/electrodomesticos/batidoras",
+          "productos": 17
+        },
+        {
+          "cat": "electrodomesticos/cafeteras",
+          "id": 1000011,
+          "fq": "C:/1000003/1000125/1000011/",
+          "path": "Electrohogar > Electrodomésticos > Cafeteras",
+          "url": "https://www.metro.pe/electrohogar/electrodomesticos/cafeteras",
+          "productos": 19
+        },
+        {
+          "cat": "electrodomesticos/hornos-electricos",
+          "id": 1000016,
+          "fq": "C:/1000003/1000125/1000016/",
+          "path": "Electrohogar > Electrodomésticos > Hornos Eléctricos",
+          "url": "https://www.metro.pe/electrohogar/electrodomesticos/hornos-electricos",
+          "productos": 11
+        },
+        {
+          "cat": "electrodomesticos/pequenos-cocina",
+          "id": 1001063,
+          "fq": "C:/1000003/1000125/1001063/",
+          "path": "Electrohogar > Electrodomésticos > Dispensadores de Agua",
+          "url": "https://www.metro.pe/electrohogar/electrodomesticos/dispensadores-de-agua",
+          "productos": 0
+        },
+        {
+          "cat": "electrodomesticos/freidoras-de-aire",
+          "id": 1001692,
+          "fq": "C:/1000003/1000125/1001692/",
+          "path": "Electrohogar > Electrodomésticos > Freidoras de Aire",
+          "url": "https://www.metro.pe/electrohogar/electrodomesticos/freidoras-de-aire",
+          "productos": 22
+        },
+        {
+          "cat": "electrodomesticos/cocinas",
+          "id": 1000022,
+          "fq": "C:/1000003/1000126/1000022/",
+          "path": "Electrohogar > Cocina > Cocinas de pie",
+          "url": "https://www.metro.pe/electrohogar/cocina/cocinas-de-pie",
+          "productos": 41
+        },
+        {
+          "cat": "electrodomesticos/microondas",
+          "id": 1000024,
+          "fq": "C:/1000003/1000126/1000024/",
+          "path": "Electrohogar > Cocina > Microondas",
+          "url": "https://www.metro.pe/electrohogar/cocina/microondas",
+          "productos": 22
+        },
+        {
+          "cat": "electrodomesticos/lavavajillas",
+          "id": 1001064,
+          "fq": "C:/1000003/1000126/1001064/",
+          "path": "Electrohogar > Cocina > Lavavajillas",
+          "url": "https://www.metro.pe/electrohogar/cocina/lavavajillas",
+          "productos": 0
+        },
+        {
+          "cat": "electrodomesticos/cocinas",
+          "id": 1001420,
+          "fq": "C:/1000003/1000126/1001420/",
+          "path": "Electrohogar > Cocina > Cocinas Empotrables",
+          "url": "https://www.metro.pe/electrohogar/cocina/cocinas-empotrables",
+          "productos": 0
+        },
+        {
+          "cat": "electrodomesticos/cocinas",
+          "id": 1001421,
+          "fq": "C:/1000003/1000126/1001421/",
+          "path": "Electrohogar > Cocina > Hornos Empotrables",
+          "url": "https://www.metro.pe/electrohogar/cocina/hornos-empotrables",
+          "productos": 1
+        },
+        {
+          "cat": "electrodomesticos/refrigeradoras",
+          "id": 1000020,
+          "fq": "C:/1000003/1000127/1000020/",
+          "path": "Electrohogar > Refrigeración > Refrigeradoras",
+          "url": "https://www.metro.pe/electrohogar/refrigeracion/refrigeradoras",
+          "productos": 37
+        },
+        {
+          "cat": "electrodomesticos/congeladoras-frigobares",
+          "id": 1000055,
+          "fq": "C:/1000003/1000127/1000055/",
+          "path": "Electrohogar > Refrigeración > Congeladoras",
+          "url": "https://www.metro.pe/electrohogar/refrigeracion/congeladoras",
+          "productos": 6
+        },
+        {
+          "cat": "electrodomesticos/congeladoras-frigobares",
+          "id": 1000958,
+          "fq": "C:/1000003/1000127/1000958/",
+          "path": "Electrohogar > Refrigeración > Visicoolers",
+          "url": "https://www.metro.pe/electrohogar/refrigeracion/visicoolers",
+          "productos": 0
+        },
+        {
+          "cat": "electrodomesticos/congeladoras-frigobares",
+          "id": 1001418,
+          "fq": "C:/1000003/1000127/1001418/",
+          "path": "Electrohogar > Refrigeración > Cavas de Vino",
+          "url": "https://www.metro.pe/electrohogar/refrigeracion/cavas-de-vino",
+          "productos": 0
+        },
+        {
+          "cat": "electrodomesticos/congeladoras-frigobares",
+          "id": 1001419,
+          "fq": "C:/1000003/1000127/1001419/",
+          "path": "Electrohogar > Refrigeración > Frigobares",
+          "url": "https://www.metro.pe/electrohogar/refrigeracion/frigobares",
+          "productos": 12
+        },
+        {
+          "cat": "electrodomesticos/lavadoras",
+          "id": 1613,
+          "fq": "C:/1000003/1000128/1613/",
+          "path": "Electrohogar > Lavado y Secado > Centros de Lavado",
+          "url": "https://www.metro.pe/electrohogar/lavado-y-secado/centros-de-lavado",
+          "productos": 4
+        },
+        {
+          "cat": "electrodomesticos/lavadoras",
+          "id": 1000021,
+          "fq": "C:/1000003/1000128/1000021/",
+          "path": "Electrohogar > Lavado y Secado > Lavadoras",
+          "url": "https://www.metro.pe/electrohogar/lavado-y-secado/lavadoras",
+          "productos": 37
+        },
+        {
+          "cat": "electrodomesticos/secadoras",
+          "id": 1000023,
+          "fq": "C:/1000003/1000128/1000023/",
+          "path": "Electrohogar > Lavado y Secado > Secadoras de Ropa",
+          "url": "https://www.metro.pe/electrohogar/lavado-y-secado/secadoras-de-ropa",
+          "productos": 1
+        },
+        {
+          "cat": "electrodomesticos/lavadoras",
+          "id": 1001059,
+          "fq": "C:/1000003/1000128/1001059/",
+          "path": "Electrohogar > Lavado y Secado > Lavasecas",
+          "url": "https://www.metro.pe/electrohogar/lavado-y-secado/lavasecas",
+          "productos": 4
+        },
+        {
+          "cat": "computo/computadoras",
+          "id": 1000038,
+          "fq": "C:/1000144/1000025/1000038/",
+          "path": "Tecnología > Cómputo > All in One",
+          "url": "https://www.metro.pe/tecnologia/computo/all-in-one",
+          "productos": 0
+        },
+        {
+          "cat": "computo/laptops",
+          "id": 1000118,
+          "fq": "C:/1000144/1000025/1000118/",
+          "path": "Tecnología > Cómputo > Laptops",
+          "url": "https://www.metro.pe/tecnologia/computo/laptops",
+          "productos": 14
+        },
+        {
+          "cat": "tecnologia/tablets",
+          "id": 1000119,
+          "fq": "C:/1000144/1000025/1000119/",
+          "path": "Tecnología > Cómputo > Tablets",
+          "url": "https://www.metro.pe/tecnologia/computo/tablets",
+          "productos": 3
+        },
+        {
+          "cat": "computo/almacenamiento",
+          "id": 1001410,
+          "fq": "C:/1000144/1000025/1001410/",
+          "path": "Tecnología > Cómputo > Almacenamiento",
+          "url": "https://www.metro.pe/tecnologia/computo/almacenamiento",
+          "productos": 6
+        },
+        {
+          "cat": "tecnologia/parlantes",
+          "id": 1000044,
+          "fq": "C:/1000144/1000097/1000044/",
+          "path": "Tecnología > Audio > Parlantes",
+          "url": "https://www.metro.pe/tecnologia/audio/parlantes",
+          "productos": 4
+        },
+        {
+          "cat": "tecnologia/audifonos",
+          "id": 1000185,
+          "fq": "C:/1000144/1000097/1000185/",
+          "path": "Tecnología > Audio > Audífonos",
+          "url": "https://www.metro.pe/tecnologia/audio/audifonos",
+          "productos": 12
+        },
+        {
+          "cat": "tecnologia/televisores",
+          "id": 1000098,
+          "fq": "C:/1000144/1000098/",
+          "path": "Tecnología > Televisores",
+          "url": "https://www.metro.pe/tecnologia/televisores",
+          "productos": 32
+        },
+        {
+          "cat": "tecnologia/consolas",
+          "id": 1000049,
+          "fq": "C:/1000144/1000145/1000049/",
+          "path": "Tecnología > Zona Gamer > Consolas",
+          "url": "https://www.metro.pe/tecnologia/zona-gamer/consolas",
+          "productos": 0
+        },
+        {
+          "cat": "tecnologia/videojuegos",
+          "id": 1000052,
+          "fq": "C:/1000144/1000145/1000052/",
+          "path": "Tecnología > Zona Gamer > Videojuegos",
+          "url": "https://www.metro.pe/tecnologia/zona-gamer/videojuegos",
+          "productos": 18
+        },
+        {
+          "cat": "computo/teclados-mouse",
+          "id": 1001416,
+          "fq": "C:/1000144/1000145/1001416/",
+          "path": "Tecnología > Zona Gamer > Teclados y Mouse",
+          "url": "https://www.metro.pe/tecnologia/zona-gamer/teclados-y-mouse",
+          "productos": 0
+        },
+        {
+          "cat": "tecnologia/camaras",
+          "id": 1000146,
+          "fq": "C:/1000144/1000146/",
+          "path": "Tecnología > Cámaras",
+          "url": "https://www.metro.pe/tecnologia/camaras",
+          "productos": 0
+        },
+        {
+          "cat": "tecnologia/accesorios-celulares",
+          "id": 1000045,
+          "fq": "C:/1000144/1000230/1000045/",
+          "path": "Tecnología > Telefonía > Accesorios de Celulares",
+          "url": "https://www.metro.pe/tecnologia/telefonia/accesorios-de-celulares",
+          "productos": 8
+        },
+        {
+          "cat": "tecnologia/celulares",
+          "id": 1000231,
+          "fq": "C:/1000144/1000230/1000231/",
+          "path": "Tecnología > Telefonía > Celulares y Smartphones",
+          "url": "https://www.metro.pe/tecnologia/telefonia/celulares-y-smartphones",
+          "productos": 34
+        }
+      ]
+    },
+    "carsa": {
+      "host": "www.carsa.pe",
+      "categorias": [
+        {
+          "cat": "electrodomesticos/aspiradoras",
+          "id": 30325,
+          "fq": "C:/10008/30119/30325/",
+          "path": "Hogar > Equipos y accesorios de limpieza > Hidrolavadora",
+          "url": "https://www.carsa.pe/hogar/equipos-y-accesorios-de-limpieza/hidrolavadora",
+          "productos": 3
+        },
+        {
+          "cat": "tecnologia/televisores",
+          "id": 20001,
+          "fq": "C:/10001/20001/",
+          "path": "Tecnologia > Televisores",
+          "url": "https://www.carsa.pe/tecnologia/televisores",
+          "productos": 105
+        },
+        {
+          "cat": "tecnologia/parlantes",
+          "id": 30009,
+          "fq": "C:/10001/20002/30009/",
+          "path": "Tecnologia > Audio > Parlantes",
+          "url": "https://www.carsa.pe/tecnologia/audio/parlantes",
+          "productos": 129
+        },
+        {
+          "cat": "tecnologia/audifonos",
+          "id": 30012,
+          "fq": "C:/10001/20002/30012/",
+          "path": "Tecnologia > Audio > Audifonos",
+          "url": "https://www.carsa.pe/tecnologia/audio/audifonos",
+          "productos": 156
+        },
+        {
+          "cat": "computo/laptops",
+          "id": 30013,
+          "fq": "C:/10001/20003/30013/",
+          "path": "Tecnologia > Computo > Laptops",
+          "url": "https://www.carsa.pe/tecnologia/computo/laptops",
+          "productos": 119
+        },
+        {
+          "cat": "computo/computadoras",
+          "id": 30014,
+          "fq": "C:/10001/20003/30014/",
+          "path": "Tecnologia > Computo > Computadoras de escritorio",
+          "url": "https://www.carsa.pe/tecnologia/computo/computadoras-de-escritorio",
+          "productos": 32
+        },
+        {
+          "cat": "computo/computadoras",
+          "id": 30015,
+          "fq": "C:/10001/20003/30015/",
+          "path": "Tecnologia > Computo > All in one",
+          "url": "https://www.carsa.pe/tecnologia/computo/all-in-one",
+          "productos": 4
+        },
+        {
+          "cat": "tecnologia/tablets",
+          "id": 30016,
+          "fq": "C:/10001/20003/30016/",
+          "path": "Tecnologia > Computo > Tablets",
+          "url": "https://www.carsa.pe/tecnologia/computo/tablets",
+          "productos": 63
+        },
+        {
+          "cat": "computo/monitores",
+          "id": 30017,
+          "fq": "C:/10001/20003/30017/",
+          "path": "Tecnologia > Computo > Monitores",
+          "url": "https://www.carsa.pe/tecnologia/computo/monitores",
+          "productos": 12
+        },
+        {
+          "cat": "computo/componentes",
+          "id": 30252,
+          "fq": "C:/10001/20003/30252/",
+          "path": "Tecnologia > Computo > Componentes",
+          "url": "https://www.carsa.pe/tecnologia/computo/componentes",
+          "productos": 11
+        },
+        {
+          "cat": "computo/redes",
+          "id": 30277,
+          "fq": "C:/10001/20003/30277/",
+          "path": "Tecnologia > Computo > Conectividad",
+          "url": "https://www.carsa.pe/tecnologia/computo/conectividad",
+          "productos": 14
+        },
+        {
+          "cat": "tecnologia/celulares",
+          "id": 30020,
+          "fq": "C:/10001/20004/30020/",
+          "path": "Tecnologia > Telefonia > Celulares",
+          "url": "https://www.carsa.pe/tecnologia/telefonia/celulares",
+          "productos": 344
+        },
+        {
+          "cat": "tecnologia/smartwatch",
+          "id": 30021,
+          "fq": "C:/10001/20004/30021/",
+          "path": "Tecnologia > Telefonia > Smartwatches",
+          "url": "https://www.carsa.pe/tecnologia/telefonia/smartwatches",
+          "productos": 19
+        },
+        {
+          "cat": "tecnologia/accesorios-celulares",
+          "id": 30137,
+          "fq": "C:/10001/20004/30137/",
+          "path": "Tecnologia > Telefonia > Accesorios de celulares",
+          "url": "https://www.carsa.pe/tecnologia/telefonia/accesorios-de-celulares",
+          "productos": 74
+        },
+        {
+          "cat": "computo/laptops",
+          "id": 30142,
+          "fq": "C:/10001/30140/30142/",
+          "path": "Tecnologia > Gaming > Laptops Gamer",
+          "url": "https://www.carsa.pe/tecnologia/gaming/laptops-gamer",
+          "productos": 15
+        },
+        {
+          "cat": "tecnologia/consolas",
+          "id": 30143,
+          "fq": "C:/10001/30140/30143/",
+          "path": "Tecnologia > Gaming > Consolas",
+          "url": "https://www.carsa.pe/tecnologia/gaming/consolas",
+          "productos": 16
+        },
+        {
+          "cat": "tecnologia/proyectores",
+          "id": 30200,
+          "fq": "C:/10001/30200/",
+          "path": "Tecnologia > Proyectores",
+          "url": "https://www.carsa.pe/tecnologia/proyectores",
+          "productos": 10
+        },
+        {
+          "cat": "tecnologia/camaras",
+          "id": 30226,
+          "fq": "C:/10001/30226/",
+          "path": "Tecnologia > Fotografía",
+          "url": "https://www.carsa.pe/tecnologia/fotografia",
+          "productos": 210
+        },
+        {
+          "cat": "tecnologia/camaras",
+          "id": 30299,
+          "fq": "C:/10001/30299/",
+          "path": "Tecnologia > Cámara de acción y drones",
+          "url": "https://www.carsa.pe/tecnologia/camara-de-accion-y-drones",
+          "productos": 5
+        },
+        {
+          "cat": "electrodomesticos/refrigeradoras",
+          "id": 30022,
+          "fq": "C:/10002/20005/30022/",
+          "path": "Electrohogar > Refrigeracion > Refrigeradoras",
+          "url": "https://www.carsa.pe/electrohogar/refrigeracion/refrigeradoras",
+          "productos": 68
+        },
+        {
+          "cat": "electrodomesticos/congeladoras-frigobares",
+          "id": 30023,
+          "fq": "C:/10002/20005/30023/",
+          "path": "Electrohogar > Refrigeracion > Congeladoras",
+          "url": "https://www.carsa.pe/electrohogar/refrigeracion/congeladoras",
+          "productos": 42
+        },
+        {
+          "cat": "electrodomesticos/congeladoras-frigobares",
+          "id": 30024,
+          "fq": "C:/10002/20005/30024/",
+          "path": "Electrohogar > Refrigeracion > Frigobares",
+          "url": "https://www.carsa.pe/electrohogar/refrigeracion/frigobares",
+          "productos": 15
+        },
+        {
+          "cat": "electrodomesticos/congeladoras-frigobares",
+          "id": 30025,
+          "fq": "C:/10002/20005/30025/",
+          "path": "Electrohogar > Refrigeracion > Exhibidoras y Vitrinas",
+          "url": "https://www.carsa.pe/electrohogar/refrigeracion/exhibidoras-y-vitrinas",
+          "productos": 8
+        },
+        {
+          "cat": "electrodomesticos/congeladoras-frigobares",
+          "id": 30118,
+          "fq": "C:/10002/20005/30118/",
+          "path": "Electrohogar > Refrigeracion > Vineras",
+          "url": "https://www.carsa.pe/electrohogar/refrigeracion/vineras",
+          "productos": 8
+        },
+        {
+          "cat": "electrodomesticos/cocinas",
+          "id": 30026,
+          "fq": "C:/10002/20006/30026/",
+          "path": "Electrohogar > Cocina > Cocinas a gas",
+          "url": "https://www.carsa.pe/electrohogar/cocina/cocinas-a-gas",
+          "productos": 85
+        },
+        {
+          "cat": "electrodomesticos/cocinas",
+          "id": 30028,
+          "fq": "C:/10002/20006/30028/",
+          "path": "Electrohogar > Cocina > Encimeras",
+          "url": "https://www.carsa.pe/electrohogar/cocina/encimeras",
+          "productos": 61
+        },
+        {
+          "cat": "electrodomesticos/microondas",
+          "id": 30029,
+          "fq": "C:/10002/20006/30029/",
+          "path": "Electrohogar > Cocina > Hornos Microondas",
+          "url": "https://www.carsa.pe/electrohogar/cocina/hornos-microondas",
+          "productos": 38
+        },
+        {
+          "cat": "electrodomesticos/cocinas",
+          "id": 30030,
+          "fq": "C:/10002/20006/30030/",
+          "path": "Electrohogar > Cocina > Hornos Empotrables",
+          "url": "https://www.carsa.pe/electrohogar/cocina/hornos-empotrables",
+          "productos": 9
+        },
+        {
+          "cat": "electrodomesticos/hornos-electricos",
+          "id": 30031,
+          "fq": "C:/10002/20006/30031/",
+          "path": "Electrohogar > Cocina > Hornos Electricos",
+          "url": "https://www.carsa.pe/electrohogar/cocina/hornos-electricos",
+          "productos": 4
+        },
+        {
+          "cat": "electrodomesticos/lavavajillas",
+          "id": 30147,
+          "fq": "C:/10002/20006/30147/",
+          "path": "Electrohogar > Cocina > Lavavajillas",
+          "url": "https://www.carsa.pe/electrohogar/cocina/lavavajillas",
+          "productos": 5
+        },
+        {
+          "cat": "electrodomesticos/lavadoras",
+          "id": 30033,
+          "fq": "C:/10002/20007/30033/",
+          "path": "Electrohogar > Lavado > Lavadoras",
+          "url": "https://www.carsa.pe/electrohogar/lavado/lavadoras",
+          "productos": 56
+        },
+        {
+          "cat": "electrodomesticos/secadoras",
+          "id": 30034,
+          "fq": "C:/10002/20007/30034/",
+          "path": "Electrohogar > Lavado > Secadoras",
+          "url": "https://www.carsa.pe/electrohogar/lavado/secadoras",
+          "productos": 4
+        },
+        {
+          "cat": "electrodomesticos/lavadoras",
+          "id": 30035,
+          "fq": "C:/10002/20007/30035/",
+          "path": "Electrohogar > Lavado > Lavasecas",
+          "url": "https://www.carsa.pe/electrohogar/lavado/lavasecas",
+          "productos": 10
+        },
+        {
+          "cat": "electrodomesticos/lavadoras",
+          "id": 30036,
+          "fq": "C:/10002/20007/30036/",
+          "path": "Electrohogar > Lavado > Centros de Lavado",
+          "url": "https://www.carsa.pe/electrohogar/lavado/centros-de-lavado",
+          "productos": 5
+        },
+        {
+          "cat": "electrodomesticos/climatizacion",
+          "id": 30039,
+          "fq": "C:/10002/20009/30039/",
+          "path": "Electrohogar > Climatizacion > Ventiladores",
+          "url": "https://www.carsa.pe/electrohogar/climatizacion/ventiladores",
+          "productos": 12
+        },
+        {
+          "cat": "electrodomesticos/climatizacion",
+          "id": 30040,
+          "fq": "C:/10002/20009/30040/",
+          "path": "Electrohogar > Climatizacion > Aires acondicionados",
+          "url": "https://www.carsa.pe/electrohogar/climatizacion/aires-acondicionados",
+          "productos": 2
+        },
+        {
+          "cat": "electrodomesticos/termas",
+          "id": 30041,
+          "fq": "C:/10002/20009/30041/",
+          "path": "Electrohogar > Climatizacion > Termas y calentadores",
+          "url": "https://www.carsa.pe/electrohogar/climatizacion/termas-y-calentadores",
+          "productos": 79
+        },
+        {
+          "cat": "electrodomesticos/climatizacion",
+          "id": 30237,
+          "fq": "C:/10002/20009/30237/",
+          "path": "Electrohogar > Climatizacion > Purificador de aire",
+          "url": "https://www.carsa.pe/electrohogar/climatizacion/purificador-de-aire",
+          "productos": 0
+        },
+        {
+          "cat": "electrodomesticos/climatizacion",
+          "id": 30238,
+          "fq": "C:/10002/20009/30238/",
+          "path": "Electrohogar > Climatizacion > Estufa y calefacción",
+          "url": "https://www.carsa.pe/electrohogar/climatizacion/estufa-y-calefaccion",
+          "productos": 19
+        },
+        {
+          "cat": "electrodomesticos/licuadoras",
+          "id": 30043,
+          "fq": "C:/10002/20010/30043/",
+          "path": "Electrohogar > Electrodomesticos > Licuadoras",
+          "url": "https://www.carsa.pe/electrohogar/electrodomesticos/licuadoras",
+          "productos": 71
+        },
+        {
+          "cat": "electrodomesticos/planchas",
+          "id": 30044,
+          "fq": "C:/10002/20010/30044/",
+          "path": "Electrohogar > Electrodomesticos > Planchas",
+          "url": "https://www.carsa.pe/electrohogar/electrodomesticos/planchas",
+          "productos": 40
+        },
+        {
+          "cat": "electrodomesticos/freidoras-de-aire",
+          "id": 30045,
+          "fq": "C:/10002/20010/30045/",
+          "path": "Electrohogar > Electrodomesticos > Freidoras de aire",
+          "url": "https://www.carsa.pe/electrohogar/electrodomesticos/freidoras-de-aire",
+          "productos": 26
+        },
+        {
+          "cat": "electrodomesticos/pequenos-cocina",
+          "id": 30046,
+          "fq": "C:/10002/20010/30046/",
+          "path": "Electrohogar > Electrodomesticos > Ollas arroceras",
+          "url": "https://www.carsa.pe/electrohogar/electrodomesticos/ollas-arroceras",
+          "productos": 21
+        },
+        {
+          "cat": "electrodomesticos/licuadoras",
+          "id": 30047,
+          "fq": "C:/10002/20010/30047/",
+          "path": "Electrohogar > Electrodomesticos > Batidoras",
+          "url": "https://www.carsa.pe/electrohogar/electrodomesticos/batidoras",
+          "productos": 12
+        },
+        {
+          "cat": "computo/laptops",
+          "id": 20018,
+          "fq": "C:/10006/20018/",
+          "path": "Zona Gamer > Laptops Gamer",
+          "url": "https://www.carsa.pe/zona-gamer/laptops-gamer",
+          "productos": 3
+        },
+        {
+          "cat": "computo/monitores",
+          "id": 20019,
+          "fq": "C:/10006/20019/",
+          "path": "Zona Gamer > Monitores Gamer",
+          "url": "https://www.carsa.pe/zona-gamer/monitores-gamer",
+          "productos": 0
+        },
+        {
+          "cat": "tecnologia/consolas",
+          "id": 20021,
+          "fq": "C:/10006/20021/",
+          "path": "Zona Gamer > Consolas",
+          "url": "https://www.carsa.pe/zona-gamer/consolas",
+          "productos": 1
+        },
+        {
+          "cat": "tecnologia/audifonos",
+          "id": 30089,
+          "fq": "C:/10006/20022/30089/",
+          "path": "Zona Gamer > Accesorios gamer > Audifonos Gamer",
+          "url": "https://www.carsa.pe/zona-gamer/accesorios-gamer/audifonos-gamer",
+          "productos": 19
+        },
+        {
+          "cat": "computo/teclados-mouse",
+          "id": 30090,
+          "fq": "C:/10006/20022/30090/",
+          "path": "Zona Gamer > Accesorios gamer > Mouses Gamer",
+          "url": "https://www.carsa.pe/zona-gamer/accesorios-gamer/mouses-gamer",
+          "productos": 5
+        },
+        {
+          "cat": "computo/teclados-mouse",
+          "id": 30091,
+          "fq": "C:/10006/20022/30091/",
+          "path": "Zona Gamer > Accesorios gamer > Teclados Gamer",
+          "url": "https://www.carsa.pe/zona-gamer/accesorios-gamer/teclados-gamer",
+          "productos": 5
+        }
+      ]
+    }
+  },
+  "manual": {
+    "agregar": {},
+    "quitar": {}
+  }
+}

@@ -183,6 +183,29 @@ async function api(req, res, u) {
     }
   }
 
+  // Recorrido diario del catálogo por categorías (engine/catalogo.js). Lo llama la tarea programada
+  // de Vercel (vercel.json → schedules) con «Authorization: Bearer CRON_SECRET»; cada llamada
+  // trabaja unos minutos y deja el resto para la siguiente. ?estado=1 solo informa el avance.
+  if (p === '/api/cron/catalogo') {
+    const secret = process.env.CRON_SECRET || '';
+    const given = String(req.headers.authorization || '');
+    const ok = secret
+      ? given.length === secret.length + 7 && crypto.timingSafeEqual(Buffer.from(given), Buffer.from('Bearer ' + secret))
+      : isLocal(req);
+    if (!ok) return send(res, 401, { error: 'No autorizado' });
+    const catalogo = require('./engine/catalogo');
+    try {
+      if (u.searchParams.get('estado')) return send(res, 200, await catalogo.status(), { 'Cache-Control': 'no-store' });
+      const budgetMs = Math.min(Number(u.searchParams.get('ms')) || 240000, 270000);
+      const r = await catalogo.crawl({ budgetMs, force: u.searchParams.get('forzar') === '1', log: (m) => console.log('[catalogo]', m) });
+      console.log('[catalogo]', JSON.stringify(r));
+      return send(res, 200, r, { 'Cache-Control': 'no-store' });
+    } catch (e) {
+      console.error('[catalogo]', e);
+      return send(res, 500, { error: String(e.message || e).slice(0, 200) });
+    }
+  }
+
   // Productos monitoreados: una lista por cuenta. Monitorear exige iniciar sesión cuando las cuentas
   // están disponibles; sin sesión la lista se ve vacía y agregar responde 401 (la página pide entrar
   // con Google). Si el inicio de sesión no está configurado (desarrollo local), se usa el visitante.

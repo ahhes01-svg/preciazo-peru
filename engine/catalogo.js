@@ -1,0 +1,290 @@
+// Catálogo precargado por categorías (como Knasta): cada día se recorren las categorías de las
+// tiendas VTEX asignadas en config/categorias-tiendas.json y se guarda cada producto con su precio.
+//
+// - pz_catalogo: un registro por producto y tienda, con el último precio visto.
+// - pz_precios:  historial; se agrega un registro solo cuando el precio cambia (uno por día como
+//                máximo), así el historial ocupa poco y se puede reconstruir día a día.
+// - pz_crawl:    estado del recorrido del día (cola de tareas), para seguir en la siguiente
+//                ejecución: cada ejecución trabaja unos minutos y guarda dónde quedó.
+//
+// Solo se guardan productos con precio y stock (las tiendas listan miles de agotados con S/ 0).
+// Se muestra la tienda, no el vendedor: quien vende dentro de la tienda lo ve el usuario al comprar.
+
+const path = require('path');
+const { politeFetch } = require('./sources/http');
+const { sql: neonSql, connectionString } = require('./db');
+
+const MAPA_FILE = path.join(__dirname, '..', 'config', 'categorias-tiendas.json');
+const PAGE = 50;                 // máximo de productos por consulta en VTEX
+const MAX_OFFSET = 2500;         // VTEX no pagina más allá de 2500
+const SPLIT_OVER = 1000;         // y falla seguido en páginas profundas: con más de 1000 se divide por precio
+const PRICE_MIN = 1;             // S/ 0 = agotado o sin precio
+const PRICE_MAX = 200000;
+const START_HOUR = 2;            // hora de Lima a partir de la cual empieza el recorrido del día
+const STATE_KEY = 'catalogo';
+
+let sqlImpl = neonSql;
+function setSql(fn) { sqlImpl = fn; schemaReady = null; }   // pruebas locales
+const sql = (q, p) => sqlImpl(q, p);
+
+// ───────────── fechas en hora de Lima ─────────────
+function limaParts(d = new Date()) {
+  const f = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hour12: false });
+  const p = Object.fromEntries(f.formatToParts(d).map((x) => [x.type, x.value]));
+  return { day: `${p.year}-${p.month}-${p.day}`, hour: Number(p.hour) % 24 };
+}
+
+// ───────────── base de datos ─────────────
+let schemaReady = null;
+function ensureSchema() {
+  if (!schemaReady) {
+    schemaReady = (async () => {
+      await sql(`CREATE TABLE IF NOT EXISTS pz_catalogo (
+        store text NOT NULL,
+        pid text NOT NULL,
+        cat text NOT NULL,
+        name text NOT NULL,
+        brand text,
+        image text,
+        url text NOT NULL,
+        price numeric(12,2) NOT NULL,
+        list_price numeric(12,2),
+        first_seen timestamptz NOT NULL DEFAULT now(),
+        seen_at timestamptz NOT NULL DEFAULT now(),
+        changed_at timestamptz NOT NULL DEFAULT now(),
+        PRIMARY KEY (store, pid)
+      )`);
+      await sql('CREATE INDEX IF NOT EXISTS pz_catalogo_cat ON pz_catalogo (cat, seen_at)');
+      await sql(`CREATE TABLE IF NOT EXISTS pz_precios (
+        store text NOT NULL,
+        pid text NOT NULL,
+        day date NOT NULL,
+        price numeric(12,2) NOT NULL,
+        list_price numeric(12,2),
+        PRIMARY KEY (store, pid, day)
+      )`);
+      await sql(`CREATE TABLE IF NOT EXISTS pz_crawl (
+        key text PRIMARY KEY,
+        data jsonb NOT NULL,
+        updated_at timestamptz NOT NULL DEFAULT now()
+      )`);
+    })().catch((e) => { schemaReady = null; throw e; });
+  }
+  return schemaReady;
+}
+
+async function loadState() {
+  const rows = await sql('SELECT data::text FROM pz_crawl WHERE key = $1', [STATE_KEY]);
+  return rows.length ? JSON.parse(rows[0][0]) : null;
+}
+async function saveState(state) {
+  await sql(`INSERT INTO pz_crawl (key, data, updated_at) VALUES ($1, $2::jsonb, now())
+             ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`, [STATE_KEY, JSON.stringify(state)]);
+}
+
+// Guarda una página de productos; agrega historial solo si el precio cambió o es nuevo.
+async function saveProducts(rows, day) {
+  if (!rows.length) return 0;
+  const r = await sql(`
+    WITH incoming AS (
+      SELECT * FROM jsonb_to_recordset($1::jsonb)
+        AS t(store text, pid text, cat text, name text, brand text, image text, url text, price numeric, list_price numeric)
+    ), prev AS (
+      SELECT c.store, c.pid, c.price, c.list_price FROM pz_catalogo c
+      JOIN incoming i ON i.store = c.store AND i.pid = c.pid
+    ), up AS (
+      INSERT INTO pz_catalogo AS c (store, pid, cat, name, brand, image, url, price, list_price)
+      SELECT store, pid, cat, name, brand, image, url, price, list_price FROM incoming
+      ON CONFLICT (store, pid) DO UPDATE SET
+        cat = EXCLUDED.cat, name = EXCLUDED.name, brand = EXCLUDED.brand, image = EXCLUDED.image,
+        url = EXCLUDED.url, price = EXCLUDED.price, list_price = EXCLUDED.list_price, seen_at = now(),
+        changed_at = CASE WHEN c.price IS DISTINCT FROM EXCLUDED.price THEN now() ELSE c.changed_at END
+      RETURNING 1
+    ), hist AS (
+      INSERT INTO pz_precios (store, pid, day, price, list_price)
+      SELECT i.store, i.pid, $2::date, i.price, i.list_price FROM incoming i
+      LEFT JOIN prev p ON p.store = i.store AND p.pid = i.pid
+      WHERE p.pid IS NULL OR p.price IS DISTINCT FROM i.price OR p.list_price IS DISTINCT FROM i.list_price
+      ON CONFLICT (store, pid, day) DO UPDATE SET price = EXCLUDED.price, list_price = EXCLUDED.list_price
+      RETURNING 1
+    )
+    SELECT (SELECT count(*) FROM up), (SELECT count(*) FROM hist)`, [JSON.stringify(rows), day]);
+  return Number(r[0]?.[1] || 0);
+}
+
+// ───────────── lectura de la tienda ─────────────
+function absoluteUrl(link, host) {
+  try { return new URL(link, `https://${host}`).toString(); } catch { return null; }
+}
+
+// Un producto VTEX → la oferta más barata con stock entre sus variantes y vendedores.
+function pickOffer(p, host) {
+  let best = null;
+  for (const sku of p.items || []) {
+    for (const s of sku.sellers || []) {
+      const o = s.commertialOffer || {};
+      const price = Number(o.Price);
+      if (!(price >= PRICE_MIN) || !(Number(o.AvailableQuantity) > 0)) continue;
+      if (!best || price < best.price) {
+        const list = Number(o.ListPrice);
+        best = { price, list: Number.isFinite(list) && list > price ? list : null, sku };
+      }
+    }
+  }
+  if (!best) return null;
+  const base = absoluteUrl(p.link || `/${p.linkText}/p`, host);
+  if (!base) return null;
+  const url = new URL(base);
+  url.searchParams.set('skuId', String(best.sku.itemId));
+  return {
+    pid: String(p.productId),
+    name: String(best.sku.nameComplete || p.productName || '').trim().slice(0, 300),
+    brand: p.brand ? String(p.brand).slice(0, 80) : null,
+    image: best.sku.images?.[0]?.imageUrl || null,
+    url: url.toString(),
+    price: Math.round(best.price * 100) / 100,
+    list_price: best.list != null ? Math.round(best.list * 100) / 100 : null,
+  };
+}
+
+// fq de rango de precio: VTEX rechaza «+» en la URL, así que se arma a mano con %20.
+function searchUrl(host, task, from) {
+  const fq = [encodeURIComponent(task.fq), `P:%5B${task.lo}%20TO%20${task.hi}%5D`];
+  return `https://${host}/api/catalog_system/pub/products/search?fq=${fq[0]}&fq=${fq[1]}&_from=${from}&_to=${from + PAGE - 1}&O=OrderByPriceASC`;
+}
+
+async function fetchPage(host, task) {
+  const r = await politeFetch(searchUrl(host, task, task.from), { timeoutMs: 25000, retries: 2 });
+  if (!r.ok && r.status !== 206) throw Object.assign(new Error(`HTTP ${r.status}`), { status: r.status });
+  const total = Number(/\/(\d+)$/.exec(r.headers.get('resources') || '')?.[1]);
+  const list = await r.json();
+  return { total: Number.isFinite(total) ? total : null, list: Array.isArray(list) ? list : [] };
+}
+
+// Filtros por nombre de config/categorias.json ('producto' / 'excluir'), por categoría.
+let filters = null;
+function nameFilters() {
+  if (!filters) {
+    filters = {};
+    const tree = require(path.join(__dirname, '..', 'config', 'categorias.json'));
+    for (const c of tree.categorias) for (const s of c.sub) {
+      if (s.producto || s.excluir) filters[`${c.slug}/${s.slug}`] = { inc: s.producto ? new RegExp(s.producto, 'i') : null, exc: s.excluir ? new RegExp(s.excluir, 'i') : null };
+    }
+  }
+  return filters;
+}
+
+// ───────────── cola de tareas ─────────────
+function buildQueue(mapa) {
+  const queue = [];
+  for (const [store, t] of Object.entries(mapa.tiendas || {})) {
+    for (const c of t.categorias || []) {
+      if (c.productos === 0) continue;
+      queue.push({ store, host: t.host, cat: c.cat, fq: c.fq, lo: PRICE_MIN, hi: PRICE_MAX, from: 0 });
+    }
+  }
+  return queue;
+}
+
+// Procesa una tarea (una página). Devuelve tareas nuevas a encolar.
+async function runTask(task, day, stats) {
+  const page = await fetchPage(task.host, task);
+  // Más de 2500 productos en el rango: se divide en dos mitades de precio.
+  if (task.from === 0 && page.total != null && page.total > SPLIT_OVER && task.hi - task.lo > 1) {
+    const mid = Math.floor((task.lo + task.hi) / 2);
+    stats.splits++;
+    return [{ ...task, hi: mid, from: 0 }, { ...task, lo: mid + 1, from: 0 }];
+  }
+  const seen = new Set();
+  const rows = [];
+  const filter = nameFilters()[task.cat];
+  for (const p of page.list) {
+    const o = pickOffer(p, task.host);
+    if (!o || seen.has(o.pid)) continue;
+    if (filter && ((filter.inc && !filter.inc.test(o.name)) || (filter.exc && filter.exc.test(o.name)))) continue;
+    seen.add(o.pid);
+    rows.push({ store: task.store, cat: task.cat, ...o });
+  }
+  stats.products += rows.length;
+  stats.changes += await saveProducts(rows, day);
+  stats.pages++;
+  const next = task.from + PAGE;
+  const more = page.list.length === PAGE && next < MAX_OFFSET && (page.total == null || next < page.total);
+  return more ? [{ ...task, from: next }] : [];
+}
+
+// Una ejecución: trabaja hasta agotar el tiempo, en paralelo por tienda (una consulta a la vez por
+// tienda, con el intervalo de cortesía de politeFetch).
+async function crawl({ budgetMs = 240000, now = new Date(), force = false, log = () => {} } = {}) {
+  if (!connectionString() && sqlImpl === neonSql) return { status: 'sin-base-de-datos' };
+  await ensureSchema();
+  const { day, hour } = limaParts(now);
+  let state = await loadState();
+  const fresh = !state || (state.run !== day && (hour >= START_HOUR || force));
+  if (fresh) {
+    const mapa = require(MAPA_FILE);
+    if (state && !state.finished) log(`recorrido ${state.run} sin terminar: quedaban ${state.queue.length} tareas`);
+    state = { run: day, started: now.toISOString(), finished: null, queue: buildQueue(mapa),
+      stats: { pages: 0, products: 0, changes: 0, splits: 0, errors: 0 }, lastErrors: [] };
+    await saveState(state);
+  }
+  if (state.finished || !state.queue.length) return { status: 'al-dia', run: state.run, stats: state.stats };
+
+  const deadline = Date.now() + budgetMs;
+  const stores = [...new Set(state.queue.map((t) => t.store))];
+  let lastSave = Date.now();
+  let saving = null;
+  const maybeSave = async () => {
+    if (Date.now() - lastSave < 20000 || saving) return;
+    lastSave = Date.now();
+    saving = saveState(state).finally(() => { saving = null; });
+    await saving;
+  };
+
+  // Tareas en curso: si se acaba el tiempo con una consulta colgada, vuelven a la cola.
+  const inFlight = new Map();
+  const workers = Promise.all(stores.map(async (store) => {
+    while (Date.now() < deadline - 30000) {
+      const i = state.queue.findIndex((t) => t.store === store);
+      if (i < 0) return;
+      const [task] = state.queue.splice(i, 1);
+      inFlight.set(store, task);
+      try {
+        const more = await runTask(task, day, state.stats);
+        state.queue.push(...more);
+      } catch (e) {
+        state.stats.errors++;
+        task.tries = (task.tries || 0) + 1;
+        state.lastErrors = [`${store} ${task.cat} ${task.from}: ${String(e.message || e).slice(0, 120)}`, ...state.lastErrors].slice(0, 10);
+        if (task.tries < 3) state.queue.push(task);
+        if (e.status === 429) await new Promise((r) => setTimeout(r, 5000));
+      }
+      inFlight.delete(store);
+      await maybeSave();
+    }
+  }));
+  let timer;
+  const hardStop = new Promise((r) => { timer = setTimeout(r, Math.max(budgetMs - 10000, 5000)); });
+  await Promise.race([workers, hardStop]);
+  clearTimeout(timer);
+  for (const t of inFlight.values()) state.queue.push(t);
+  inFlight.clear();
+  if (saving) await saving;
+  if (!state.queue.length) state.finished = new Date().toISOString();
+  await saveState(state);
+  return { status: state.finished ? 'terminado' : 'en-curso', run: state.run, pendientes: state.queue.length, stats: state.stats, errores: state.lastErrors.slice(0, 3) };
+}
+
+async function status() {
+  if (!connectionString() && sqlImpl === neonSql) return { status: 'sin-base-de-datos' };
+  await ensureSchema();
+  const state = await loadState();
+  const totals = await sql(`SELECT count(*), count(*) FILTER (WHERE seen_at > now() - interval '36 hours'), (SELECT count(*) FROM pz_precios) FROM pz_catalogo`);
+  return {
+    run: state?.run || null, started: state?.started || null, finished: state?.finished || null,
+    pendientes: state?.queue?.length ?? null, stats: state?.stats || null, errores: state?.lastErrors || [],
+    productos: Number(totals[0][0]), vigentes: Number(totals[0][1]), historial: Number(totals[0][2]),
+  };
+}
+
+module.exports = { crawl, status, setSql, pickOffer, buildQueue, limaParts };
