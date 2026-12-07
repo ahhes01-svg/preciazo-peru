@@ -400,6 +400,20 @@ ok(describeOperator({ title: 'iPhone 17 + Portabilidad + Postpago + Max Ilimitad
 
 {
   console.log('\nConector Magento (listado con marca antes del nombre, como Hiraoka)');
+  {
+    // Falabella: el precio con tarjeta CMR es el precio aplicable; el de sin tarjeta queda aparte.
+    const { mapResults } = require('../engine/sources/falabella');
+    const cfg = { id: 'falabella', name: 'Falabella' };
+    const [a, b] = mapResults([
+      { skuId: '1', displayName: 'IPhone 17 Pro 256GB', url: 'https://x/1', prices: [
+        { type: 'cmrPrice', price: ['5,399'] }, { type: 'internetPrice', price: ['5,599'] }, { type: 'normalPrice', price: ['5,999'], crossed: true }] },
+      { skuId: '2', displayName: 'IPhone 17 Pro 512GB', url: 'https://x/2', prices: [
+        { type: 'eventPrice', price: ['5,299'] }, { type: 'normalPrice', price: ['5,899'], crossed: true }] },
+    ], cfg);
+    ok(a.price === 5399 && a.cardPrice === 5399 && a.standardPrice === 5599 && a.listPrice === 5999 && a.cardLabel === 'tarjeta CMR', 'Falabella: precio con CMR como precio aplicable y sin tarjeta aparte');
+    ok(b.price === 5299 && b.cardPrice === null && b.standardPrice === 5299 && b.listPrice === 5899, 'Falabella: sin precio CMR, el precio es el de internet/evento');
+  }
+
   const { parseListing } = require('../engine/sources/magento');
   const html = '<li class="item product product-item"><div class="product-item-info"><a href="https://h.pe/x" class="product photo product-item-photo"><img class="product-image-photo" src="https://h.pe/i.jpg"/></a>'
     + '<strong class="product brand product-item-brand"><a href="https://h.pe/x" class="product-item-link"> HISENSE </a></strong>'
