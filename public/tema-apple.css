@@ -2871,3 +2871,11 @@ html.dark .pz-mq-logo { background: #fff; }
 /* Menú de categorías algo más compacto. */
 .pz-cat-side .pz-cat-group { min-height: 34px; font-size: 0.8125rem; }
 .pz-cat-side .pz-cat-sub { min-height: 30px; padding: 3px 10px; font-size: 0.78125rem; }
+/* Celular y tablet: opciones de descuento deslizables y «Filtros» fijo a la derecha, en una fila. */
+@media (max-width: 1023px) {
+  .pz-cat-tools { flex-wrap: nowrap; align-items: center; }
+  .pz-cat-tools .pz-cat-disc { flex: 1 1 auto; min-width: 0; width: auto; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0; padding: 2px 0; }
+  .pz-cat-tools .pz-cat-disc::-webkit-scrollbar { display: none; }
+  .pz-cat-tools .pz-cat-chip { flex: none; }
+  .pz-cat-tools-right { flex: none; }
+}

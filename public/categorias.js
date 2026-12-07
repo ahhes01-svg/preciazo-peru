@@ -321,7 +321,10 @@
       var total = g.sub.reduce(function (a, s) { return a + subCount(s); }, 0);
       var btn = el('button', { type: 'button', class: 'pz-cat-group', 'aria-expanded': String(open), 'aria-controls': id, onclick: function () {
         var o = btn.getAttribute('aria-expanded') !== 'true';
+        // Acordeón: al abrir un grupo se cierran los demás (el menú no crece y los filtros quedan cerca).
+        if (o) Object.keys(openGroups).forEach(function (k) { openGroups[k] = false; });
         openGroups[g.slug] = o;
+        if (o) syncTree();
         btn.setAttribute('aria-expanded', String(o));
         list.hidden = !o;
       } }, [el('span', { text: g.nombre }), el('span', { class: 'pz-cat-count', text: int(total) }), el('span', { class: 'pz-cat-chev', 'aria-hidden': 'true' })]);
