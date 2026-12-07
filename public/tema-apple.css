@@ -2364,3 +2364,11 @@ main article h3.line-clamp-2 {
 /* Logo y nombre: enlace al inicio. */
 header a[aria-label="Preciazo, ir al inicio"] { min-height: 44px; border-radius: 12px; text-decoration: none; color: inherit; }
 header a[aria-label="Preciazo, ir al inicio"]:focus-visible { outline: 2px solid var(--ap-blue); outline-offset: 4px; }
+
+/* Resultados: 5 columnas en pantallas grandes (≥1680 px). Ahí el contenido se ensancha de 1500 a
+   1760 px para que cada tarjeta mida ~260 px o más (con 1500 px quedaban de 225 px).
+   Con 25 resultados por vez quedan 5 filas completas. */
+@media (min-width: 1680px) {
+  .max-w-\[1500px\] { max-width: 1760px !important; }
+  main [data-pz-lista] { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
+}
