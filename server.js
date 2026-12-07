@@ -109,6 +109,27 @@ let lastProbe = null;
 async function api(req, res, u) {
   const p = u.pathname;
 
+  // Portada («Dónde se ahorra más hoy»): todas las búsquedas de la sección en una sola respuesta.
+  // Se guarda en la red de Vercel 15 min y, pasado ese plazo, se sigue entregando la anterior al
+  // instante mientras se renueva por detrás (stale-while-revalidate), así casi nadie espera.
+  if (p === '/api/portada') {
+    const qs = [...new Set(u.searchParams.getAll('q').map((q) => q.slice(0, 60).trim()).filter(Boolean))].slice(0, 12);
+    if (!qs.length) return send(res, 400, { error: 'Faltan productos.' });
+    const { search } = getEngine().search;
+    const pick = (r) => ({ kind: r.kind, tier: r.tier, priceVerified: true, price: r.price, storeId: r.storeId, store: r.store, imageUrl: r.imageUrl || null });
+    const items = await Promise.all(qs.map(async (q) => {
+      try {
+        const d = await Promise.race([search(q), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 20000))]);
+        const results = (d.results || []).filter((r) => r.kind === 'product' && r.tier === 'exact' && r.priceVerified && r.price > 0).map(pick);
+        return { q, results };
+      } catch { return { q, results: null }; }
+    }));
+    const complete = items.every((i) => i.results);
+    return send(res, 200, { items, generated: new Date().toISOString() }, {
+      'Cache-Control': complete ? 'public, max-age=60, s-maxage=900, stale-while-revalidate=86400' : 'public, max-age=30, s-maxage=60',
+    });
+  }
+
   if (p === '/api/search') {
     // Un nombre de producto no pasa de unas pocas palabras: se corta a 120 caracteres para no
     // mandar textos enormes a todas las tiendas.
@@ -124,7 +145,7 @@ async function api(req, res, u) {
         const d = await search(q, { signal: ctrl.signal });
         const results = (d.results || []).filter((r) => r.kind === 'product' && r.tier === 'exact' && r.priceVerified && r.price > 0)
           .map((r) => ({ kind: r.kind, tier: r.tier, priceVerified: true, price: r.price, storeId: r.storeId, store: r.store, imageUrl: r.imageUrl || null }));
-        return send(res, 200, { query: d.query, results }, { 'Cache-Control': 'public, max-age=300, s-maxage=900, stale-while-revalidate=3600' });
+        return send(res, 200, { query: d.query, results }, { 'Cache-Control': 'public, max-age=300, s-maxage=900, stale-while-revalidate=86400' });
       } catch (e) { return send(res, e.status || 500, { error: e.status ? e.message : 'No se pudo completar la búsqueda.' }); }
     }
     if (!stream) {
