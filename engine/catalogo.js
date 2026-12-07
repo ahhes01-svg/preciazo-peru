@@ -422,8 +422,8 @@ async function categoryListing({ cat, orden = 'descuento', dmin = 0, tiendas = [
          )
          SELECT store, pid, name, brand, image, url, price, list_price, otras FROM grp WHERE rn = 1
          ORDER BY ${order}, store, pid LIMIT ${limit} OFFSET ${offset}`, all.params),
-    sql(`SELECT count(*) FROM (SELECT DISTINCT lower(name), price FROM (
-           SELECT DISTINCT ON (store, lower(name)) name, price FROM pz_catalogo WHERE ${all.where} ORDER BY store, lower(name), price) b) t`, all.params),
+    // Mismo criterio que las cantidades del árbol: producto distinto = nombre y precio distintos.
+    sql(`SELECT count(DISTINCT lower(name) || '|' || price) FROM pz_catalogo WHERE ${all.where}`, all.params),
     sql(`SELECT store, count(*) FROM pz_catalogo WHERE ${forStores.where} GROUP BY 1 ORDER BY 2 DESC`, forStores.params),
     sql(`SELECT lower(brand), min(brand), count(*) FROM pz_catalogo WHERE ${forBrands.where} AND brand IS NOT NULL AND brand <> '' GROUP BY 1 ORDER BY 3 DESC LIMIT 40`, forBrands.params),
     sql(`SELECT min(price), max(price) FROM pz_catalogo WHERE ${forRange.where}`, forRange.params),

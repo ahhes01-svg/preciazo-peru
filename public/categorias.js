@@ -290,13 +290,13 @@
         el('p', { class: 'pz-cp-store' }, [el('img', { src: logo, alt: '', width: '18', height: '18', loading: 'lazy', onerror: function (e) { e.target.remove(); } }), it.tienda]),
         it.marca ? el('p', { class: 'pz-cp-brand', text: it.marca }) : null,
         el('h3', { class: 'pz-cp-name' }, [el('a', { href: it.url, target: '_blank', rel: 'noopener nofollow', text: it.nombre })]),
-        it.tambien && it.tambien.length ? el('p', { class: 'pz-cp-also' }, ['También en '].concat(it.tambien.map(function (t, i) {
-          return [i ? (i === it.tambien.length - 1 ? ' y ' : ', ') : '', el('a', { href: t.url, target: '_blank', rel: 'noopener nofollow', text: t.tienda })];
-        }).reduce(function (a, b) { return a.concat(b); }, []).filter(Boolean))) : null,
         el('p', { class: 'pz-cp-price' }, [
           el('span', { class: 'pz-cp-now', text: money(it.precio) }),
           it.antes ? el('span', { class: 'pz-cp-was' }, [el('span', { class: 'pz-sr', text: 'Antes ' }), el('s', { text: money(it.antes) })]) : null,
         ]),
+        it.tambien && it.tambien.length ? el('p', { class: 'pz-cp-also' }, ['También en '].concat(it.tambien.map(function (t, i) {
+          return [i ? (i === it.tambien.length - 1 ? ' y ' : ', ') : '', el('a', { href: t.url, target: '_blank', rel: 'noopener nofollow', text: t.tienda })];
+        }).reduce(function (a, b) { return a.concat(b); }, []).filter(Boolean))) : null,
         el('div', { class: 'pz-cp-actions' }, [
           el('a', { class: 'pz-cp-go', href: it.url, target: '_blank', rel: 'noopener nofollow', text: 'Ver oferta', 'aria-label': 'Ver oferta en ' + it.tienda }),
           el('a', { class: 'pz-cp-compare', href: compare, text: 'Comparar' }),
