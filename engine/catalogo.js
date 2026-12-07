@@ -381,10 +381,17 @@ async function categoryListing({ cat, orden = 'descuento', dmin = 0, tiendas = [
   const { proxiedImage } = require('./images');
   const DESC = 'CASE WHEN list_price > price THEN (list_price - price) / list_price ELSE 0 END';
   const rules = nameRules(cat);
-  const words = String(q || '').toLowerCase().split(/\s+/).map((w) => w.replace(/["\\{},]/g, '')).filter((w) => w.length >= 2).slice(0, 6);
+  // «iphone17pro» → «iphone 17 pro»: se separan palabras de números (salvo modelos como s25 y
+  // unidades como 256gb o 4k).
+  const UNIT = /^(gb|tb|mb|mah|w|hz|mp|k|kg|lt?|cm|mm|v|p|pulg)$/;
+  const spaced = String(q || '').toLowerCase()
+    .replace(/(^|[^a-záéíóúñ])([a-záéíóúñ]{3,})(?=[0-9])/g, '$1$2 ') // «iphone17» sí; «s25», «ps5», «a55» no
+    .replace(/([0-9])([a-záéíóúñ]+)/g, (m, d, l) => (UNIT.test(l) ? d + l : d + ' ' + l));
+  const words = spaced.split(/\s+/).map((w) => w.replace(/["\\{},]/g, '')).filter((w) => w.length >= 2).slice(0, 6);
   const wordPatterns = (list) => `{${list.map((w) => {
     const e = w.replace(/[.*+?^$()[\]|]/g, '\\$&');
-    const p = '\\m' + e + (/[0-9]$/.test(w) ? '(?![0-9])' : '');
+    const unit = /^([0-9]+)([a-z]+)$/.exec(w); // «256gb» encuentra «256GB» y «256 GB»
+    const p = unit ? '\\m' + unit[1] + '\\s?' + unit[2] : '\\m' + e + (/[0-9]$/.test(w) ? '(?![0-9])' : '');
     return `"${p.replace(/\\/g, '\\\\')}"`;
   }).join(',')}}`;
   const arr = (list, lower) => `{${list.map((t) => `"${(lower ? t.toLowerCase() : t).replace(/["\\{},]/g, '')}"`).join(',')}}`;
