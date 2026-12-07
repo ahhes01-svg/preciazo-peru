@@ -2951,3 +2951,10 @@ html.dark .pz-mq-logo { background: #fff; }
 @media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
   html[data-seccion="conectores"] #main-navigation, html[data-seccion="conectores"] #main-navigation nav button > span { transition: none; }
 }
+
+/* Descuentos: categorías y filtros a la derecha (lado contrario al menú principal). */
+@media (min-width: 1024px) {
+  .pz-catl { grid-template-columns: minmax(0, 1fr) 248px; }
+  .pz-catl > .pz-cat-side { order: 2; }
+  .pz-catl > .pz-cat-main { order: 1; }
+}
