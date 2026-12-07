@@ -456,7 +456,7 @@
       el('h2', { class: 'pz-cat-title', text: title }),
       el('p', { class: 'pz-cat-sub-count', 'aria-live': 'polite', text: data && !loading ? int(data.total) + (data.total === 1 ? ' producto' : ' productos') : '' }),
     ]));
-    if (!found) box.appendChild(el('p', { class: 'pz-cat-lead', text: 'Productos de marcas conocidas desde S/ 300, de todas las categorías. Elige una categoría para ver todas sus ofertas.' }));
+    if (!found) box.appendChild(el('p', { class: 'pz-cat-lead', text: 'Celulares, consolas, televisores, parlantes, laptops y más, de marcas conocidas desde S/ 300. Elige una categoría para ver todas sus ofertas.' }));
     box.appendChild(catChips());
     // El buscador va en la barra superior (public/buscador-nav.js), como en Knasta.
     box.appendChild(toolbar());

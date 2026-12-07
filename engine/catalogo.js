@@ -388,6 +388,8 @@ async function computeTree() {
 const MAX_DESC = 0.9;
 // Destacados para «Todas las categorías».
 const DEST_MIN = 300;
+// Las subcategorías que la gente más busca (celulares, consolas, TV, parlantes, laptops…).
+const DEST_SUBS = ['celulares', 'tablets', 'smartwatch', 'audifonos', 'parlantes', 'barras-de-sonido', 'televisores', 'consolas', 'camaras', 'laptops', 'monitores', 'refrigeradoras', 'lavadoras', 'freidoras-de-aire', 'aspiradoras'];
 const DEST_BRANDS = '\\m(apple|iphone|ipad|macbook|airpods|samsung|galaxy|sony|playstation|ps5|nintendo|xbox|lg|xiaomi|redmi|poco|jbl|bose|beats|marshall|sonos|lenovo|hp|asus|acer|dell|msi|huawei|honor|motorola|oppo|realme|vivo|tcl|hisense|philips|oster|bosch|electrolux|mabe|whirlpool|indurama|ninja|dyson|canon|nikon|gopro|dji|logitech|garmin|amazfit|epson|razer|hyperx)\\M';
 const DROP_HOURS = 72;
 async function ensureOfertas() {
@@ -477,6 +479,10 @@ async function categoryListing({ cat = '', vista = 'descuento', orden = 'descuen
   // «Todas las categorías»: solo destacados (marcas conocidas desde S/ 300), mezclando
   // subcategorías para que no salgan solo audífonos de S/ 1 con −90 %.
   const destacados = !cg;
+  if (destacados) {
+    const top = keys.filter((k) => DEST_SUBS.includes(k.split('/')[1]));
+    keys.length = 0; keys.push(...top);
+  }
   const F = {
     cat: ['sub = ANY(?::text[])', arr(keys.length ? keys : ['-/-'])],
     dest: destacados ? [`price >= ${DEST_MIN} AND (coalesce(brand, '') || ' ' || name) ~* ?`, DEST_BRANDS] : null,
