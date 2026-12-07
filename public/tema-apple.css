@@ -2832,3 +2832,7 @@ html.dark .pz-mq-logo { background: #fff; }
 @media (prefers-reduced-motion: reduce) {
   .pz-cat-views-thumb, .pz-sf-box::after, .pz-sf-radio::after { transition: none; }
 }
+
+/* «Bajaron de precio»: va con las opciones de descuento, en azul (bajada medida por nosotros). */
+.pz-sf-pill.is-drop::before, .pz-cat-chip.is-drop::before { content: "↓ "; }
+.pz-sf-pill.is-drop[aria-pressed="true"], .pz-cat-chip.is-drop[aria-pressed="true"] { background: var(--ap-blue); border-color: var(--ap-blue); color: #fff; }
