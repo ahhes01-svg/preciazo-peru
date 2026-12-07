@@ -222,6 +222,19 @@
     return nav;
   }
 
+  // Tiendas donde se compara (las más conocidas; el resto va como «y más»).
+  var HERO_STORES = [['falabella', 'Falabella'], ['plaza-vea', 'Plaza Vea'], ['oechsle', 'Oechsle'], ['promart', 'Promart'], ['mercadolibre', 'Mercado Libre'], ['sodimac', 'Sodimac'], ['hiraoka', 'Hiraoka'], ['coolbox', 'Coolbox']];
+  function storesRow() {
+    var ul = el('ul', { class: 'pz-hero-stores-list' });
+    HERO_STORES.forEach(function (s) {
+      var img = el('img', { src: '/store-logos/' + s[0] + '.png', alt: '', width: '20', height: '20', loading: 'lazy', decoding: 'async' });
+      img.onerror = function () { img.remove(); };
+      ul.appendChild(el('li', {}, [img, el('span', { text: s[1] })]));
+    });
+    ul.appendChild(el('li', { class: 'is-more' }, [el('span', { text: 'y más' })]));
+    return el('div', { class: 'pz-hero-stores' }, [el('p', { class: 'pz-hero-stores-label', text: 'Comparamos en' }), ul]);
+  }
+
   function trust() {
     var ul = el('ul', { class: 'pz-trust', 'aria-label': 'Cómo comparamos' });
     TRUST.forEach(function (t) { ul.appendChild(el('li', {}, [icon(t.icon, 'pz-trust-icon'), el('span', { text: t.text })])); });
@@ -424,7 +437,7 @@
 
   function build() {
     return el('div', { id: 'pz-portada' }, [
-      el('div', { class: 'pz-hero-extra' }, [popular()]),
+      el('div', { class: 'pz-hero-extra' }, [popular(), storesRow()]),
       eventBanner(),
       deals(),
       categories(),

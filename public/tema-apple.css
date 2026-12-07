@@ -2585,3 +2585,18 @@ html { scrollbar-gutter: stable; }
 .pz-cat-golive:focus-visible { outline: 2px solid var(--ap-blue); outline-offset: 2px; border-radius: 6px; }
 .pz-cat-empty-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 a.pz-cat-btn { display: inline-flex; align-items: center; text-decoration: none; }
+
+/* Portada: la etiqueta «¿Qué producto buscas?» queda solo para lectores de pantalla (el campo ya lo dice). */
+label[for="product-search"] { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Portada: tiendas donde se compara, bajo las sugerencias. */
+.pz-hero-stores { margin: 20px auto 0; max-width: 760px; text-align: center; }
+.pz-hero-stores-label { margin: 0 0 8px; color: var(--ap-ink-2); font-size: 0.8125rem; }
+.pz-hero-stores-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; }
+.pz-hero-stores-list li { display: inline-flex; align-items: center; gap: 6px; color: var(--ap-ink-2); font-size: 0.8125rem; font-weight: 600; }
+.pz-hero-stores-list img { width: 20px; height: 20px; border-radius: 5px; object-fit: contain; }
+.pz-hero-stores-list .is-more { font-weight: 500; }
+@media (max-width: 640px) {
+  .pz-hero-stores { margin-top: 14px; }
+  .pz-hero-stores-list { gap: 6px 14px; }
+}
