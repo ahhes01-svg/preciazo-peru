@@ -315,13 +315,35 @@
       var btn = b.firstChild, list = b.lastChild, o = !!openGroups[b.getAttribute('data-g')];
       btn.setAttribute('aria-expanded', String(o)); list.hidden = !o;
     });
+    var f = findCat(state.cat);
+    var cur = layout.nav.querySelector('.pz-cat-tree-current');
+    if (cur) cur.textContent = f && f.sub ? f.sub.nombre : '';
     layout.nav.querySelectorAll('[data-c]').forEach(function (a) {
       if (a.getAttribute('data-c') === (state.cat || '')) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
   }
 
+  // El menú de categorías se repliega en una fila «Categoría · Celulares ⌄» cuando hay una elegida,
+  // para que no compita con los filtros; se despliega al tocarla y se repliega al elegir otra.
+  var treeOpen = false;
+  function setTreeOpen(o) {
+    treeOpen = o;
+    if (!layout) return;
+    var t = layout.nav.querySelector('.pz-cat-tree-toggle');
+    var body = layout.nav.querySelector('.pz-cat-tree-body');
+    t.setAttribute('aria-expanded', String(o));
+    body.hidden = !o;
+    layout.nav.classList.toggle('is-open', o);
+  }
   function sidebar() {
     var nav = el('nav', { class: 'pz-cat-tree', 'aria-label': 'Categorías' });
+    var toggle = el('button', { type: 'button', class: 'pz-cat-tree-toggle', 'aria-expanded': 'false', 'aria-controls': 'pz-cat-tree-body', onclick: function () { setTreeOpen(!treeOpen); } }, [
+      el('span', { class: 'pz-mb-label', text: 'Categoría' }), el('span', { class: 'pz-cat-tree-current' }), el('span', { class: 'pz-mb-chev', 'aria-hidden': 'true' }),
+    ]);
+    var bodyBox = el('div', { class: 'pz-cat-tree-body', id: 'pz-cat-tree-body' });
+    bodyBox.hidden = true;
+    nav.appendChild(toggle);
+    nav.appendChild(bodyBox);
     tree.forEach(function (g) {
       var open = !!openGroups[g.slug];
       var id = 'pz-cat-g-' + g.slug;
@@ -341,11 +363,11 @@
         var key = g.slug + '/' + s.slug;
         list.appendChild(el('li', {}, [el('a', {
           href: '?cat=' + key, class: 'pz-cat-sub', 'data-c': key,
-          onclick: function (e) { e.preventDefault(); go({ cat: key }); },
+          onclick: function (e) { e.preventDefault(); setTreeOpen(false); go({ cat: key }); var t = layout && layout.nav.querySelector('.pz-cat-tree-toggle'); if (t) t.focus({ preventScroll: true }); },
           onpointerenter: function () { prefetch(key); }, onfocus: function () { prefetch(key); },
         }, [el('span', { text: s.nombre }), el('span', { class: 'pz-cat-count', text: int(subCount(s)) })])]));
       });
-      nav.appendChild(el('div', { class: 'pz-cat-block', 'data-g': g.slug }, [btn, list]));
+      bodyBox.appendChild(el('div', { class: 'pz-cat-block', 'data-g': g.slug }, [btn, list]));
     });
     return nav;
   }
