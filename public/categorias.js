@@ -65,7 +65,7 @@
       n: STEP,
     };
   }
-  function writeUrl() {
+  function writeUrl(push) {
     var q = new URLSearchParams(location.search);
     ['cat', 'orden', 'dmin', 'tiendas', 'marcas', 'pmin', 'pmax', 'q', 'seccion'].forEach(function (k) { q.delete(k); });
     if (state.cat) {
@@ -80,7 +80,11 @@
       q.set('seccion', 'categorias');
     }
     var s = q.toString().replace(/%2F/g, '/').replace(/%2C/g, ',');
-    history.replaceState(history.state, '', location.pathname + (s ? '?' + s : '') + location.hash);
+    var url = location.pathname + (s ? '?' + s : '') + location.hash;
+    if (url === location.pathname + location.search + location.hash) return;
+    // Cambiar de categoría crea un paso en el historial («atrás» vuelve a la anterior);
+    // los filtros solo reemplazan la dirección actual.
+    if (push) history.pushState({ pzCat: true }, '', url); else history.replaceState(history.state, '', url);
   }
   function clearUrl() {
     var q = new URLSearchParams(location.search);
@@ -138,7 +142,7 @@
     var catChanged = next.cat !== undefined && next.cat !== state.cat;
     Object.keys(next).forEach(function (k) { state[k] = next[k]; });
     if (catChanged) { state.tiendas = []; state.marcas = []; state.pmin = null; state.pmax = null; state.dmin = next.dmin || 0; data = null; }
-    writeUrl();
+    writeUrl(catChanged);
     if (state.cat) loadList(false); else render();
     if (catChanged && root) {
       var top = root.getBoundingClientRect().top + window.scrollY - 80;
@@ -390,6 +394,20 @@
   }
   var tries = 0;
   var opener = setInterval(function () { if (openFromUrl() || ++tries > 300) clearInterval(opener); }, 100);
+
+  // «Atrás» / «adelante» del navegador dentro de la sección.
+  window.addEventListener('popstate', function () {
+    if (!root) return;
+    var q = new URLSearchParams(location.search);
+    if (!q.get('cat') && q.get('seccion') !== 'categorias') {
+      var cmp = document.querySelector('[data-nav="comparar"]');
+      if (cmp) cmp.click();
+      return;
+    }
+    state = readUrl();
+    data = null;
+    if (state.cat) loadList(false); else render();
+  });
 
   new MutationObserver(mount).observe(document.documentElement, { childList: true, subtree: true });
   mount();

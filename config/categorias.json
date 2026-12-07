@@ -29,7 +29,8 @@
             "agotado",
             "buyback"
           ],
-          "excluir": "\\b(case|cases|funda|mica|protector|cargador|cable|soporte|holder|correa|l[aá]mina|vidrio|templado|adaptador|aud[ií]fono|power ?bank|bater[ií]a externa|selfie|tr[ií]pode|repuesto|estuche|lente|anillo|popsocket|stylus|l[aá]piz|tel[eé]fono (ip|fijo|inal[aá]mbrico|de escritorio|de mesa|dect)|yealink|grandstream|cisco|\\bpoly\\b|panasonic|epos|engenius|nvt|bit4id|centralita|auricular|headset)"
+          "excluir": "\\b(case|cases|funda|mica|protector|cargador|cable|soporte|holder|correa|l[aá]mina|vidrio|templado|adaptador|aud[ií]fono|power ?bank|bater[ií]a externa|selfie|tr[ií]pode|repuesto|estuche|lente|anillo|popsocket|stylus|l[aá]piz|tel[eé]fono (ip|fijo|inal[aá]mbrico|de escritorio|de mesa|dect)|yealink|grandstream|cisco|\\bpoly\\b|panasonic|epos|engenius|nvt|bit4id|centralita|auricular|headset|cargado|poncho|parche|soporte|lampara|l[aá]mpara|juguete|reloj)",
+          "producto": "celular|smartphone|tel[eé]fono|iphone|galaxy|redmi|xiaomi|motorola|\\bmoto\\b|honor|\\bpoco\\b|oppo|\\bvivo\\b|realme|infinix|tecno|\\bzte\\b|huawei|nokia|pixel|\\bnubia\\b|\\btcl\\b|alcatel|\\bblu\\b|cubot|ulefone|doogee|oukitel|unonu|landbyte|verykool|bmobile|\\b5g\\b|\\b4g\\b"
         },
         {
           "slug": "tablets",

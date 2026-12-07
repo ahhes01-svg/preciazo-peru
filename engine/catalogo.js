@@ -325,6 +325,18 @@ function nameRules(cat) {
   return sub ? { inc: sub.producto ? pgRegex(sub.producto) : null, exc: sub.excluir ? pgRegex(sub.excluir) : null } : { inc: null, exc: null };
 }
 
+// Fotos: las de VTEX se piden directo a su CDN (rápido y ya en caché) a 600 px; las demás por /api/img.
+function cardImage(url, proxiedImage) {
+  try {
+    const u = new URL(url);
+    if (/(\.vteximg\.com\.br|\.vtexassets\.com)$/.test(u.hostname)) {
+      const m = u.pathname.match(/^(\/arquivos\/ids\/)(\d+)(?:-\d+-\d+)?(\/.*)$/);
+      if (m) { u.pathname = `${m[1]}${m[2]}-400-400${m[3]}`; u.protocol = 'https:'; return u.toString(); }
+    }
+  } catch { /* se usa el proxy */ }
+  return proxiedImage(url);
+}
+
 // Árbol de Preciazo con la cantidad de productos vigentes de cada subcategoría.
 async function categoryTree() {
   const tree = require(path.join(__dirname, '..', 'config', 'categorias.json'));
@@ -341,7 +353,7 @@ async function categoryTree() {
       let cond = `cat = $${params.length}`;
       if (r.inc) { params.push(r.inc); cond += ` AND name ~* $${params.length}`; }
       if (r.exc) { params.push(r.exc); cond += ` AND NOT name ~* $${params.length}`; }
-      cols.push(`count(*) FILTER (WHERE ${cond})`);
+      cols.push(`count(DISTINCT store || '|' || lower(name)) FILTER (WHERE ${cond})`);
     }
     const row = (await sql(`SELECT ${cols.join(', ')} FROM pz_catalogo WHERE ${VIGENTE}`, params))[0] || [];
     let i = 0;
@@ -393,8 +405,13 @@ async function categoryListing({ cat, orden = 'descuento', dmin = 0, tiendas = [
   const limit = Math.min(Math.max(Number(n) || 25, 1), 60);
   const offset = Math.min(Math.max(Number(desde) || 0, 0), 5000);
   const [rows, total, stores, brands, range] = await Promise.all([
-    sql(`SELECT store, pid, name, brand, image, url, price, list_price FROM pz_catalogo WHERE ${all.where} ORDER BY ${order}, store, pid LIMIT ${limit} OFFSET ${offset}`, all.params),
-    sql(`SELECT count(*) FROM pz_catalogo WHERE ${all.where}`, all.params),
+    // Un mismo producto publicado varias veces en la misma tienda (vendedores del marketplace) se
+    // muestra una vez: se queda la publicación más barata por tienda y nombre.
+    sql(`SELECT store, pid, name, brand, image, url, price, list_price FROM (
+           SELECT DISTINCT ON (store, lower(name)) * FROM pz_catalogo WHERE ${all.where}
+           ORDER BY store, lower(name), price, pid) t
+         ORDER BY ${order}, store, pid LIMIT ${limit} OFFSET ${offset}`, all.params),
+    sql(`SELECT count(*) FROM (SELECT DISTINCT store, lower(name) FROM pz_catalogo WHERE ${all.where}) t`, all.params),
     sql(`SELECT store, count(*) FROM pz_catalogo WHERE ${forStores.where} GROUP BY 1 ORDER BY 2 DESC`, forStores.params),
     sql(`SELECT lower(brand), min(brand), count(*) FROM pz_catalogo WHERE ${forBrands.where} AND brand IS NOT NULL AND brand <> '' GROUP BY 1 ORDER BY 3 DESC LIMIT 40`, forBrands.params),
     sql(`SELECT min(price), max(price) FROM pz_catalogo WHERE ${forRange.where}`, forRange.params),
@@ -404,7 +421,7 @@ async function categoryListing({ cat, orden = 'descuento', dmin = 0, tiendas = [
     const list = r[7] != null ? Number(r[7]) : null;
     return {
       store: r[0], tienda: storeName(r[0]), id: `${r[0]}:${r[1]}`, nombre: r[2], marca: r[3] || null,
-      imagen: r[4] ? proxiedImage(r[4]) : null, url: r[5], precio: price,
+      imagen: r[4] ? cardImage(r[4], proxiedImage) : null, url: r[5], precio: price,
       antes: list && list > price ? list : null,
       descuento: list && list > price ? Math.round((1 - price / list) * 100) : 0,
     };
