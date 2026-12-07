@@ -2836,3 +2836,4 @@ html.dark .pz-mq-logo { background: #fff; }
 /* «Bajaron de precio»: va con las opciones de descuento, en azul (bajada medida por nosotros). */
 .pz-sf-pill.is-drop::before, .pz-cat-chip.is-drop::before { content: "↓ "; }
 .pz-sf-pill.is-drop[aria-pressed="true"], .pz-cat-chip.is-drop[aria-pressed="true"] { background: var(--ap-blue); border-color: var(--ap-blue); color: #fff; }
+.pz-cat-lead { margin: -4px 0 12px; color: var(--ap-ink-2); font-size: 0.875rem; max-width: 60ch; }

@@ -310,9 +310,8 @@
   function sidebar() {
     var nav = el('nav', { class: 'pz-cat-tree', 'aria-label': 'Categorías' });
     if (!state.cat && tree[0]) openGroups[tree[0].slug] = true;
-    var all = tree.reduce(function (a, g) { return a + g.sub.reduce(function (b, s) { return b + subCount(s); }, 0); }, 0);
     nav.appendChild(el('a', { href: '?seccion=descuentos', class: 'pz-cat-sub pz-cat-all', 'data-c': '', onclick: function (e) { e.preventDefault(); go({ cat: '' }); }, onpointerenter: function () { prefetch(''); } },
-      [el('span', { text: 'Todas las categorías' }), el('span', { class: 'pz-cat-count', text: int(all) })]));
+      [el('span', { text: 'Destacados' })]));
     tree.forEach(function (g) {
       var open = !!openGroups[g.slug];
       var id = 'pz-cat-g-' + g.slug;
@@ -351,7 +350,7 @@
       return el('a', { href: key ? '?cat=' + key : '?seccion=descuentos', class: 'pz-cat-sib', 'aria-current': (state.cat || '') === key ? 'page' : null,
         onclick: function (e) { e.preventDefault(); if ((state.cat || '') !== key) go({ cat: key }); }, ontouchstart: function () { prefetch(key); }, text: label });
     };
-    var rows = [el('nav', { class: 'pz-cat-sibs', 'aria-label': 'Categorías' }, [chip('', 'Todas')].concat(tree.map(function (x) { return chip(x.slug, x.nombre); })))];
+    var rows = [el('nav', { class: 'pz-cat-sibs', 'aria-label': 'Categorías' }, [chip('', 'Destacados')].concat(tree.map(function (x) { return chip(x.slug, x.nombre); })))];
     var grp = g && tree.filter(function (x) { return x.slug === g; })[0];
     if (grp) rows.push(el('nav', { class: 'pz-cat-sibs is-sub', 'aria-label': 'Subcategorías de ' + grp.nombre }, [chip(grp.slug, 'Todo ' + grp.nombre)].concat(
       grp.sub.filter(function (s) { return subCount(s) > 0; }).map(function (s) { return chip(grp.slug + '/' + s.slug, s.nombre); }))));
@@ -452,11 +451,12 @@
 
   function listing(found) {
     var box = el('div', { class: 'pz-cat-list' });
-    var title = found ? (found.sub ? found.sub.nombre : found.grupo.nombre) : 'Todas las categorías';
+    var title = found ? (found.sub ? found.sub.nombre : found.grupo.nombre) : 'Destacados';
     box.appendChild(el('div', { class: 'pz-cat-head' }, [
       el('h2', { class: 'pz-cat-title', text: title }),
       el('p', { class: 'pz-cat-sub-count', 'aria-live': 'polite', text: data && !loading ? int(data.total) + (data.total === 1 ? ' producto' : ' productos') : '' }),
     ]));
+    if (!found) box.appendChild(el('p', { class: 'pz-cat-lead', text: 'Productos de marcas conocidas desde S/ 300, de todas las categorías. Elige una categoría para ver todas sus ofertas.' }));
     box.appendChild(catChips());
     // El buscador va en la barra superior (public/buscador-nav.js), como en Knasta.
     box.appendChild(toolbar());

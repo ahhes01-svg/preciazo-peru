@@ -386,6 +386,9 @@ async function computeTree() {
 // página lee unas decenas de miles de filas en vez de recorrer todo el catálogo.
 // Rebajas de más de 90 % casi siempre son errores de la tienda (precio de S/ 1, «antes» inflado).
 const MAX_DESC = 0.9;
+// Destacados para «Todas las categorías».
+const DEST_MIN = 300;
+const DEST_BRANDS = '\\m(apple|iphone|ipad|macbook|airpods|samsung|galaxy|sony|playstation|ps5|nintendo|xbox|lg|xiaomi|redmi|poco|jbl|bose|beats|marshall|sonos|lenovo|hp|asus|acer|dell|msi|huawei|honor|motorola|oppo|realme|vivo|tcl|hisense|philips|oster|bosch|electrolux|mabe|whirlpool|indurama|ninja|dyson|canon|nikon|gopro|dji|logitech|garmin|amazfit|epson|razer|hyperx)\\M';
 const DROP_HOURS = 72;
 async function ensureOfertas() {
   await ensureSchema();
@@ -471,8 +474,12 @@ async function categoryListing({ cat = '', vista = 'descuento', orden = 'descuen
     return `"${p.replace(/\\/g, '\\\\')}"`;
   }).join(',')}}`;
   const arr = (list, lower) => `{${list.map((t) => `"${(lower ? t.toLowerCase() : t).replace(/["\\{},]/g, '')}"`).join(',')}}`;
+  // «Todas las categorías»: solo destacados (marcas conocidas desde S/ 300), mezclando
+  // subcategorías para que no salgan solo audífonos de S/ 1 con −90 %.
+  const destacados = !cg;
   const F = {
     cat: ['sub = ANY(?::text[])', arr(keys.length ? keys : ['-/-'])],
+    dest: destacados ? [`price >= ${DEST_MIN} AND (coalesce(brand, '') || ' ' || name) ~* ?`, DEST_BRANDS] : null,
     vista: [`${PCT} > 0`],
     dmin: dmin > 0 ? [`${PCT} >= ?`, dmin / 100] : null,
     pmin: pmin != null ? ['price >= ?', pmin] : null,
@@ -491,15 +498,20 @@ async function categoryListing({ cat = '', vista = 'descuento', orden = 'descuen
     });
     return { where: parts.join(' AND '), params };
   };
-  const all = build(['cat', 'vista', 'q', 'dmin', 'pmin', 'pmax', 'tiendas', 'marcas']);
-  const forStores = build(['cat', 'vista', 'q', 'dmin', 'pmin', 'pmax', 'marcas']);
-  const forBrands = build(['cat', 'vista', 'q', 'dmin', 'pmin', 'pmax', 'tiendas']);
-  const forRange = build(['cat', 'vista', 'q']);
+  const all = build(['cat', 'dest', 'vista', 'q', 'dmin', 'pmin', 'pmax', 'tiendas', 'marcas']);
+  const forStores = build(['cat', 'dest', 'vista', 'q', 'dmin', 'pmin', 'pmax', 'marcas']);
+  const forBrands = build(['cat', 'dest', 'vista', 'q', 'dmin', 'pmin', 'pmax', 'tiendas']);
+  const forRange = build(['cat', 'dest', 'vista', 'q']);
   const order = orden === 'precio-asc' ? 'price ASC' : orden === 'precio-desc' ? 'price DESC' : `${PCT} DESC, price ASC`;
   const limit = Math.min(Math.max(Number(n) || 25, 1), 60);
   const offset = Math.min(Math.max(Number(desde) || 0, 0), 5000);
   const [rows, total, stores, brands, range] = await Promise.all([
-    sql(`SELECT store, pid, name, brand, image, url, price, list_price, otras, prev_price, changed_at FROM pz_ofertas
+    destacados && orden === 'descuento'
+      // Ronda por subcategoría: el mejor de cada una, luego el segundo de cada una, etc.
+      ? sql(`SELECT store, pid, name, brand, image, url, price, list_price, otras, prev_price, changed_at FROM (
+               SELECT *, row_number() OVER (PARTITION BY sub ORDER BY ${PCT} DESC, price DESC, store, pid) AS r FROM pz_ofertas WHERE ${all.where}
+             ) t ORDER BY r, ${PCT} DESC, store, pid LIMIT ${limit} OFFSET ${offset}`, all.params)
+      : sql(`SELECT store, pid, name, brand, image, url, price, list_price, otras, prev_price, changed_at FROM pz_ofertas
          WHERE ${all.where} ORDER BY ${order}, store, pid LIMIT ${limit} OFFSET ${offset}`, all.params),
     sql(`SELECT count(*) FROM pz_ofertas WHERE ${all.where}`, all.params),
     sql(`SELECT store, count(*) FROM pz_ofertas WHERE ${forStores.where} GROUP BY 1 ORDER BY 2 DESC`, forStores.params),
@@ -524,7 +536,7 @@ async function categoryListing({ cat = '', vista = 'descuento', orden = 'descuen
     };
   });
   return {
-    cat, vista: bajaron ? 'bajaron' : 'descuento', total: Number(total[0][0]), desde: offset, items,
+    cat, destacados, vista: bajaron ? 'bajaron' : 'descuento', total: Number(total[0][0]), desde: offset, items,
     facetas: {
       tiendas: stores.map((r) => ({ id: r[0], nombre: storeName(r[0]), n: Number(r[1]) })),
       marcas: brands.map((r) => ({ id: r[0], nombre: r[1], n: Number(r[2]) })),
