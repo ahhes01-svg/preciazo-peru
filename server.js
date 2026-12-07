@@ -142,12 +142,12 @@ async function api(req, res, u) {
   if (p === '/api/categoria') {
     const g = (k) => u.searchParams.get(k);
     const cat = String(g('cat') || '');
-    if (!/^[a-z0-9-]+\/[a-z0-9-]+$/.test(cat)) return send(res, 400, { error: 'Categoría no válida.' });
+    if (!/^([a-z0-9-]+(\/[a-z0-9-]+)?)?$/.test(cat)) return send(res, 400, { error: 'Categoría no válida.' });
     const list = (k) => String(g(k) || '').split(',').map((x) => x.trim()).filter(Boolean).slice(0, 20);
     const num = (k) => { const v = Number(g(k)); return g(k) != null && g(k) !== '' && Number.isFinite(v) ? v : null; };
     try {
       const data = await require('./engine/catalogo').categoryListing({
-        cat, orden: g('orden') || 'descuento', dmin: Math.min(Math.max(num('dmin') || 0, 0), 95),
+        cat, vista: g('vista') === 'bajaron' ? 'bajaron' : 'descuento', orden: g('orden') || 'descuento', dmin: Math.min(Math.max(num('dmin') || 0, 0), 95),
         tiendas: list('tiendas'), marcas: list('marcas'), pmin: num('pmin'), pmax: num('pmax'),
         desde: num('desde') || 0, n: num('n') || 25, q: String(g('q') || '').slice(0, 60),
       });
