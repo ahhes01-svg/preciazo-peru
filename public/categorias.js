@@ -170,7 +170,7 @@
     var desde = more && data ? data.items.length : 0;
     var url = query({ desde: desde, n: STEP });
     error = null;
-    if (!more && cache[url]) { data = JSON.parse(JSON.stringify(cache[url])); loading = false; render(); return; }
+    if (!more && cache[url]) { data = JSON.parse(JSON.stringify(cache[url])); data._fresh = true; data._from = 0; loading = false; render(); return; }
     loading = more ? 'more' : 'all';
     render();
     getJson(url, ctrl && ctrl.signal)
@@ -178,6 +178,7 @@
         d = JSON.parse(JSON.stringify(d));
         if (more && data) { data.items = data.items.concat(d.items); data.total = d.total; }
         else data = d;
+        data._fresh = true; data._from = more ? desde : 0;
         loading = false;
         render(more ? desde : null);
       })
@@ -263,17 +264,22 @@
     if (!layout || !root.contains(layout.wrap)) {
       var nav = sidebar();
       var main = el('div', { class: 'pz-cat-main' });
-      layout = { wrap: el('div', { class: 'pz-catl' }, [nav, main]), nav: nav, main: main };
+      // Columna lateral (computadora): categorías y, debajo, todos los filtros.
+      var filters = el('div', { class: 'pz-cat-side-filters' });
+      var side = el('aside', { class: 'pz-cat-side', 'aria-label': 'Categorías y filtros' }, [nav, filters]);
+      layout = { wrap: el('div', { class: 'pz-catl' }, [side, main]), nav: nav, main: main, filters: filters, side: side };
       root.replaceChildren(layout.wrap);
     }
     syncTree();
     // Conserva el foco (por ejemplo, al escribir en «Buscar en …») aunque se redibuje la lista.
     var act = document.activeElement;
-    var key = act && layout.main.contains(act) ? act.getAttribute('data-k') : null;
+    var key = act && layout.wrap.contains(act) && act !== document.body ? act.getAttribute('data-k') : null;
     var caret = key && act.selectionStart != null ? act.selectionStart : null;
     layout.main.replaceChildren(listing(found));
+    layout.filters.replaceChildren(sideFilters());
+    placeThumb();
     if (key) {
-      var back = layout.main.querySelector('[data-k="' + key + '"]');
+      var back = layout.wrap.querySelector('[data-k="' + key + '"]');
       if (back) { back.focus({ preventScroll: true }); if (caret != null && back.setSelectionRange) try { back.setSelectionRange(caret, caret); } catch (e) {} }
     }
     layout.main.querySelectorAll('.pz-cat-sib[aria-current="page"]').forEach(function (cur) {
@@ -352,9 +358,95 @@
   // «Mayor descuento» | «Bajaron de precio»
   function viewSwitch() {
     var opts = [['descuento', 'Mayor descuento'], ['bajaron', 'Bajaron de precio']];
-    return el('div', { class: 'pz-cat-views', role: 'group', 'aria-label': 'Tipo de oferta' }, opts.map(function (o) {
+    return el('div', { class: 'pz-cat-views', role: 'group', 'aria-label': 'Tipo de oferta' }, [el('span', { class: 'pz-cat-views-thumb', 'aria-hidden': 'true' })].concat(opts.map(function (o) {
       return el('button', { type: 'button', class: 'pz-cat-view', 'data-k': 'v-' + o[0], 'aria-pressed': String(state.vista === o[0]), onclick: function () { if (state.vista !== o[0]) go({ vista: o[0], orden: 'descuento' }); }, text: o[1] });
-    }));
+    })));
+  }
+  // El fondo blanco del botón elegido se desliza al otro (parte de donde estaba).
+  var thumbAt = null;
+  function placeThumb() {
+    var box = layout && layout.main.querySelector('.pz-cat-views');
+    var thumb = box && box.querySelector('.pz-cat-views-thumb');
+    var on = box && box.querySelector('[aria-pressed="true"]');
+    if (!thumb || !on) return;
+    var to = { x: on.offsetLeft, w: on.offsetWidth };
+    if (thumbAt && (thumbAt.x !== to.x || thumbAt.w !== to.w)) {
+      thumb.style.transition = 'none';
+      thumb.style.transform = 'translateX(' + thumbAt.x + 'px)'; thumb.style.width = thumbAt.w + 'px';
+      thumb.getBoundingClientRect();
+      thumb.style.transition = '';
+    }
+    thumb.style.transform = 'translateX(' + to.x + 'px)'; thumb.style.width = to.w + 'px';
+    thumbAt = to;
+  }
+
+  // ───────── filtros en la columna lateral (computadora) ─────────
+  var openFacet = {};   // «Ver todas» abierto por faceta
+  function fieldset(title, body, extra) {
+    return el('fieldset', { class: 'pz-sf-set' }, [el('legend', { class: 'pz-sf-legend', text: title })].concat(body, extra ? [extra] : []));
+  }
+  function sideFilters() {
+    var out = [];
+    var active = state.dmin || state.tiendas.length || state.marcas.length || state.pmin != null || state.pmax != null || state.orden !== 'descuento';
+    out.push(el('div', { class: 'pz-sf-head' }, [
+      el('h2', { class: 'pz-sf-title', text: 'Filtros' }),
+      active ? el('button', { type: 'button', class: 'pz-sf-clear', 'data-k': 'sf-clear', onclick: function () { go({ dmin: 0, tiendas: [], marcas: [], pmin: null, pmax: null, orden: 'descuento' }); }, text: 'Quitar todos' }) : null,
+    ]));
+    // Descuento mínimo (solo «Mayor descuento»).
+    if (state.vista !== 'bajaron') {
+      out.push(fieldset('Descuento', [el('div', { class: 'pz-sf-pills' }, DESCUENTOS.map(function (d) {
+        return el('button', { type: 'button', class: 'pz-sf-pill', 'data-k': 'sd' + d, 'aria-pressed': String(state.dmin === d), onclick: function () { go({ dmin: d }); }, text: d ? d + ' % o más' : 'Todos' });
+      }))]));
+    }
+    // Orden
+    out.push(fieldset('Ordenar por', ORDENES.map(function (o) {
+      var id = 'pz-sf-o-' + o.id;
+      var input = el('input', { type: 'radio', name: 'pz-sf-orden', id: id, 'data-k': id, value: o.id });
+      input.checked = state.orden === o.id;
+      input.addEventListener('change', function () { go({ orden: o.id }); });
+      return el('label', { class: 'pz-sf-opt', for: id }, [input, el('span', { class: 'pz-sf-radio', 'aria-hidden': 'true' }), el('span', { text: o.id === 'descuento' && state.vista === 'bajaron' ? 'Mayor bajada' : o.nombre })]);
+    })));
+    // Precio
+    var f = data && data.facetas;
+    var pmin = el('input', { type: 'number', inputmode: 'decimal', min: '0', class: 'pz-sf-num', id: 'pz-sf-pmin', 'data-k': 'sf-pmin', placeholder: f ? String(Math.floor(f.precio.min)) : 'Mín.', value: state.pmin != null ? String(state.pmin) : null });
+    var pmax = el('input', { type: 'number', inputmode: 'decimal', min: '0', class: 'pz-sf-num', id: 'pz-sf-pmax', 'data-k': 'sf-pmax', placeholder: f ? String(Math.ceil(f.precio.max)) : 'Máx.', value: state.pmax != null ? String(state.pmax) : null });
+    out.push(fieldset('Precio (S/)', [el('form', { class: 'pz-sf-range', onsubmit: function (e) {
+      e.preventDefault();
+      var a = pmin.value === '' ? null : +pmin.value, b = pmax.value === '' ? null : +pmax.value;
+      if (a != null && b != null && a > b) { var t = a; a = b; b = t; }
+      go({ pmin: a, pmax: b });
+    } }, [
+      el('label', { class: 'pz-sr', for: 'pz-sf-pmin', text: 'Precio mínimo' }), pmin,
+      el('span', { class: 'pz-sf-dash', 'aria-hidden': 'true', text: '–' }),
+      el('label', { class: 'pz-sr', for: 'pz-sf-pmax', text: 'Precio máximo' }), pmax,
+      el('button', { type: 'submit', class: 'pz-sf-go', 'data-k': 'sf-go', 'aria-label': 'Aplicar precio' }, ['OK']),
+    ])]));
+    // Tienda y marca: casillas que se aplican al marcar.
+    var facet = function (name, title, list, selected) {
+      if (!list || !list.length) return null;
+      var max = 6;
+      var shown = openFacet[name] ? list : list.slice(0, max);
+      // Lo elegido siempre a la vista, aunque esté más abajo de la lista.
+      selected.forEach(function (id) { if (!shown.some(function (x) { return x.id === id; })) { var it = list.filter(function (x) { return x.id === id; })[0]; if (it) shown = shown.concat([it]); } });
+      var body = [el('ul', { class: 'pz-sf-list' }, shown.map(function (x) {
+        var id = 'pz-sf-' + name + '-' + x.id.replace(/[^a-z0-9]/gi, '');
+        var input = el('input', { type: 'checkbox', id: id, 'data-k': id, value: x.id });
+        input.checked = selected.indexOf(x.id) >= 0;
+        input.addEventListener('change', function () {
+          var next = selected.filter(function (y) { return y !== x.id; });
+          if (input.checked) next.push(x.id);
+          var o = {}; o[name] = next; go(o);
+        });
+        return el('li', {}, [el('label', { class: 'pz-sf-opt', for: id }, [input, el('span', { class: 'pz-sf-box', 'aria-hidden': 'true' }), el('span', { class: 'pz-sf-name', text: x.nombre }), el('span', { class: 'pz-cat-count', text: int(x.n) })])]);
+      }))];
+      var more = list.length > max ? el('button', { type: 'button', class: 'pz-sf-more', 'data-k': 'sf-more-' + name, 'aria-expanded': String(!!openFacet[name]), onclick: function () { openFacet[name] = !openFacet[name]; render(); }, text: openFacet[name] ? 'Ver menos' : 'Ver todas (' + list.length + ')' }) : null;
+      return fieldset(title, body, more);
+    };
+    if (f) {
+      out.push(facet('tiendas', 'Tienda', f.tiendas, state.tiendas));
+      out.push(facet('marcas', 'Marca', f.marcas, state.marcas));
+    }
+    return out.filter(Boolean);
   }
 
   function listing(found) {
@@ -393,7 +485,14 @@
       return box;
     }
     var grid = el('ul', { class: 'pz-cat-grid', 'aria-label': 'Productos' });
-    data.items.forEach(function (it) { grid.appendChild(card(it)); });
+    // Entrada: solo las tarjetas nuevas (al cambiar de filtro o al mostrar más), en cascada corta.
+    var from = data._fresh ? (data._from || 0) : -1;
+    data.items.forEach(function (it, i) {
+      var li = card(it);
+      if (from >= 0 && i >= from) { li.classList.add('pz-in'); li.style.setProperty('--i', String(Math.min(i - from, 11))); }
+      grid.appendChild(li);
+    });
+    data._fresh = false;
     box.appendChild(grid);
     box.appendChild(el('p', { class: 'pz-cat-note', text: state.vista === 'bajaron'
       ? 'La bajada es frente al precio que vimos en el recorrido anterior de esa tienda (se revisa cada madrugada).'

@@ -2749,3 +2749,86 @@ html.dark .pz-mq-logo { background: #fff; }
 .pz-cp-when { color: var(--ap-ink-2); font-weight: 500; }
 .pz-cat-empty-title { color: var(--ap-ink); font-weight: 650; }
 .pz-cat-empty p { max-width: 52ch; }
+
+/* ───────── Descuentos: columna lateral con categorías y filtros (computadora) ───────── */
+.pz-cat-side { display: none; }
+@media (min-width: 1024px) {
+  .pz-cat-side {
+    display: flex; flex-direction: column; gap: 12px; position: sticky; top: 88px;
+    max-height: calc(100vh - 104px); overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-bottom: 4px;
+  }
+  .pz-cat-side .pz-cat-tree { position: static; max-height: none; overflow: visible; }
+  /* Los filtros ya están en la columna: arriba de la lista solo quedan los filtros activos. */
+  .pz-cat-main .pz-cat-tools { display: none; }
+}
+.pz-cat-side-filters { padding: 12px 14px 14px; border: 1px solid var(--ap-line); border-radius: 16px; background: var(--ap-surface); }
+.pz-sf-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.pz-sf-title { margin: 0; font-size: 0.9375rem; font-weight: 700; }
+.pz-sf-clear { padding: 0; border: 0; background: none; color: var(--ap-blue-text); font: inherit; font-size: 0.8125rem; font-weight: 600; cursor: pointer; }
+.pz-sf-clear:hover { text-decoration: underline; }
+.pz-sf-set { margin: 0; padding: 12px 0 0; border: 0; border-top: 1px solid var(--ap-line); }
+.pz-sf-set + .pz-sf-set { margin-top: 12px; }
+.pz-sf-head + .pz-sf-set { border-top: 0; padding-top: 6px; }
+.pz-sf-legend { float: left; width: 100%; margin-bottom: 8px; padding: 0; color: var(--ap-ink); font-size: 0.8125rem; font-weight: 650; }
+.pz-sf-set > :not(legend) { clear: both; }
+.pz-sf-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pz-sf-pill {
+  min-height: 32px; padding: 0 12px; border: 1px solid var(--ap-line); border-radius: 999px; background: var(--ap-surface);
+  color: var(--ap-ink); font: inherit; font-size: 0.8125rem; font-weight: 600; cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 100ms ease-out;
+}
+.pz-sf-pill:hover { border-color: var(--ap-ink-2); }
+.pz-sf-pill[aria-pressed="true"] { background: var(--ap-ink); border-color: var(--ap-ink); color: var(--ap-surface); }
+.pz-sf-opt { display: flex; align-items: center; gap: 10px; min-height: 32px; padding: 2px 6px; margin: 0 -6px; border-radius: 8px; color: var(--ap-ink); font-size: 0.8125rem; cursor: pointer; transition: background-color 140ms ease; }
+.pz-sf-opt:hover { background: var(--ap-fill); }
+.pz-sf-opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.pz-sf-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pz-sf-box, .pz-sf-radio {
+  position: relative; flex: none; width: 18px; height: 18px; border: 1.5px solid var(--ap-ink-2); background: var(--ap-surface);
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+.pz-sf-box { border-radius: 5px; }
+.pz-sf-radio { border-radius: 999px; }
+.pz-sf-box::after { content: ""; position: absolute; left: 5px; top: 1px; width: 5px; height: 10px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg) scale(0); transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1); }
+.pz-sf-radio::after { content: ""; position: absolute; inset: 4px; border-radius: 999px; background: #fff; transform: scale(0); transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1); }
+.pz-sf-opt input:checked + .pz-sf-box, .pz-sf-opt input:checked + .pz-sf-radio { background: var(--ap-blue); border-color: var(--ap-blue); }
+.pz-sf-opt input:checked + .pz-sf-box::after { transform: rotate(45deg) scale(1); }
+.pz-sf-opt input:checked + .pz-sf-radio::after { transform: scale(1); }
+.pz-sf-opt input:focus-visible + span { outline: 2px solid var(--ap-blue); outline-offset: 2px; }
+.pz-sf-list { list-style: none; margin: 0; padding: 0; }
+.pz-sf-more { margin-top: 4px; padding: 4px 0; border: 0; background: none; color: var(--ap-blue-text); font: inherit; font-size: 0.8125rem; font-weight: 600; cursor: pointer; }
+.pz-sf-more:hover { text-decoration: underline; }
+.pz-sf-range { display: flex; align-items: center; gap: 6px; }
+.pz-sf-num { width: 0; flex: 1; min-height: 34px; padding: 0 8px; border: 1px solid var(--ap-line); border-radius: 8px; background: var(--ap-surface); color: var(--ap-ink); font: inherit; font-size: 0.8125rem; }
+.pz-sf-num:focus { outline: none; border-color: var(--ap-blue); box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.16); }
+.pz-sf-dash { color: var(--ap-ink-2); }
+.pz-sf-go { min-height: 34px; padding: 0 10px; border: 0; border-radius: 8px; background: var(--ap-ink); color: var(--ap-surface); font: inherit; font-size: 0.8125rem; font-weight: 700; cursor: pointer; transition: transform 100ms ease-out; }
+.pz-sf-pill:focus-visible, .pz-sf-go:focus-visible, .pz-sf-more:focus-visible, .pz-sf-clear:focus-visible { outline: 2px solid var(--ap-blue); outline-offset: 2px; }
+
+/* Selector «Mayor descuento | Bajaron de precio» con fondo que se desliza. */
+.pz-cat-views { position: relative; }
+.pz-cat-views-thumb {
+  position: absolute; top: 3px; bottom: 3px; left: 0; border-radius: 999px; background: var(--ap-surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1), width 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pz-cat-view { position: relative; z-index: 1; }
+.pz-cat-view[aria-pressed="true"] { background: transparent; box-shadow: none; }
+
+/* ───────── Movimiento de Descuentos (respuesta a lo que hace la persona) ───────── */
+@media (prefers-reduced-motion: no-preference) {
+  /* Tarjetas nuevas: suben y aparecen en cascada corta (máx. 12 escalones de 28 ms). */
+  .pz-cp.pz-in { animation: pz-card-in 340ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(var(--i, 0) * 28ms); }
+  @keyframes pz-card-in { from { opacity: 0; transform: translate3d(0, 10px, 0); } }
+  /* Al abrir un grupo del menú, sus subcategorías aparecen desde arriba. */
+  .pz-cat-subs:not([hidden]) { animation: pz-sub-in 200ms ease-out; }
+  @keyframes pz-sub-in { from { opacity: 0; transform: translate3d(0, -4px, 0); } }
+  /* Filtros activos: entran con un pequeño crecimiento. */
+  .pz-cat-active-chip { animation: pz-chip-in 180ms cubic-bezier(0.16, 1, 0.3, 1); }
+  @keyframes pz-chip-in { from { opacity: 0; transform: scale(0.92); } }
+  /* Al presionar controles pequeños (nunca contenedores). */
+  .pz-sf-pill:active, .pz-cat-chip:active, .pz-cat-view:active, .pz-cat-sib:active, .pz-sf-go:active { transform: scale(0.96); }
+  .pz-cat-chip, .pz-cat-sib { transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 100ms ease-out; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pz-cat-views-thumb, .pz-sf-box::after, .pz-sf-radio::after { transition: none; }
+}
