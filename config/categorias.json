@@ -29,7 +29,7 @@
             "agotado",
             "buyback"
           ],
-          "excluir": "\\b(case|cases|funda|mica|protector|cargador|cable|soporte|holder|correa|l[aá]mina|vidrio|templado|adaptador|aud[ií]fono|power ?bank|bater[ií]a externa|selfie|tr[ií]pode|repuesto|estuche|lente|anillo|popsocket|stylus|l[aá]piz)"
+          "excluir": "\\b(case|cases|funda|mica|protector|cargador|cable|soporte|holder|correa|l[aá]mina|vidrio|templado|adaptador|aud[ií]fono|power ?bank|bater[ií]a externa|selfie|tr[ií]pode|repuesto|estuche|lente|anillo|popsocket|stylus|l[aá]piz|tel[eé]fono (ip|fijo|inal[aá]mbrico|de escritorio|de mesa|dect)|yealink|grandstream|cisco|\\bpoly\\b|panasonic|epos|engenius|nvt|bit4id|centralita|auricular|headset)"
         },
         {
           "slug": "tablets",
