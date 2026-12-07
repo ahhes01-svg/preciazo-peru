@@ -49,7 +49,7 @@ function mapProducts(products, cfg) {
       if (pay && pay[1].toLowerCase() !== '0c') continue;
       if (pay) name = name.replace(PAYMENT_SUFFIX, '').replace(/\s*\+\s*$/, '').trim();
       taken++;
-      out.push({
+      const row = {
         id: `${cfg.id}:${p.productId}:${sku.itemId}`,
         title: name || p.productName,
         price,
@@ -70,10 +70,59 @@ function mapProducts(products, cfg) {
         variantPriceVerified: true,
         available: Number(offer.AvailableQuantity) > 0,
         seller: seller?.sellerName || null,
-      });
+      };
+      // Promoción con tarjeta de la tienda (p. ej. Tarjeta Oh): se marca para consultar su precio.
+      if (cfg.card && hasCardTeaser(offer, cfg.card.payment)) {
+        Object.defineProperty(row, '_card', { value: { sku: String(sku.itemId), seller: String(seller.sellerId || '1') }, enumerable: false });
+      }
+      out.push(row);
     }
   }
   return out;
+}
+
+// ───────── Precio con tarjeta de la tienda (Tarjeta Oh en Plaza Vea, Oechsle, Promart…) ─────────
+// La búsqueda solo trae un aviso de promoción (PromotionTeasers) con la forma de pago que la activa;
+// el monto exacto lo calcula el carrito. Se consulta el carrito de prueba de VTEX (simulación, sin
+// cuenta ni compra) con esa forma de pago y se toma el precio final de cada producto.
+function hasCardTeaser(offer, payment) {
+  const ids = String(payment).split(',');
+  return (offer.PromotionTeasers || offer.Teasers || []).some((t) => {
+    const params = t.Conditions?.Parameters || t['<Conditions>k__BackingField']?.['<Parameters>k__BackingField'] || [];
+    const pm = params.find((x) => (x.Name || x['<Name>k__BackingField']) === 'PaymentMethodId');
+    if (!pm || params.length !== 1) return false;   // con BIN u otras condiciones no es general
+    return String(pm.Value || pm['<Value>k__BackingField'] || '').split(',').some((v) => ids.includes(v.trim()));
+  });
+}
+
+async function addCardPrices(items, cfg, signal) {
+  const targets = items.filter((x) => x._card).slice(0, 30);
+  if (!targets.length) return items;
+  const payment = String(cfg.card.payment).split(',')[0];
+  const body = {
+    items: targets.map((x) => ({ id: x._card.sku, quantity: 1, seller: x._card.seller })),
+    country: 'PER',
+    paymentData: { payments: [{ paymentSystem: payment, installments: 1, referenceValue: 0, value: 0 }] },
+  };
+  try {
+    const r = await politeFetch(`https://${cfg.host}/api/checkout/pub/orderForms/simulation?sc=${cfg.salesChannel || 1}`, {
+      method: 'POST', signal, timeoutMs: 5000, retries: 0,
+      headers: { 'content-type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify(body),
+    });
+    if (!r.ok) return items;
+    const data = await r.json();
+    for (const it of data.items || []) {
+      const x = targets[it.requestIndex];
+      const card = Number(it.sellingPrice) / 100;
+      if (!x || !Number.isFinite(card) || card < 1 || card >= x.price - 0.009) continue;
+      x.standardPrice = x.price;
+      x.cardPrice = card;
+      x.cardLabel = cfg.card.label || 'tarjeta de la tienda';
+      x.price = card;   // el mejor precio que ofrece la tienda; «sin tarjeta» queda en standardPrice
+    }
+  } catch { /* sin precio con tarjeta: se queda el precio normal */ }
+  return items;
 }
 
 // Dos formatos de la API pública de VTEX: el catálogo clásico y la búsqueda inteligente (VTEX IO).
@@ -96,7 +145,8 @@ async function search(cfg, text, { signal, force = false } = {}) {
       if (!products) throw new Error('respuesta inesperada');
       recordResult(id, true);
       cfg.endpoint = i === 1 ? 'intelligent' : 'catalog';
-      return mapProducts(products, cfg);
+      const items = mapProducts(products, cfg);
+      return cfg.card ? await addCardPrices(items, cfg, signal) : items;
     } catch (e) {
       if (signal?.aborted) throw e;   // la búsqueda se canceló: no es un fallo de la tienda
       lastError = e;
@@ -106,4 +156,4 @@ async function search(cfg, text, { signal, force = false } = {}) {
   throw lastError;
 }
 
-module.exports = { search, mapProducts };
+module.exports = { search, mapProducts, hasCardTeaser };

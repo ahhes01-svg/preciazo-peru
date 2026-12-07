@@ -17,16 +17,20 @@ function mapResults(results, cfg) {
     const normal = prices.normalPrice?.v;
     const internet = prices.internetPrice?.v ?? prices.eventPrice?.v;
     const card = prices.cmrPrice?.v ?? null;
-    const price = internet ?? normal;
-    if (!p.displayName || !Number.isFinite(price) || price <= 0) continue;
+    const standard = internet ?? normal;
+    if (!p.displayName || !Number.isFinite(standard) || standard <= 0) continue;
+    // Con tarjeta CMR suele haber un precio menor: ese es el precio aplicable (el mejor que
+    // ofrece la tienda) y el de sin tarjeta queda como standardPrice, igual que en la web.
+    const hasCard = Number.isFinite(card) && card > 0 && card < standard;
+    const price = hasCard ? card : standard;
     out.push({
       id: `${cfg.id}:${p.skuId || p.productId}`,
       title: p.displayName,
       price,
-      standardPrice: price,
-      cardPrice: card && card < price ? card : null,
-      cardLabel: card && card < price ? (prices.cmrPrice.label || 'tarjeta CMR') : null,
-      listPrice: normal && normal > price ? normal : null,
+      standardPrice: standard,
+      cardPrice: hasCard ? card : null,
+      cardLabel: hasCard ? (prices.cmrPrice.label || 'tarjeta CMR') : null,
+      listPrice: normal && normal > standard ? normal : null,
       currency: 'PEN',
       url: p.url,
       imageUrl: (p.mediaUrls || [])[0] || null,

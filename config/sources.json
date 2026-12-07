@@ -11,19 +11,31 @@
       "id": "oechsle",
       "name": "Oechsle",
       "host": "www.oechsle.pe",
-      "mode": "extra"
+      "mode": "extra",
+      "card": {
+        "payment": "210",
+        "label": "Tarjeta Oh"
+      }
     },
     {
       "id": "plaza-vea",
       "name": "Plaza Vea",
       "host": "www.plazavea.com.pe",
-      "mode": "extra"
+      "mode": "extra",
+      "card": {
+        "payment": "210",
+        "label": "Tarjeta Oh"
+      }
     },
     {
       "id": "promart",
       "name": "Promart",
       "host": "www.promart.pe",
-      "mode": "extra"
+      "mode": "extra",
+      "card": {
+        "payment": "203",
+        "label": "Tarjeta Oh"
+      }
     },
     {
       "id": "shopstar",

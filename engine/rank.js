@@ -71,7 +71,7 @@ function flagPriceOutliers(results, intent) {
   for (const r of flagged) {
     r.priceVerified = false;
     r.priceOutlier = true;
-    r.matchLabel = `${r.matchLabel} · Precio muy por debajo del resto (desde S/ ${reference.toFixed(2)}): puede ser un juego, accesorio o réplica; verifica antes de comprar`;
+    r.matchLabel = `Muy por debajo del resto (desde S/ ${reference.toFixed(2)}): puede ser otro producto, un accesorio o una réplica`;
   }
   return results;
 }

@@ -9,7 +9,7 @@ const BREAK_MS = 5 * 60 * 1000;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function politeFetch(url, { timeoutMs = 9000, headers = {}, signal, retries = 1 } = {}) {
+async function politeFetch(url, { timeoutMs = 9000, headers = {}, signal, retries = 1, method = 'GET', body } = {}) {
   const host = new URL(url).host;
   for (let attempt = 0; ; attempt++) {
     const wait = (lastCall.get(host) || 0) + MIN_INTERVAL_MS - Date.now();
@@ -18,11 +18,13 @@ async function politeFetch(url, { timeoutMs = 9000, headers = {}, signal, retrie
     try {
       const timeout = AbortSignal.timeout(timeoutMs);
       const r = await fetch(url, {
+        method,
+        body,
         headers: { 'user-agent': 'Mozilla/5.0 (Preciazo local)', accept: 'application/json', ...headers },
         signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
       });
       // 426: algunas tiendas exigen HTTP/2 a ciertos servidores (p. ej. desde Vercel); se repite con HTTP/2.
-      if (r.status === 426) return await http2Get(url, { headers: { 'user-agent': 'Mozilla/5.0 (Preciazo)', accept: 'application/json', ...headers }, timeoutMs, signal });
+      if (r.status === 426 && method === 'GET') return await http2Get(url, { headers: { 'user-agent': 'Mozilla/5.0 (Preciazo)', accept: 'application/json', ...headers }, timeoutMs, signal });
       if (r.status === 429 || r.status >= 500) throw Object.assign(new Error(`HTTP ${r.status}`), { status: r.status });
       return r;
     } catch (e) {
