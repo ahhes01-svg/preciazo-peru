@@ -20,7 +20,7 @@ const MAX_OFFSET = 2500;         // VTEX no pagina más allá de 2500
 const SPLIT_OVER = 1000;         // y falla seguido en páginas profundas: con más de 1000 se divide por precio
 const PRICE_MIN = 1;             // S/ 0 = agotado o sin precio
 const PRICE_MAX = 200000;
-const START_HOUR = 2;            // hora de Lima a partir de la cual empieza el recorrido del día
+const START_HOUR = 1;            // hora de Lima a partir de la cual empieza el recorrido del día
 const STATE_KEY = 'catalogo';
 
 let sqlImpl = neonSql;
