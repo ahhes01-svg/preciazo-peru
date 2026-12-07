@@ -2579,3 +2579,9 @@ html { scrollbar-gutter: stable; }
   .pz-cat-find input { min-height: 36px; font-size: 0.875rem; }
   .pz-cat-disc { gap: 6px; }
 }
+.pz-cat-golive { display: inline-flex; align-items: center; min-height: 36px; padding: 0 4px; color: var(--ap-blue-text); font-size: 0.875rem; font-weight: 600; text-decoration: none; }
+.pz-cat-golive::after { content: ""; width: 7px; height: 7px; margin-left: 8px; border-top: 2px solid currentColor; border-right: 2px solid currentColor; transform: rotate(45deg); }
+.pz-cat-golive:hover { text-decoration: underline; }
+.pz-cat-golive:focus-visible { outline: 2px solid var(--ap-blue); outline-offset: 2px; border-radius: 6px; }
+.pz-cat-empty-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+a.pz-cat-btn { display: inline-flex; align-items: center; text-decoration: none; }

@@ -152,8 +152,9 @@ const PATCHES = [
     'Ae.node;var je=y(Ae),',
     'Ae.node;var je=y(Ae),__pzCal=y({name:`layout-grid`,size:24,node:[[`rect`,{width:`7`,height:`7`,x:`3`,y:`3`,rx:`1`,key:`g1`}],[`rect`,{width:`7`,height:`7`,x:`14`,y:`3`,rx:`1`,key:`g2`}],[`rect`,{width:`7`,height:`7`,x:`14`,y:`14`,rx:`1`,key:`g3`}],[`rect`,{width:`7`,height:`7`,x:`3`,y:`14`,rx:`1`,key:`g4`}]]}),'],
   ['sección Categorías en la navegación',
-    '{id:`conectores`,label:`Conectores`,icon:je}',
-    '{id:`conectores`,label:`Categorías`,icon:__pzCal}'],
+    // y va justo debajo de «Comparar».
+    '{id:`comparar`,label:`Comparar`,icon:Te},{id:`monitoreo`,label:`Monitoreados`,icon:x,count:S.length},{id:`alertas`,label:`Alertas`,icon:T,count:w.filter(e=>!e.seen).length},{id:`conectores`,label:`Conectores`,icon:je}',
+    '{id:`comparar`,label:`Comparar`,icon:Te},{id:`conectores`,label:`Categorías`,icon:__pzCal},{id:`monitoreo`,label:`Monitoreados`,icon:x,count:S.length},{id:`alertas`,label:`Alertas`,icon:T,count:w.filter(e=>!e.seen).length}'],
   ['contenido de la sección Categorías',
     require('fs').readFileSync(require('path').join(__dirname, 'conectores-original.txt'), 'utf8'),
     '(0,G.jsxs)(cp,{value:`conectores`,children:[(0,G.jsx)(eh,{title:`Categorías`,text:`Los productos de las tiendas por categoría, con sus descuentos. Se actualizan cada madrugada.`}),(0,G.jsx)(`div`,{id:`pz-categorias`})]})'],

@@ -283,7 +283,10 @@
     if (!data.items.length) {
       box.appendChild(el('div', { class: 'pz-cat-empty' }, [
         el('p', { text: state.q ? 'Ningún producto de ' + found.sub.nombre + ' coincide con «' + state.q + '».' : 'Ningún producto coincide con estos filtros.' }),
-        el('button', { type: 'button', class: 'pz-cat-btn', onclick: function () { go({ dmin: 0, tiendas: [], marcas: [], pmin: null, pmax: null, q: '' }); }, text: 'Quitar filtros' }),
+        el('div', { class: 'pz-cat-empty-actions' }, [
+          state.q ? el('a', { class: 'pz-cat-btn is-primary', href: '/?q=' + encodeURIComponent(state.q), text: 'Buscar en todas las tiendas' }) : null,
+          el('button', { type: 'button', class: 'pz-cat-btn', onclick: function () { go({ dmin: 0, tiendas: [], marcas: [], pmin: null, pmax: null, q: '' }); }, text: 'Quitar filtros' }),
+        ]),
       ]));
       return box;
     }
@@ -317,7 +320,11 @@
       },
       onkeydown: function (e) { if (e.key === 'Enter') { clearTimeout(findTimer); var v = e.target.value.trim(); if (v !== state.q) go({ q: v }); } },
     });
-    return el('div', { class: 'pz-cat-searchrow' }, [el('div', { class: 'pz-cat-find', role: 'search' }, [svg, input])]);
+    // Comparar es el buscador principal (precios en vivo de todas las tiendas): desde aquí se
+    // ofrece pasar la misma búsqueda allá, sin perder el filtro dentro de la categoría.
+    var row = [el('div', { class: 'pz-cat-find', role: 'search' }, [svg, input])];
+    if (state.q) row.push(el('a', { class: 'pz-cat-golive', href: '/?q=' + encodeURIComponent(state.q) }, ['Buscar «' + state.q + '» en todas las tiendas']));
+    return el('div', { class: 'pz-cat-searchrow' }, row);
   }
 
   function toolbar() {
