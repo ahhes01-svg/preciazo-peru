@@ -377,7 +377,10 @@
     if (node === root) return;
     root = node;
     state = readUrl();
-    writeUrl();
+    // Al abrir la sección desde el menú se crea un paso en el historial («atrás» vuelve a donde
+    // estaba); si se llegó con un enlace (?cat=… o ?seccion=categorias) solo se ordena la dirección.
+    var q = new URLSearchParams(location.search);
+    writeUrl(!q.get('cat') && q.get('seccion') !== 'categorias');
     if (!tree) loadTree();
     if (state.cat) loadList(false); else render();
   }
