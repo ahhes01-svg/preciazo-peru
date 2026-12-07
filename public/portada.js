@@ -104,7 +104,15 @@
   }
 
   var hadQuery = hasQuery();
+  // React puede volver a dibujar el encabezado (por ejemplo, al buscar y volver al inicio): la
+  // portada debe quedar siempre justo debajo de él, nunca antes.
+  function placePortada() {
+    var p = document.getElementById('pz-portada');
+    var hero = heroSection();
+    if (p && hero && hero.parentNode && hero.nextSibling !== p) hero.parentNode.insertBefore(p, hero.nextSibling);
+  }
   function sync() {
+    placePortada();
     var q = hasQuery();
     if (q) root.setAttribute('data-busqueda', '1'); else root.removeAttribute('data-busqueda');
     markEmptyResults();
@@ -495,6 +503,18 @@
     if (!hero || !hero.parentNode || !hydrated(hero)) return false;
     if (!document.getElementById('pz-portada')) hero.parentNode.insertBefore(build(), hero.nextSibling);
     sync();
+    // Al ir a otra sección y volver a Comparar, React vuelve a crear el encabezado: se vuelve a
+    // colocar la portada debajo apenas cambia el contenido.
+    var main = document.querySelector('main');
+    if (main && !main.__pzWatch) {
+      main.__pzWatch = true;
+      var queued = false;
+      new MutationObserver(function () {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(function () { queued = false; placePortada(); });
+      }).observe(main, { childList: true, subtree: true });
+    }
     return true;
   }
 
