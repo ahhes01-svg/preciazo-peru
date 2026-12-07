@@ -302,3 +302,122 @@ async function summary() {
 }
 
 module.exports = { crawl, status, summary, setSql, pickOffer, buildQueue, limaParts };
+
+// ───────────── Lectura para las páginas de categoría ─────────────
+const VIGENTE = "seen_at > now() - interval '36 hours'";
+let storeNames = null;
+function storeName(id) {
+  if (!storeNames) {
+    storeNames = {};
+    const cfg = require(path.join(__dirname, '..', 'config', 'sources.json'));
+    for (const list of Object.values(cfg)) if (Array.isArray(list)) for (const s of list) storeNames[s.id] = s.name;
+  }
+  return storeNames[id] || id;
+}
+
+// Filtros por nombre de cada subcategoría (config/categorias.json) como expresión de Postgres:
+// quitan accesorios de categorías de equipos (fundas en Celulares, mouse en Laptops…).
+function pgRegex(re) { return re.replace(/\\b/g, '\\y'); }
+function nameRules(cat) {
+  const tree = require(path.join(__dirname, '..', 'config', 'categorias.json'));
+  const [c, s] = cat.split('/');
+  const sub = tree.categorias.find((x) => x.slug === c)?.sub.find((x) => x.slug === s);
+  return sub ? { inc: sub.producto ? pgRegex(sub.producto) : null, exc: sub.excluir ? pgRegex(sub.excluir) : null } : { inc: null, exc: null };
+}
+
+// Árbol de Preciazo con la cantidad de productos vigentes de cada subcategoría.
+async function categoryTree() {
+  const tree = require(path.join(__dirname, '..', 'config', 'categorias.json'));
+  let counts = {};
+  if (connectionString() || sqlImpl !== neonSql) {
+    await ensureSchema();
+    // Un solo recorrido de la tabla: una suma por subcategoría, con sus filtros por nombre.
+    const params = [];
+    const cols = [];
+    for (const c of tree.categorias) for (const s of c.sub) {
+      const key = `${c.slug}/${s.slug}`;
+      const r = nameRules(key);
+      params.push(key);
+      let cond = `cat = $${params.length}`;
+      if (r.inc) { params.push(r.inc); cond += ` AND name ~* $${params.length}`; }
+      if (r.exc) { params.push(r.exc); cond += ` AND NOT name ~* $${params.length}`; }
+      cols.push(`count(*) FILTER (WHERE ${cond})`);
+    }
+    const row = (await sql(`SELECT ${cols.join(', ')} FROM pz_catalogo WHERE ${VIGENTE}`, params))[0] || [];
+    let i = 0;
+    for (const c of tree.categorias) for (const s of c.sub) counts[`${c.slug}/${s.slug}`] = Number(row[i++] || 0);
+  }
+  return tree.categorias.map((c) => ({
+    slug: c.slug,
+    nombre: c.nombre,
+    sub: c.sub.map((s) => ({ slug: s.slug, nombre: s.nombre, productos: counts[`${c.slug}/${s.slug}`] || 0 })),
+  }));
+}
+
+// Productos de una subcategoría con filtros, orden y paginación.
+//   orden: descuento | precio-asc | precio-desc ; dmin: % mínimo de descuento declarado
+//   tiendas / marcas: listas ; pmin / pmax: rango de precio ; desde / n: paginación
+async function categoryListing({ cat, orden = 'descuento', dmin = 0, tiendas = [], marcas = [], pmin = null, pmax = null, desde = 0, n = 25 }) {
+  await ensureSchema();
+  const { proxiedImage } = require('./images');
+  const DESC = 'CASE WHEN list_price > price THEN (list_price - price) / list_price ELSE 0 END';
+  const rules = nameRules(cat);
+  const arr = (list, lower) => `{${list.map((t) => `"${(lower ? t.toLowerCase() : t).replace(/["\\{},]/g, '')}"`).join(',')}}`;
+  // Cada filtro: texto SQL con «?» y su valor. build() arma WHERE y parámetros para cada consulta
+  // (cada una usa solo los filtros que le tocan, así los números $1, $2… siempre coinciden).
+  const F = {
+    cat: ['cat = ?', cat],
+    vigente: [VIGENTE],
+    dmin: dmin > 0 ? [`${DESC} >= ?`, dmin / 100] : null,
+    pmin: pmin != null ? ['price >= ?', pmin] : null,
+    pmax: pmax != null ? ['price <= ?', pmax] : null,
+    tiendas: tiendas.length ? ['store = ANY(?::text[])', arr(tiendas)] : null,
+    marcas: marcas.length ? ['lower(brand) = ANY(?::text[])', arr(marcas, true)] : null,
+    inc: rules.inc ? ['name ~* ?', rules.inc] : null,
+    exc: rules.exc ? ['NOT name ~* ?', rules.exc] : null,
+  };
+  const build = (keys) => {
+    const params = [];
+    const parts = keys.map((k) => F[k]).filter(Boolean).map(([text, ...vals]) => {
+      let t = text;
+      for (const v of vals) { params.push(v); t = t.replace('?', `$${params.length}`); }
+      return t;
+    });
+    return { where: parts.join(' AND '), params };
+  };
+  const all = build(['cat', 'vigente', 'inc', 'exc', 'dmin', 'pmin', 'pmax', 'tiendas', 'marcas']);
+  const forStores = build(['cat', 'vigente', 'inc', 'exc', 'dmin', 'pmin', 'pmax', 'marcas']);
+  const forBrands = build(['cat', 'vigente', 'inc', 'exc', 'dmin', 'pmin', 'pmax', 'tiendas']);
+  const forRange = build(['cat', 'vigente', 'inc', 'exc']);
+  const order = orden === 'precio-asc' ? 'price ASC' : orden === 'precio-desc' ? 'price DESC' : `${DESC} DESC, price ASC`;
+  const limit = Math.min(Math.max(Number(n) || 25, 1), 60);
+  const offset = Math.min(Math.max(Number(desde) || 0, 0), 5000);
+  const [rows, total, stores, brands, range] = await Promise.all([
+    sql(`SELECT store, pid, name, brand, image, url, price, list_price FROM pz_catalogo WHERE ${all.where} ORDER BY ${order}, store, pid LIMIT ${limit} OFFSET ${offset}`, all.params),
+    sql(`SELECT count(*) FROM pz_catalogo WHERE ${all.where}`, all.params),
+    sql(`SELECT store, count(*) FROM pz_catalogo WHERE ${forStores.where} GROUP BY 1 ORDER BY 2 DESC`, forStores.params),
+    sql(`SELECT lower(brand), min(brand), count(*) FROM pz_catalogo WHERE ${forBrands.where} AND brand IS NOT NULL AND brand <> '' GROUP BY 1 ORDER BY 3 DESC LIMIT 40`, forBrands.params),
+    sql(`SELECT min(price), max(price) FROM pz_catalogo WHERE ${forRange.where}`, forRange.params),
+  ]);
+  const items = rows.map((r) => {
+    const price = Number(r[6]);
+    const list = r[7] != null ? Number(r[7]) : null;
+    return {
+      store: r[0], tienda: storeName(r[0]), id: `${r[0]}:${r[1]}`, nombre: r[2], marca: r[3] || null,
+      imagen: r[4] ? proxiedImage(r[4]) : null, url: r[5], precio: price,
+      antes: list && list > price ? list : null,
+      descuento: list && list > price ? Math.round((1 - price / list) * 100) : 0,
+    };
+  });
+  return {
+    cat, total: Number(total[0][0]), desde: offset, items,
+    facetas: {
+      tiendas: stores.map((r) => ({ id: r[0], nombre: storeName(r[0]), n: Number(r[1]) })),
+      marcas: brands.map((r) => ({ id: r[0], nombre: r[1], n: Number(r[2]) })),
+      precio: { min: Number(range[0][0]) || 0, max: Number(range[0][1]) || 0 },
+    },
+  };
+}
+
+module.exports.categoryTree = categoryTree;
+module.exports.categoryListing = categoryListing;

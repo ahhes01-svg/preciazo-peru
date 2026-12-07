@@ -28,7 +28,8 @@
             "planes",
             "agotado",
             "buyback"
-          ]
+          ],
+          "excluir": "\\b(case|cases|funda|mica|protector|cargador|cable|soporte|holder|correa|l[aá]mina|vidrio|templado|adaptador|aud[ií]fono|power ?bank|bater[ií]a externa|selfie|tr[ií]pode|repuesto|estuche|lente|anillo|popsocket|stylus|l[aá]piz)"
         },
         {
           "slug": "tablets",
@@ -44,7 +45,8 @@
             "funda",
             "case",
             "teclado"
-          ]
+          ],
+          "excluir": "\\b(case|funda|mica|protector|cargador|cable|soporte|teclado para|l[aá]piz|stylus|estuche|l[aá]mina|vidrio|adaptador|repuesto)"
         },
         {
           "slug": "smartwatch",
@@ -60,7 +62,8 @@
           "not": [
             "correa",
             "accesorio"
-          ]
+          ],
+          "excluir": "\\b(correa|malla|protector|mica|cargador|funda|case|l[aá]mina|vidrio|cable|soporte)"
         },
         {
           "slug": "audifonos",
@@ -75,7 +78,8 @@
           "not": [
             "accesorio",
             "repuesto"
-          ]
+          ],
+          "excluir": "\\b(almohadillas|estuche|funda|case|cable|adaptador|soporte|repuesto|protector)"
         },
         {
           "slug": "parlantes",
@@ -125,7 +129,9 @@
             "antena",
             "cable",
             "box"
-          ]
+          ],
+          "excluir": "\\b(rack|soporte|control remoto|cable|antena|tv box|limpiador|protector|mueble|base|convertidor|chromecast|fire tv|roku|decodificador|adaptador|soundbar|barra de sonido|parlante|aud[ií]fono)",
+          "producto": "televisor|\\btv\\b|smart ?tv|\\bled\\b|oled|qled|uhd|\\b[48]k\\b|pulgadas"
         },
         {
           "slug": "proyectores",
@@ -175,7 +181,8 @@
             "juego",
             "control",
             "mando"
-          ]
+          ],
+          "excluir": "\\b(control|mando|joystick|funda|estuche|cable|cargador|base|soporte|skin|volante|juego|aud[ií]fono|malet[ií]n|protector|tarjeta|membres[ií]a|gift)"
         },
         {
           "slug": "videojuegos",
@@ -258,7 +265,8 @@
             "bateria",
             "mesa",
             "cooler"
-          ]
+          ],
+          "excluir": "\\b(mouse|pad|mochila|malet[ií]n|funda|cargador|adaptador|teclado|soporte|base|cooler|hub|cable|l[aá]mina|protector|sticker|bater[ií]a|memoria|disco|parlante|aud[ií]fono|webcam|l[aá]piz|candado|docking|estuche|bolso|sleeve|transmisor|receptor|estabilizador|ups|regleta|supresor|parlantes?|micr[oó]fono)"
         },
         {
           "slug": "computadoras",
@@ -299,7 +307,8 @@
             "presion",
             "glucosa",
             "cardiaco"
-          ]
+          ],
+          "excluir": "\\b(soporte|brazo|cable|protector|limpiador|adaptador|base)"
         },
         {
           "slug": "impresoras",
@@ -318,7 +327,8 @@
             "papel",
             "filamento",
             "resina"
-          ]
+          ],
+          "excluir": "\\b(tinta|t[oó]ner|cartucho|papel|cinta|repuesto|cabezal)"
         },
         {
           "slug": "almacenamiento",
@@ -411,7 +421,8 @@
             "liquida",
             "portatil",
             "auto"
-          ]
+          ],
+          "excluir": "\\b(repuesto|filtro|protector|base|funda|manguera|organizador|empaque|termostato)"
         },
         {
           "slug": "congeladoras-frigobares",
@@ -450,7 +461,8 @@
             "alta presion",
             "auto",
             "accesorio"
-          ]
+          ],
+          "excluir": "\\b(repuesto|filtro|protector|base|funda|manguera|organizador|cubierta)"
         },
         {
           "slug": "secadoras",
