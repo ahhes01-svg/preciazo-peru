@@ -128,7 +128,7 @@
       .then(function (d) { cache[url] = d; return d; });
   }
   function prefetch(cat) {
-    var url = '/api/categoria?cat=' + cat + '&orden=descuento&desde=0&n=' + STEP;
+    var url = '/api/categoria?cat=' + encodeURIComponent(cat) + '&orden=descuento&desde=0&n=' + STEP;
     if (!cache[url]) getJson(url).catch(function () {});
   }
 

@@ -2572,3 +2572,10 @@ html { scrollbar-gutter: stable; }
 .pz-cat-find svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--ap-ink-2); pointer-events: none; }
 .pz-cat-searchrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
 .pz-cat-tools { margin-bottom: 10px; gap: 8px; }
+/* Con mouse los controles de Categorías pueden ser más bajos (en táctil siguen en 44 px). */
+@media (pointer: fine) {
+  .pz-cat-chip, .pz-cat-btn, .pz-cat-select { min-height: 34px; padding: 0 14px; font-size: 0.8125rem; }
+  .pz-cat-select { font-size: 0.8125rem; }
+  .pz-cat-find input { min-height: 36px; font-size: 0.875rem; }
+  .pz-cat-disc { gap: 6px; }
+}
