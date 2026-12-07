@@ -378,112 +378,146 @@ async function computeTree() {
   }));
 }
 
-// Productos de una subcategoría con filtros, orden y paginación.
-//   orden: descuento | precio-asc | precio-desc ; dmin: % mínimo de descuento declarado
-//   tiendas / marcas: listas ; pmin / pmax: rango de precio ; desde / n: paginación
-async function categoryListing({ cat = '', vista = 'descuento', orden = 'descuento', dmin = 0, tiendas = [], marcas = [], pmin = null, pmax = null, desde = 0, n = 25, q = '' }) {
+// ───────────── Descuentos ─────────────
+// Tabla de ofertas ya calculada (pz_ofertas): cada producto vigente con rebaja declarada o que bajó
+// frente al recorrido anterior, con su subcategoría según las reglas de nombre, sin repetidos
+// (mismo nombre en la misma tienda) y con las otras tiendas que lo venden al mismo precio.
+// Se recalcula junto con el árbol (recorrido nocturno y tarea horaria); así cada consulta de la
+// página lee unas decenas de miles de filas en vez de recorrer todo el catálogo.
+// Rebajas de más de 90 % casi siempre son errores de la tienda (precio de S/ 1, «antes» inflado).
+const MAX_DESC = 0.9;
+const DROP_HOURS = 72;
+async function ensureOfertas() {
   await ensureSchema();
+  await sql(`CREATE TABLE IF NOT EXISTS pz_ofertas (
+    sub text NOT NULL, store text NOT NULL, pid text NOT NULL, name text NOT NULL, brand text, image text,
+    url text NOT NULL, price numeric(12,2) NOT NULL, list_price numeric(12,2), prev_price numeric(12,2),
+    changed_at timestamptz, otras text, desc_pct numeric, drop_pct numeric
+  )`);
+  await sql('CREATE INDEX IF NOT EXISTS pz_ofertas_sub ON pz_ofertas (sub, desc_pct DESC)');
+}
+async function refreshOfertas() {
+  if (!connectionString() && sqlImpl === neonSql) return 0;
+  await ensureOfertas();
+  const tree = require(path.join(__dirname, '..', 'config', 'categorias.json'));
+  const params = [];
+  const cases = [];
+  for (const c of tree.categorias) for (const sc of c.sub) {
+    const k = `${c.slug}/${sc.slug}`;
+    const r = nameRules(k);
+    params.push(k); let cond = `cat = $${params.length}`;
+    if (r.inc) { params.push(r.inc); cond += ` AND name ~* $${params.length}`; }
+    if (r.exc) { params.push(r.exc); cond += ` AND NOT name ~* $${params.length}`; }
+    cases.push(`WHEN ${cond} THEN $${params.indexOf(k) + 1}`);
+  }
+  const r = await sql(`WITH src AS (
+      SELECT CASE ${cases.join(' ')} END AS sub, store, pid, name, brand, image, url, price, list_price, prev_price, changed_at,
+             CASE WHEN list_price > price THEN (list_price - price) / list_price ELSE 0 END AS desc_pct,
+             CASE WHEN prev_price > price AND changed_at > now() - interval '${DROP_HOURS} hours' THEN (prev_price - price) / prev_price ELSE 0 END AS drop_pct
+      FROM pz_catalogo WHERE ${VIGENTE}
+    ), ok AS (
+      SELECT * FROM src WHERE sub IS NOT NULL AND desc_pct <= ${MAX_DESC} AND drop_pct <= ${MAX_DESC} AND (desc_pct > 0 OR drop_pct > 0)
+    ), base AS (
+      SELECT DISTINCT ON (sub, store, lower(name)) * FROM ok ORDER BY sub, store, lower(name), price, pid
+    ), grp AS (
+      SELECT b.*, string_agg(store || '|' || url, E'\n') OVER w AS otras,
+             row_number() OVER (PARTITION BY sub, lower(name), price ORDER BY store, pid) AS rn
+      FROM base b WINDOW w AS (PARTITION BY sub, lower(name), price)
+    ), del AS (DELETE FROM pz_ofertas), ins AS (
+      INSERT INTO pz_ofertas (sub, store, pid, name, brand, image, url, price, list_price, prev_price, changed_at, otras, desc_pct, drop_pct)
+      SELECT sub, store, pid, name, brand, image, url, price, list_price, prev_price, changed_at, otras, desc_pct, drop_pct FROM grp WHERE rn = 1
+      RETURNING 1
+    ) SELECT count(*) FROM ins`, params);
+  await sql(`INSERT INTO pz_crawl (key, data, updated_at) VALUES ('ofertas:listas', $1::jsonb, now())
+             ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`, [JSON.stringify({ n: Number(r[0][0]) })]);
+  return Number(r[0][0]);
+}
+let ofertasChecked = 0;
+async function ofertasReady() {
+  // Si la tabla nunca se armó (o tiene más de 6 h), se arma ahora (unos segundos, una vez).
+  if (Date.now() - ofertasChecked < 60000) return;
+  await ensureOfertas();
+  const rows = await sql(`SELECT extract(epoch from now() - updated_at) * 1000 FROM pz_crawl WHERE key = 'ofertas:listas'`);
+  if (!rows.length || Number(rows[0][0]) > TREE_MAX_MS) await refreshOfertas();
+  ofertasChecked = Date.now();
+}
+
+// Productos en oferta con filtros, orden y paginación.
+//   cat: «grupo/sub», «grupo» o vacío (todo) ; vista: descuento (rebaja declarada) | bajaron (bajó
+//   frente al recorrido anterior) ; orden: descuento | precio-asc | precio-desc ; dmin: % mínimo
+//   tiendas / marcas: listas ; pmin / pmax: rango de precio ; desde / n: paginación ; q: palabras
+async function categoryListing({ cat = '', vista = 'descuento', orden = 'descuento', dmin = 0, tiendas = [], marcas = [], pmin = null, pmax = null, desde = 0, n = 25, q = '' }) {
+  await ofertasReady();
   const { proxiedImage } = require('./images');
-  const DESC = 'CASE WHEN list_price > price THEN (list_price - price) / list_price ELSE 0 END';
-  // cat: «grupo/sub», «grupo» (todas sus subcategorías) o vacío (todo el catálogo). Cada
-  // subcategoría tiene sus reglas de nombre (producto / excluir).
   const tree = require(path.join(__dirname, '..', 'config', 'categorias.json'));
   const [cg, cs] = String(cat || '').split('/');
   const keys = [];
   for (const c of tree.categorias) for (const sc of c.sub) {
     if ((!cg || c.slug === cg) && (!cs || sc.slug === cs)) keys.push(`${c.slug}/${sc.slug}`);
   }
-  if (!keys.length) keys.push('-/-');
-  const catParts = [];
-  const catVals = [];
-  for (const k of keys) {
-    const r = nameRules(k);
-    let t = 'cat = ?'; catVals.push(k);
-    if (r.inc) { t += ' AND name ~* ?'; catVals.push(r.inc); }
-    if (r.exc) { t += ' AND NOT name ~* ?'; catVals.push(r.exc); }
-    catParts.push(`(${t})`);
-  }
-  // Vistas: «descuento» = rebaja que declara la tienda frente a su precio «antes»;
-  // «bajaron» = bajó frente al precio del recorrido anterior (medido por nosotros, últimas 72 h).
   const bajaron = vista === 'bajaron';
-  const DROP = '(prev_price - price) / prev_price';
+  const PCT = bajaron ? 'drop_pct' : 'desc_pct';
   // «iphone17pro» → «iphone 17 pro»: se separan palabras de números (salvo modelos como s25 y
   // unidades como 256gb o 4k).
   const UNIT = /^(gb|tb|mb|mah|w|hz|mp|k|kg|lt?|cm|mm|v|p|pulg)$/;
   const spaced = String(q || '').toLowerCase()
-    .replace(/(^|[^a-záéíóúñ])([a-záéíóúñ]{3,})(?=[0-9])/g, '$1$2 ') // «iphone17» sí; «s25», «ps5», «a55» no
+    .replace(/(^|[^a-záéíóúñ])([a-záéíóúñ]{3,})(?=[0-9])/g, '$1$2 ')
     .replace(/([0-9])([a-záéíóúñ]+)/g, (m, d, l) => (UNIT.test(l) ? d + l : d + ' ' + l));
   const words = spaced.split(/\s+/).map((w) => w.replace(/["\\{},]/g, '')).filter((w) => w.length >= 2).slice(0, 6);
   const wordPatterns = (list) => `{${list.map((w) => {
     const e = w.replace(/[.*+?^$()[\]|]/g, '\\$&');
-    const unit = /^([0-9]+)([a-z]+)$/.exec(w); // «256gb» encuentra «256GB» y «256 GB»
+    const unit = /^([0-9]+)([a-z]+)$/.exec(w);
     const p = unit ? '\\m' + unit[1] + '\\s?' + unit[2] : '\\m' + e + (/[0-9]$/.test(w) ? '(?![0-9])' : '');
     return `"${p.replace(/\\/g, '\\\\')}"`;
   }).join(',')}}`;
   const arr = (list, lower) => `{${list.map((t) => `"${(lower ? t.toLowerCase() : t).replace(/["\\{},]/g, '')}"`).join(',')}}`;
-  // Cada filtro: texto SQL con «?» y su valor. build() arma WHERE y parámetros para cada consulta
-  // (cada una usa solo los filtros que le tocan, así los números $1, $2… siempre coinciden).
   const F = {
-    cat: [`(${catParts.join(' OR ')})`, ...catVals],
-    vista: bajaron ? ["prev_price > price AND changed_at > now() - interval '72 hours'"] : ['list_price > price'],
-    vigente: [VIGENTE],
-    dmin: dmin > 0 ? [`${bajaron ? DROP : DESC} >= ?`, dmin / 100] : null,
+    cat: ['sub = ANY(?::text[])', arr(keys.length ? keys : ['-/-'])],
+    vista: [`${PCT} > 0`],
+    dmin: dmin > 0 ? [`${PCT} >= ?`, dmin / 100] : null,
     pmin: pmin != null ? ['price >= ?', pmin] : null,
     pmax: pmax != null ? ['price <= ?', pmax] : null,
     tiendas: tiendas.length ? ['store = ANY(?::text[])', arr(tiendas)] : null,
     marcas: marcas.length ? ['lower(brand) = ANY(?::text[])', arr(marcas, true)] : null,
-    // Buscar dentro de la categoría: cada palabra debe aparecer en el nombre o la marca.
-    // Cada palabra debe empezar una palabra del nombre o la marca, y los números deben ser el número
-    // completo: «17» encuentra «iPhone 17» y «17"», no «CEL000017», «A17» ni «170».
+    // Cada palabra debe empezar una palabra del nombre o la marca; los números, completos.
     q: words.length ? ["(name || ' ' || coalesce(brand, '')) ~* ALL(?::text[])", wordPatterns(words)] : null,
   };
-  const build = (keys) => {
+  const build = (ks) => {
     const params = [];
-    const parts = keys.map((k) => F[k]).filter(Boolean).map(([text, ...vals]) => {
+    const parts = ks.map((k) => F[k]).filter(Boolean).map(([text, ...vals]) => {
       let t = text;
       for (const v of vals) { params.push(v); t = t.replace('?', `$${params.length}`); }
       return t;
     });
     return { where: parts.join(' AND '), params };
   };
-  const all = build(['cat', 'vigente', 'vista', 'q', 'dmin', 'pmin', 'pmax', 'tiendas', 'marcas']);
-  const forStores = build(['cat', 'vigente', 'vista', 'q', 'dmin', 'pmin', 'pmax', 'marcas']);
-  const forBrands = build(['cat', 'vigente', 'vista', 'q', 'dmin', 'pmin', 'pmax', 'tiendas']);
-  const forRange = build(['cat', 'vigente', 'vista', 'q']);
-  const order = orden === 'precio-asc' ? 'price ASC' : orden === 'precio-desc' ? 'price DESC' : `${bajaron ? DROP : DESC} DESC, price ASC`;
+  const all = build(['cat', 'vista', 'q', 'dmin', 'pmin', 'pmax', 'tiendas', 'marcas']);
+  const forStores = build(['cat', 'vista', 'q', 'dmin', 'pmin', 'pmax', 'marcas']);
+  const forBrands = build(['cat', 'vista', 'q', 'dmin', 'pmin', 'pmax', 'tiendas']);
+  const forRange = build(['cat', 'vista', 'q']);
+  const order = orden === 'precio-asc' ? 'price ASC' : orden === 'precio-desc' ? 'price DESC' : `${PCT} DESC, price ASC`;
   const limit = Math.min(Math.max(Number(n) || 25, 1), 60);
   const offset = Math.min(Math.max(Number(desde) || 0, 0), 5000);
   const [rows, total, stores, brands, range] = await Promise.all([
-    // Un mismo producto publicado varias veces en la misma tienda (vendedores del marketplace) se
-    // muestra una vez, y el mismo producto al mismo precio en varias tiendas (Plaza Vea, Oechsle y
-    // Promart comparten vendedores) va en una sola tarjeta con «También en …».
-    sql(`WITH base AS (
-           SELECT DISTINCT ON (store, lower(name)) store, pid, name, brand, image, url, price, list_price, prev_price, changed_at
-           FROM pz_catalogo WHERE ${all.where} ORDER BY store, lower(name), price, pid
-         ), grp AS (
-           SELECT b.*, string_agg(store || '|' || url, E'\n') OVER w AS otras,
-                  row_number() OVER (PARTITION BY lower(name), price ORDER BY store, pid) AS rn
-           FROM base b WINDOW w AS (PARTITION BY lower(name), price)
-         )
-         SELECT store, pid, name, brand, image, url, price, list_price, otras, prev_price, changed_at FROM grp WHERE rn = 1
-         ORDER BY ${order}, store, pid LIMIT ${limit} OFFSET ${offset}`, all.params),
-    // Mismo criterio que las cantidades del árbol: producto distinto = nombre y precio distintos.
-    sql(`SELECT count(DISTINCT lower(name) || '|' || price) FROM pz_catalogo WHERE ${all.where}`, all.params),
-    sql(`SELECT store, count(*) FROM pz_catalogo WHERE ${forStores.where} GROUP BY 1 ORDER BY 2 DESC`, forStores.params),
-    sql(`SELECT lower(brand), min(brand), count(*) FROM pz_catalogo WHERE ${forBrands.where} AND brand IS NOT NULL AND brand <> '' GROUP BY 1 ORDER BY 3 DESC LIMIT 40`, forBrands.params),
-    sql(`SELECT min(price), max(price) FROM pz_catalogo WHERE ${forRange.where}`, forRange.params),
+    sql(`SELECT store, pid, name, brand, image, url, price, list_price, otras, prev_price, changed_at FROM pz_ofertas
+         WHERE ${all.where} ORDER BY ${order}, store, pid LIMIT ${limit} OFFSET ${offset}`, all.params),
+    sql(`SELECT count(*) FROM pz_ofertas WHERE ${all.where}`, all.params),
+    sql(`SELECT store, count(*) FROM pz_ofertas WHERE ${forStores.where} GROUP BY 1 ORDER BY 2 DESC`, forStores.params),
+    sql(`SELECT lower(brand), min(brand), count(*) FROM pz_ofertas WHERE ${forBrands.where} AND brand IS NOT NULL AND brand <> '' GROUP BY 1 ORDER BY 3 DESC LIMIT 40`, forBrands.params),
+    sql(`SELECT min(price), max(price) FROM pz_ofertas WHERE ${forRange.where}`, forRange.params),
   ]);
   const items = rows.map((r) => {
     const price = Number(r[6]);
     const list = r[7] != null ? Number(r[7]) : null;
+    const prev = r[9] != null ? Number(r[9]) : null;
     return {
       store: r[0], tienda: storeName(r[0]), id: `${r[0]}:${r[1]}`, nombre: r[2], marca: r[3] || null,
       imagen: r[4] ? cardImage(r[4], proxiedImage) : null, url: r[5], precio: price,
       antes: list && list > price ? list : null,
       descuento: list && list > price ? Math.round((1 - price / list) * 100) : 0,
       // Bajada medida por nosotros (vista «bajaron»): precio del recorrido anterior y fecha.
-      anterior: bajaron && r[9] != null ? Number(r[9]) : null,
-      bajo: bajaron && r[9] != null ? Math.round((1 - price / Number(r[9])) * 100) : 0,
+      anterior: bajaron && prev ? prev : null,
+      bajo: bajaron && prev ? Math.round((1 - price / prev) * 100) : 0,
       bajoEl: bajaron && r[10] ? new Date(r[10]).toISOString() : null,
       tambien: String(r[8] || '').split('\n').map((x) => x.split('|')).filter((x) => x[0] && x[0] !== r[0])
         .map(([store, url]) => ({ store, tienda: storeName(store), url })),
@@ -505,6 +539,7 @@ async function categoryListing({ cat = '', vista = 'descuento', orden = 'descuen
 const TREE_KEY = 'categorias:arbol:v2';
 const TREE_MAX_MS = 6 * 60 * 60 * 1000;
 async function refreshTree() {
+  try { await refreshOfertas(); } catch (e) { console.error('[ofertas]', e); }
   const arbol = await computeTree();
   if (connectionString() || sqlImpl !== neonSql) {
     await sql(`INSERT INTO pz_crawl (key, data, updated_at) VALUES ($1, $2::jsonb, now())
@@ -524,4 +559,5 @@ async function categoryTree() {
 }
 module.exports.categoryTree = categoryTree;
 module.exports.refreshTree = refreshTree;
+module.exports.refreshOfertas = refreshOfertas;
 module.exports.categoryListing = categoryListing;

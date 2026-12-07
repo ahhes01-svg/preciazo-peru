@@ -1,10 +1,11 @@
-// Sección «Categorías»: los productos de las tiendas por categoría (catálogo que se recorre cada
-// madrugada, ver engine/catalogo.js). Llena #pz-categorias cuando React muestra la sección.
+// Sección «Descuentos»: ofertas de las tiendas (catálogo que se recorre cada madrugada, ver
+// engine/catalogo.js). Llena #pz-categorias cuando React muestra la sección.
 //
-// - Sin categoría elegida: todas las categorías con su cantidad de productos.
-// - Con categoría: productos ordenados por descuento o precio, con filtros de descuento, tienda,
-//   marca y precio, de 25 en 25. La categoría y los filtros van en la dirección (?cat=…), así un
-//   enlace abre la misma vista.
+// - Dos vistas: «Mayor descuento» (rebaja que declara la tienda, con 30/50/70 %) y «Bajaron de
+//   precio» (bajó frente al recorrido anterior, medido por nosotros).
+// - Las categorías filtran: todo, un grupo (Tecnología…) o una subcategoría (Celulares…).
+// - Filtros de tienda, marca y precio; de 25 en 25. Todo va en la dirección
+//   (?seccion=descuentos&vista=…&cat=…), así un enlace abre la misma vista.
 (function () {
   'use strict';
 
@@ -45,21 +46,29 @@
     return 'S/ ' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   };
   var int = function (n) { return Number(n).toLocaleString('en-US'); };
+  // {grupo, sub} para «grupo/sub», {grupo, sub: null} para «grupo», null si no existe.
   function findCat(cat) {
     if (!tree || !cat) return null;
     var p = cat.split('/');
     var g = tree.filter(function (x) { return x.slug === p[0]; })[0];
-    var s = g && g.sub.filter(function (x) { return x.slug === p[1]; })[0];
-    return g && s ? { grupo: g, sub: s } : null;
+    if (!g) return null;
+    if (!p[1]) return { grupo: g, sub: null };
+    var s = g.sub.filter(function (x) { return x.slug === p[1]; })[0];
+    return s ? { grupo: g, sub: s } : null;
   }
+  function subCount(s) { return s.descuentos != null ? s.descuentos : s.productos; }
 
-  // ───────── dirección (?cat=…) ─────────
+  // ───────── dirección (?seccion=descuentos&cat=…) ─────────
+  var PARAMS = ['cat', 'vista', 'orden', 'dmin', 'tiendas', 'marcas', 'pmin', 'pmax', 'buscar', 'seccion'];
+  // ?seccion=categorias es el nombre anterior de la sección: sigue abriendo Descuentos.
+  function isSection(q) { return !!q.get('cat') || q.get('seccion') === 'descuentos' || q.get('seccion') === 'categorias'; }
   function readUrl() {
     var q = new URLSearchParams(location.search);
     var list = function (k) { return (q.get(k) || '').split(',').filter(Boolean); };
     var num = function (k) { var v = q.get(k); return v != null && v !== '' && isFinite(+v) ? +v : null; };
     return {
-      cat: /^[a-z0-9-]+\/[a-z0-9-]+$/.test(q.get('cat') || '') ? q.get('cat') : null,
+      cat: /^[a-z0-9-]+(\/[a-z0-9-]+)?$/.test(q.get('cat') || '') ? q.get('cat') : '',
+      vista: q.get('vista') === 'bajaron' ? 'bajaron' : 'descuento',
       orden: ORDENES.some(function (o) { return o.id === q.get('orden'); }) ? q.get('orden') : 'descuento',
       dmin: DESCUENTOS.indexOf(num('dmin')) >= 0 ? num('dmin') : 0,
       tiendas: list('tiendas'), marcas: list('marcas'),
@@ -70,9 +79,11 @@
   }
   function writeUrl(push) {
     var q = new URLSearchParams(location.search);
-    ['cat', 'orden', 'dmin', 'tiendas', 'marcas', 'pmin', 'pmax', 'q', 'buscar', 'seccion'].forEach(function (k) { q.delete(k); });
-    if (state.cat) {
-      q.set('cat', state.cat);
+    PARAMS.concat(['q']).forEach(function (k) { q.delete(k); });
+    q.set('seccion', 'descuentos');
+    if (state.vista === 'bajaron') q.set('vista', 'bajaron');
+    if (state.cat) q.set('cat', state.cat);
+    {
       if (state.orden !== 'descuento') q.set('orden', state.orden);
       if (state.dmin) q.set('dmin', String(state.dmin));
       if (state.tiendas.length) q.set('tiendas', state.tiendas.join(','));
@@ -80,8 +91,6 @@
       if (state.pmin != null) q.set('pmin', String(state.pmin));
       if (state.pmax != null) q.set('pmax', String(state.pmax));
       if (state.q) q.set('buscar', state.q);
-    } else {
-      q.set('seccion', 'categorias');
     }
     var s = q.toString().replace(/%2F/g, '/').replace(/%2C/g, ',');
     var url = location.pathname + (s ? '?' + s : '') + location.hash;
@@ -93,7 +102,7 @@
   function clearUrl() {
     var q = new URLSearchParams(location.search);
     var had = false;
-    ['cat', 'orden', 'dmin', 'tiendas', 'marcas', 'pmin', 'pmax', 'buscar', 'seccion'].forEach(function (k) { if (q.has(k)) { had = true; q.delete(k); } });
+    PARAMS.forEach(function (k) { if (q.has(k)) { had = true; q.delete(k); } });
     if (had) { var s = q.toString(); history.replaceState(history.state, '', location.pathname + (s ? '?' + s : '') + location.hash); }
   }
 
@@ -126,16 +135,18 @@
     }
     return treeLoading;
   }
-  function query(extra) {
+  function query(extra, st) {
+    st = st || state;
     var q = new URLSearchParams();
-    q.set('cat', state.cat);
-    q.set('orden', state.orden);
-    if (state.dmin) q.set('dmin', state.dmin);
-    if (state.tiendas.length) q.set('tiendas', state.tiendas.join(','));
-    if (state.marcas.length) q.set('marcas', state.marcas.join(','));
-    if (state.pmin != null) q.set('pmin', state.pmin);
-    if (state.pmax != null) q.set('pmax', state.pmax);
-    if (state.q) q.set('q', state.q);
+    q.set('cat', st.cat || '');
+    if (st.vista === 'bajaron') q.set('vista', 'bajaron');
+    q.set('orden', st.orden);
+    if (st.dmin) q.set('dmin', st.dmin);
+    if (st.tiendas.length) q.set('tiendas', st.tiendas.join(','));
+    if (st.marcas.length) q.set('marcas', st.marcas.join(','));
+    if (st.pmin != null) q.set('pmin', st.pmin);
+    if (st.pmax != null) q.set('pmax', st.pmax);
+    if (st.q) q.set('q', st.q);
     Object.keys(extra || {}).forEach(function (k) { q.set(k, extra[k]); });
     return '/api/categoria?' + q.toString();
   }
@@ -147,13 +158,13 @@
       .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
       .then(function (d) { cache[url] = d; return d; });
   }
+  // Lo que se vería al elegir esa categoría (misma vista, sin filtros): misma dirección que pedirá.
   function prefetch(cat) {
-    var url = '/api/categoria?cat=' + encodeURIComponent(cat) + '&orden=descuento&desde=0&n=' + STEP;
+    var url = query({ desde: 0, n: STEP }, { cat: cat, vista: state.vista, orden: state.orden, dmin: 0, tiendas: [], marcas: [], pmin: null, pmax: null, q: '' });
     if (!cache[url]) getJson(url).catch(function () {});
   }
 
   function loadList(more) {
-    if (!state.cat) return;
     if (ctrl) ctrl.abort();
     ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var desde = more && data ? data.items.length : 0;
@@ -179,11 +190,11 @@
   }
 
   function go(next) {
-    var catChanged = next.cat !== undefined && next.cat !== state.cat;
+    var catChanged = (next.cat !== undefined && next.cat !== state.cat) || (next.vista !== undefined && next.vista !== state.vista);
     Object.keys(next).forEach(function (k) { state[k] = next[k]; });
     if (catChanged) { state.tiendas = []; state.marcas = []; state.pmin = null; state.pmax = null; state.dmin = next.dmin || 0; state.q = ''; }
     writeUrl(catChanged);
-    if (state.cat) loadList(false); else render();
+    loadList(false);
     // Si la lista quedó arriba de la pantalla, se sube sin animación (el menú lateral queda fijo).
     if (catChanged && root) {
       var top = root.getBoundingClientRect().top + window.scrollY - 80;
@@ -247,7 +258,7 @@
       return;
     }
     var found = state.cat ? findCat(state.cat) : null;
-    if (state.cat && !found) { state.cat = null; writeUrl(); }
+    if (state.cat && !found) { state.cat = ''; writeUrl(); }
     // El menú lateral se arma una sola vez y solo se actualiza (no se mueve ni se cierra al tocarlo).
     if (!layout || !root.contains(layout.wrap)) {
       var nav = sidebar();
@@ -260,13 +271,14 @@
     var act = document.activeElement;
     var key = act && layout.main.contains(act) ? act.getAttribute('data-k') : null;
     var caret = key && act.selectionStart != null ? act.selectionStart : null;
-    layout.main.replaceChildren(state.cat ? listing(found) : overview());
+    layout.main.replaceChildren(listing(found));
     if (key) {
       var back = layout.main.querySelector('[data-k="' + key + '"]');
       if (back) { back.focus({ preventScroll: true }); if (caret != null && back.setSelectionRange) try { back.setSelectionRange(caret, caret); } catch (e) {} }
     }
-    var cur = layout.main.querySelector('.pz-cat-sib[aria-current="page"]');
-    if (cur && cur.parentNode.scrollWidth > cur.parentNode.clientWidth) cur.parentNode.scrollLeft = cur.offsetLeft - 16;
+    layout.main.querySelectorAll('.pz-cat-sib[aria-current="page"]').forEach(function (cur) {
+      if (cur.parentNode.scrollWidth > cur.parentNode.clientWidth) cur.parentNode.scrollLeft = cur.offsetLeft - 16;
+    });
     if (focusFrom != null) {
       var cards = root.querySelectorAll('.pz-cp');
       var first = cards[focusFrom] && cards[focusFrom].querySelector('a');
@@ -281,18 +293,20 @@
       var btn = b.firstChild, list = b.lastChild, o = !!openGroups[b.getAttribute('data-g')];
       btn.setAttribute('aria-expanded', String(o)); list.hidden = !o;
     });
-    layout.nav.querySelectorAll('.pz-cat-sub').forEach(function (a) {
-      if (a.getAttribute('data-c') === state.cat) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    layout.nav.querySelectorAll('[data-c]').forEach(function (a) {
+      if (a.getAttribute('data-c') === (state.cat || '')) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
   }
 
   function sidebar() {
     var nav = el('nav', { class: 'pz-cat-tree', 'aria-label': 'Categorías' });
-    if (!state.cat && tree[0]) openGroups[tree[0].slug] = true;
+    var all = tree.reduce(function (a, g) { return a + g.sub.reduce(function (b, s) { return b + subCount(s); }, 0); }, 0);
+    nav.appendChild(el('a', { href: '?seccion=descuentos', class: 'pz-cat-sub pz-cat-all', 'data-c': '', onclick: function (e) { e.preventDefault(); go({ cat: '' }); }, onpointerenter: function () { prefetch(''); } },
+      [el('span', { text: 'Todas las categorías' }), el('span', { class: 'pz-cat-count', text: int(all) })]));
     tree.forEach(function (g) {
       var open = !!openGroups[g.slug];
       var id = 'pz-cat-g-' + g.slug;
-      var total = g.sub.reduce(function (a, s) { return a + s.productos; }, 0);
+      var total = g.sub.reduce(function (a, s) { return a + subCount(s); }, 0);
       var btn = el('button', { type: 'button', class: 'pz-cat-group', 'aria-expanded': String(open), 'aria-controls': id, onclick: function () {
         var o = btn.getAttribute('aria-expanded') !== 'true';
         openGroups[g.slug] = o;
@@ -301,70 +315,56 @@
       } }, [el('span', { text: g.nombre }), el('span', { class: 'pz-cat-count', text: int(total) }), el('span', { class: 'pz-cat-chev', 'aria-hidden': 'true' })]);
       var list = el('ul', { id: id, class: 'pz-cat-subs' });
       list.hidden = !open;
-      g.sub.filter(function (s) { return s.productos > 0; }).forEach(function (s) {
+      list.appendChild(el('li', {}, [el('a', {
+        href: '?cat=' + g.slug, class: 'pz-cat-sub', 'data-c': g.slug,
+        onclick: function (e) { e.preventDefault(); go({ cat: g.slug }); },
+        onpointerenter: function () { prefetch(g.slug); }, onfocus: function () { prefetch(g.slug); },
+      }, [el('span', { text: 'Todo ' + g.nombre }), el('span', { class: 'pz-cat-count', text: int(total) })])]));
+      g.sub.filter(function (s) { return subCount(s) > 0; }).forEach(function (s) {
         var key = g.slug + '/' + s.slug;
         list.appendChild(el('li', {}, [el('a', {
           href: '?cat=' + key, class: 'pz-cat-sub', 'data-c': key,
           onclick: function (e) { e.preventDefault(); go({ cat: key }); },
           onpointerenter: function () { prefetch(key); }, onfocus: function () { prefetch(key); },
-        }, [el('span', { text: s.nombre }), el('span', { class: 'pz-cat-count', text: int(s.productos) })])]));
+        }, [el('span', { text: s.nombre }), el('span', { class: 'pz-cat-count', text: int(subCount(s)) })])]));
       });
       nav.appendChild(el('div', { class: 'pz-cat-block', 'data-g': g.slug }, [btn, list]));
     });
     return nav;
   }
 
-  function overview() {
-    var box = el('div', { class: 'pz-cat-over' });
-    // Leyenda única para la píldora verde de cada recuadro.
-    box.appendChild(el('p', { class: 'pz-cat-legend', 'aria-hidden': 'true' }, [el('span', { class: 'pz-ct-deals' }, ['Ofertas']), 'productos con 30 % o más de descuento según la tienda']));
-    tree.forEach(function (g) {
-      var subs = g.sub.filter(function (s) { return s.productos > 0; });
-      if (!subs.length) return;
-      var total = subs.reduce(function (a, s) { return a + s.productos; }, 0);
-      box.appendChild(el('section', { class: 'pz-cat-over-group is-' + g.slug, 'aria-labelledby': 'pz-co-' + g.slug }, [
-        el('div', { class: 'pz-cat-over-head' }, [
-          el('h2', { id: 'pz-co-' + g.slug, class: 'pz-cat-over-title', text: g.nombre }),
-          el('span', { class: 'pz-cat-over-n', text: int(total) + ' productos' }),
-        ]),
-        el('ul', { class: 'pz-cat-tiles' }, subs.map(function (s) {
-          var key = g.slug + '/' + s.slug;
-          return el('li', {}, [el('a', { href: '?cat=' + key, class: 'pz-ct', onclick: function (e) { e.preventDefault(); go({ cat: key }); }, onpointerenter: function () { prefetch(key); }, ontouchstart: function () { prefetch(key); } }, [
-            subIcon(s.slug),
-            el('span', { class: 'pz-ct-text' }, [
-              el('span', { class: 'pz-ct-name', text: s.nombre }),
-              el('span', { class: 'pz-ct-n', text: int(s.productos) + ' productos' }),
-            ]),
-            // Cuántas ofertas fuertes hay: el dato que diferencia una categoría de otra.
-            s.ofertas ? el('span', { class: 'pz-ct-deals' }, [el('strong', { text: int(s.ofertas) }), s.ofertas === 1 ? ' oferta' : ' ofertas', el('span', { class: 'pz-sr', text: ' con 30 % o más de descuento' })]) : null,
-          ])]);
-        })),
-      ]));
-    });
-    var hasAny = tree.some(function (g) { return g.sub.some(function (s) { return s.productos > 0; }); });
-    if (!hasAny) box.appendChild(el('p', { class: 'pz-cat-empty', text: 'Estamos cargando el catálogo de las tiendas. Vuelve en unas horas.' }));
-    return box;
+  // En celular y tablet no hay menú lateral: los grupos van en una fila deslizable y, si hay un
+  // grupo elegido, sus subcategorías en una segunda fila.
+  function catChips() {
+    var g = state.cat ? state.cat.split('/')[0] : '';
+    var chip = function (key, label) {
+      return el('a', { href: key ? '?cat=' + key : '?seccion=descuentos', class: 'pz-cat-sib', 'aria-current': (state.cat || '') === key ? 'page' : null,
+        onclick: function (e) { e.preventDefault(); if ((state.cat || '') !== key) go({ cat: key }); }, ontouchstart: function () { prefetch(key); }, text: label });
+    };
+    var rows = [el('nav', { class: 'pz-cat-sibs', 'aria-label': 'Categorías' }, [chip('', 'Todas')].concat(tree.map(function (x) { return chip(x.slug, x.nombre); })))];
+    var grp = g && tree.filter(function (x) { return x.slug === g; })[0];
+    if (grp) rows.push(el('nav', { class: 'pz-cat-sibs is-sub', 'aria-label': 'Subcategorías de ' + grp.nombre }, [chip(grp.slug, 'Todo ' + grp.nombre)].concat(
+      grp.sub.filter(function (s) { return subCount(s) > 0; }).map(function (s) { return chip(grp.slug + '/' + s.slug, s.nombre); }))));
+    return el('div', { class: 'pz-cat-chiprows' }, rows);
   }
 
-  // En celular y tablet no hay menú lateral: las otras subcategorías del grupo van en una fila.
-  function siblings(found) {
-    var g = tree.filter(function (x) { return x.slug === state.cat.split('/')[0]; })[0];
-    if (!g) return null;
-    return el('nav', { class: 'pz-cat-sibs', 'aria-label': 'Otras categorías de ' + g.nombre }, g.sub.filter(function (s) { return s.productos > 0; }).map(function (s) {
-      var key = g.slug + '/' + s.slug;
-      return el('a', { href: '?cat=' + key, class: 'pz-cat-sib', 'aria-current': key === state.cat ? 'page' : null, onclick: function (e) { e.preventDefault(); if (key !== state.cat) go({ cat: key }); }, ontouchstart: function () { prefetch(key); }, text: s.nombre });
+  // «Mayor descuento» | «Bajaron de precio»
+  function viewSwitch() {
+    var opts = [['descuento', 'Mayor descuento'], ['bajaron', 'Bajaron de precio']];
+    return el('div', { class: 'pz-cat-views', role: 'group', 'aria-label': 'Tipo de oferta' }, opts.map(function (o) {
+      return el('button', { type: 'button', class: 'pz-cat-view', 'data-k': 'v-' + o[0], 'aria-pressed': String(state.vista === o[0]), onclick: function () { if (state.vista !== o[0]) go({ vista: o[0], orden: 'descuento' }); }, text: o[1] });
     }));
   }
 
   function listing(found) {
     var box = el('div', { class: 'pz-cat-list' });
+    var title = found ? (found.sub ? found.sub.nombre : found.grupo.nombre) : 'Todas las categorías';
+    box.appendChild(viewSwitch());
     box.appendChild(el('div', { class: 'pz-cat-head' }, [
-      el('a', { href: '?seccion=categorias', class: 'pz-cat-back', onclick: function (e) { e.preventDefault(); go({ cat: null }); } }, ['Todas las categorías']),
-      el('h2', { class: 'pz-cat-title', text: found.sub.nombre }),
-      el('p', { class: 'pz-cat-sub-count', 'aria-live': 'polite', text: data && !loading ? int(data.total) + ' productos' : found.grupo.nombre }),
+      el('h2', { class: 'pz-cat-title', text: title }),
+      el('p', { class: 'pz-cat-sub-count', 'aria-live': 'polite', text: data && !loading ? int(data.total) + (data.total === 1 ? ' producto' : ' productos') : '' }),
     ]));
-    var sib = siblings(found);
-    if (sib) box.appendChild(sib);
+    box.appendChild(catChips());
     // El buscador va en la barra superior (public/buscador-nav.js), como en Knasta.
     box.appendChild(toolbar());
     var chips = activeChips();
@@ -373,9 +373,17 @@
     // Mientras carga se deja lo anterior atenuado (la página no salta); sin nada previo, siluetas.
     if (!data) { box.appendChild(skeleton(false)); return box; }
     if (loading === 'all') { box.classList.add('is-loading'); box.appendChild(el('div', { class: 'pz-cat-progress', role: 'status', 'aria-label': 'Cargando productos' })); }
+    if (!data.items.length && state.vista === 'bajaron' && !state.tiendas.length && !state.marcas.length && state.pmin == null && state.pmax == null) {
+      box.appendChild(el('div', { class: 'pz-cat-empty' }, [
+        el('p', { class: 'pz-cat-empty-title', text: 'Todavía no hay bajadas de precio que mostrar.' }),
+        el('p', { text: 'Cada madrugada comparamos el precio de cada producto con el de la noche anterior. Las bajadas aparecen aquí al día siguiente y se quedan 3 días.' }),
+        el('button', { type: 'button', class: 'pz-cat-btn', onclick: function () { go({ vista: 'descuento', orden: 'descuento' }); }, text: 'Ver mayor descuento' }),
+      ]));
+      return box;
+    }
     if (!data.items.length) {
       box.appendChild(el('div', { class: 'pz-cat-empty' }, [
-        el('p', { text: state.q ? 'Ningún producto de ' + found.sub.nombre + ' coincide con «' + state.q + '».' : 'Ningún producto coincide con estos filtros.' }),
+        el('p', { text: 'Ningún producto coincide con estos filtros.' }),
         el('div', { class: 'pz-cat-empty-actions' }, [
           state.q ? el('a', { class: 'pz-cat-btn is-primary', href: '/?q=' + encodeURIComponent(state.q), text: 'Buscar en todas las tiendas' }) : null,
           el('button', { type: 'button', class: 'pz-cat-btn', onclick: function () { go({ dmin: 0, tiendas: [], marcas: [], pmin: null, pmax: null, q: '' }); }, text: 'Quitar filtros' }),
@@ -386,7 +394,9 @@
     var grid = el('ul', { class: 'pz-cat-grid', 'aria-label': 'Productos' });
     data.items.forEach(function (it) { grid.appendChild(card(it)); });
     box.appendChild(grid);
-    box.appendChild(el('p', { class: 'pz-cat-note', text: 'El descuento es el que cada tienda declara frente a su precio «antes». Pronto mostraremos también el descuento frente al precio habitual, según el historial.' }));
+    box.appendChild(el('p', { class: 'pz-cat-note', text: state.vista === 'bajaron'
+      ? 'La bajada es frente al precio que vimos en el recorrido anterior de esa tienda (se revisa cada madrugada).'
+      : 'El descuento es el que cada tienda declara frente a su precio «antes». Para ver bajadas que medimos nosotros, usa «Bajaron de precio».' }));
     if (data.items.length < data.total) {
       var next = Math.min(STEP, data.total - data.items.length);
       box.appendChild(el('div', { class: 'pz-mas' }, [
@@ -397,35 +407,12 @@
     return box;
   }
 
-  var findTimer = null;
-  function findBox(found) {
-    var ns = 'http://www.w3.org/2000/svg';
-    var svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('width', '16'); svg.setAttribute('height', '16');
-    svg.setAttribute('fill', 'none'); svg.setAttribute('stroke', 'currentColor'); svg.setAttribute('stroke-width', '2'); svg.setAttribute('aria-hidden', 'true');
-    ['M21 21l-4.3-4.3', 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z'].forEach(function (d) { var p = document.createElementNS(ns, 'path'); p.setAttribute('d', d); svg.appendChild(p); });
-    var input = el('input', { type: 'search', 'data-k': 'buscar', enterkeyhint: 'search', autocomplete: 'off', maxlength: '60',
-      placeholder: 'Buscar en ' + found.sub.nombre, 'aria-label': 'Buscar en ' + found.sub.nombre, value: state.q || null,
-      oninput: function (e) {
-        var v = e.target.value;
-        clearTimeout(findTimer);
-        findTimer = setTimeout(function () { if (v.trim() !== state.q) go({ q: v.trim() }); }, 350);
-      },
-      onkeydown: function (e) { if (e.key === 'Enter') { clearTimeout(findTimer); var v = e.target.value.trim(); if (v !== state.q) go({ q: v }); } },
-    });
-    // Comparar es el buscador principal (precios en vivo de todas las tiendas): desde aquí se
-    // ofrece pasar la misma búsqueda allá, sin perder el filtro dentro de la categoría.
-    var row = [el('div', { class: 'pz-cat-find', role: 'search' }, [svg, input])];
-    if (state.q) row.push(el('a', { class: 'pz-cat-golive', href: '/?q=' + encodeURIComponent(state.q) }, ['Buscar «' + state.q + '» en todas las tiendas']));
-    return el('div', { class: 'pz-cat-searchrow' }, row);
-  }
-
   function toolbar() {
-    var disc = el('div', { class: 'pz-cat-disc', role: 'group', 'aria-label': 'Descuento mínimo' }, DESCUENTOS.map(function (d) {
+    var disc = state.vista === 'bajaron' ? el('div', { class: 'pz-cat-disc' }) : el('div', { class: 'pz-cat-disc', role: 'group', 'aria-label': 'Descuento mínimo' }, DESCUENTOS.map(function (d) {
       return el('button', { type: 'button', class: 'pz-cat-chip', 'data-k': 'd' + d, 'aria-pressed': String(state.dmin === d), onclick: function () { go({ dmin: d }); }, text: d ? d + '% o más' : 'Todos' });
     }));
     var sel = el('select', { class: 'pz-cat-select', 'data-k': 'orden', 'aria-label': 'Ordenar por', onchange: function (e) { go({ orden: e.target.value }); } }, ORDENES.map(function (o) {
-      var op = el('option', { value: o.id, text: o.nombre });
+      var op = el('option', { value: o.id, text: o.id === 'descuento' && state.vista === 'bajaron' ? 'Mayor bajada' : o.nombre });
       if (o.id === state.orden) op.selected = true;
       return op;
     }));
@@ -450,13 +437,20 @@
     }).concat([el('button', { type: 'button', class: 'pz-cat-clear', onclick: function () { go({ tiendas: [], marcas: [], pmin: null, pmax: null }); }, text: 'Quitar todos' })]));
   }
 
+  var fecha = function (iso) {
+    try { return new Date(iso).toLocaleDateString('es-PE', { day: 'numeric', month: 'short', timeZone: 'America/Lima' }); } catch (e) { return ''; }
+  };
   function card(it) {
+    // En «Bajaron de precio» se muestra la bajada medida por nosotros (precio del recorrido anterior).
+    var drop = it.anterior && it.anterior > it.precio;
+    var pct = drop ? it.bajo : it.descuento;
+    var before = drop ? it.anterior : it.antes;
     var logo = '/store-logos/' + it.store + '.png';
     var compare = '/?q=' + encodeURIComponent(it.nombre.replace(/\s+/g, ' ').slice(0, 80));
     return el('li', { class: 'pz-cp' }, [
       el('a', { class: 'pz-cp-media', href: it.url, target: '_blank', rel: 'noopener nofollow', tabindex: '-1', 'aria-hidden': 'true' }, [
         it.imagen ? el('img', { src: it.imagen, alt: '', loading: 'lazy', decoding: 'async', width: '300', height: '300' }) : null,
-        it.descuento >= 5 ? el('span', { class: 'pz-cp-off', text: '-' + it.descuento + '%' }) : null,
+        pct >= (drop ? 1 : 5) ? el('span', { class: 'pz-cp-off' + (drop ? ' is-drop' : ''), text: (drop ? '↓ ' : '-') + pct + '%' }) : null,
       ]),
       el('div', { class: 'pz-cp-body' }, [
         el('p', { class: 'pz-cp-store' }, [el('img', { src: logo, alt: '', width: '18', height: '18', loading: 'lazy', onerror: function (e) { e.target.remove(); } }), it.tienda]),
@@ -464,9 +458,10 @@
         el('h3', { class: 'pz-cp-name' }, [el('a', { href: it.url, target: '_blank', rel: 'noopener nofollow', text: it.nombre })]),
         el('p', { class: 'pz-cp-price' }, [
           el('span', { class: 'pz-cp-now', text: money(it.precio) }),
-          it.antes ? el('span', { class: 'pz-cp-was' }, [el('span', { class: 'pz-sr', text: 'Antes ' }), el('s', { text: money(it.antes) })]) : null,
+          before ? el('span', { class: 'pz-cp-was' }, [el('span', { class: 'pz-sr', text: drop ? 'Precio anterior ' : 'Antes ' }), el('s', { text: money(before) })]) : null,
         ]),
-        it.antes && it.antes - it.precio >= 1 ? el('p', { class: 'pz-cp-save', text: 'Ahorras ' + money(it.antes - it.precio) }) : null,
+        drop ? el('p', { class: 'pz-cp-save' }, ['Bajó ' + money(it.anterior - it.precio), it.bajoEl ? el('span', { class: 'pz-cp-when', text: ' · el ' + fecha(it.bajoEl) }) : null])
+          : it.antes && it.antes - it.precio >= 1 ? el('p', { class: 'pz-cp-save', text: 'Ahorras ' + money(it.antes - it.precio) }) : null,
         it.tambien && it.tambien.length ? el('p', { class: 'pz-cp-also' }, ['También en '].concat(it.tambien.map(function (t, i) {
           return [i ? (i === it.tambien.length - 1 ? ' y ' : ', ') : '', el('a', { href: t.url, target: '_blank', rel: 'noopener nofollow', text: t.tienda })];
         }).reduce(function (a, b) { return a.concat(b); }, []).filter(Boolean))) : null,
@@ -569,15 +564,15 @@
     // Al abrir la sección desde el menú se crea un paso en el historial («atrás» vuelve a donde
     // estaba); si se llegó con un enlace (?cat=… o ?seccion=categorias) solo se ordena la dirección.
     var q = new URLSearchParams(location.search);
-    writeUrl(!q.get('cat') && q.get('seccion') !== 'categorias');
+    writeUrl(!isSection(q));
     loadTree();   // con copia guardada se dibuja al instante; esto solo la renueva
-    if (state.cat) loadList(false); else render();
+    loadList(false);
   }
 
-  // Un enlace con ?cat=… o ?seccion=categorias abre la sección al cargar la página.
+  // Un enlace con ?seccion=descuentos (o ?cat=…) abre la sección al cargar la página.
   function openFromUrl() {
     var q = new URLSearchParams(location.search);
-    if (!q.get('cat') && q.get('seccion') !== 'categorias') return true;
+    if (!isSection(q)) return true;
     var btn = document.querySelector('[data-nav="conectores"]');
     // Hasta que React toma la página, el botón no responde al clic.
     if (!btn || !Object.keys(btn).some(function (k) { return k.indexOf('__reactProps') === 0; })) return false;
@@ -591,14 +586,13 @@
   window.addEventListener('popstate', function () {
     if (!root) return;
     var q = new URLSearchParams(location.search);
-    if (!q.get('cat') && q.get('seccion') !== 'categorias') {
+    if (!isSection(q)) {
       var cmp = document.querySelector('[data-nav="comparar"]');
       if (cmp) cmp.click();
       return;
     }
     state = readUrl();
-    data = null;
-    if (state.cat) loadList(false); else render();
+    loadList(false);
   });
 
   new MutationObserver(mount).observe(document.documentElement, { childList: true, subtree: true });

@@ -2728,3 +2728,24 @@ html.dark .pz-mq-logo { background: #fff; }
   .pz-navq input { height: 44px; }
   .pz-navq-go { height: 36px; }
 }
+
+/* ───────── Descuentos: vistas, categorías como filtro y bajadas ───────── */
+.pz-cat-views { display: inline-flex; gap: 2px; padding: 3px; margin-bottom: 14px; border-radius: 999px; background: var(--ap-fill); }
+.pz-cat-view {
+  min-height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: var(--ap-ink-2);
+  font: inherit; font-size: 0.875rem; font-weight: 600; cursor: pointer; transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+.pz-cat-view:hover { color: var(--ap-ink); }
+.pz-cat-view[aria-pressed="true"] { background: var(--ap-surface); color: var(--ap-ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); }
+.pz-cat-view:focus-visible { outline: 2px solid var(--ap-blue); outline-offset: 2px; }
+@media (pointer: coarse) { .pz-cat-view { min-height: 40px; } }
+.pz-cat-chiprows { display: grid; gap: 6px; margin-bottom: 10px; }
+.pz-cat-chiprows .pz-cat-sibs { margin-bottom: 0; }
+.pz-cat-sibs.is-sub .pz-cat-sib { font-weight: 500; }
+.pz-cat-sibs.is-sub .pz-cat-sib[aria-current="page"] { background: var(--ap-blue); border-color: var(--ap-blue); color: #fff; }
+@media (min-width: 1024px) { .pz-cat-chiprows { display: none; } }
+.pz-cat-all { margin-bottom: 4px; font-weight: 600; }
+.pz-cp-off.is-drop { background: var(--ap-blue); }
+.pz-cp-when { color: var(--ap-ink-2); font-weight: 500; }
+.pz-cat-empty-title { color: var(--ap-ink); font-weight: 650; }
+.pz-cat-empty p { max-width: 52ch; }

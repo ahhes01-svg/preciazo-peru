@@ -150,14 +150,14 @@ const PATCHES = [
   // ícono también cambian en public/index.html.
   ['ícono de categorías',
     'Ae.node;var je=y(Ae),',
-    'Ae.node;var je=y(Ae),__pzCal=y({name:`layout-grid`,size:24,node:[[`rect`,{width:`7`,height:`7`,x:`3`,y:`3`,rx:`1`,key:`g1`}],[`rect`,{width:`7`,height:`7`,x:`14`,y:`3`,rx:`1`,key:`g2`}],[`rect`,{width:`7`,height:`7`,x:`14`,y:`14`,rx:`1`,key:`g3`}],[`rect`,{width:`7`,height:`7`,x:`3`,y:`14`,rx:`1`,key:`g4`}]]}),'],
+    'Ae.node;var je=y(Ae),__pzCal=y({name:`badge-percent`,size:24,node:[[`path`,{d:`M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z`,key:`b1`}],[`path`,{d:`m15 9-6 6`,key:`b2`}],[`path`,{d:`M9 9h.01`,key:`b3`}],[`path`,{d:`M15 15h.01`,key:`b4`}]]}),'],
   ['sección Categorías en la navegación',
     // y va justo debajo de «Comparar».
     '{id:`comparar`,label:`Comparar`,icon:Te},{id:`monitoreo`,label:`Monitoreados`,icon:x,count:S.length},{id:`alertas`,label:`Alertas`,icon:T,count:w.filter(e=>!e.seen).length},{id:`conectores`,label:`Conectores`,icon:je}',
-    '{id:`comparar`,label:`Comparar`,icon:Te},{id:`conectores`,label:`Categorías`,icon:__pzCal},{id:`monitoreo`,label:`Monitoreados`,icon:x,count:S.length},{id:`alertas`,label:`Alertas`,icon:T,count:w.filter(e=>!e.seen).length}'],
+    '{id:`comparar`,label:`Comparar`,icon:Te},{id:`conectores`,label:`Descuentos`,icon:__pzCal},{id:`monitoreo`,label:`Monitoreados`,icon:x,count:S.length},{id:`alertas`,label:`Alertas`,icon:T,count:w.filter(e=>!e.seen).length}'],
   ['contenido de la sección Categorías',
     require('fs').readFileSync(require('path').join(__dirname, 'conectores-original.txt'), 'utf8'),
-    '(0,G.jsxs)(cp,{value:`conectores`,children:[(0,G.jsx)(eh,{title:`Categorías`,text:`Los productos de las tiendas por categoría, con sus descuentos. Se actualizan cada madrugada.`}),(0,G.jsx)(`div`,{id:`pz-categorias`})]})'],
+    '(0,G.jsxs)(cp,{value:`conectores`,children:[(0,G.jsx)(eh,{title:`Descuentos`,text:`Las ofertas de las tiendas y lo que bajó de precio. Se actualizan cada madrugada.`}),(0,G.jsx)(`div`,{id:`pz-categorias`})]})'],
   // Tarjetas con precio atado a un plan de operadora: compiten por el mejor precio y el texto del
   // precio dice qué plan exige («Precio con Plan Max Ilimitado S/ 95.90 al mes»).
   ['texto del precio con plan de operadora',
