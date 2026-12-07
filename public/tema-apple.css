@@ -2703,3 +2703,31 @@ html.dark .pz-mq-logo { background: #fff; }
 .pz-ct-deals { white-space: nowrap; }
 .pz-cat-legend { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; color: var(--ap-ink-2); font-size: 0.8125rem; }
 .pz-cat-legend .pz-ct-deals { grid-column: auto; }
+
+/* ───────── Buscador en la barra superior (fuera de Comparar) ───────── */
+.pz-navq { position: relative; display: flex; align-items: center; flex: 1 1 auto; min-width: 0; max-width: 560px; margin-left: 16px; }
+.pz-navq svg { position: absolute; left: 14px; color: var(--ap-ink-2); pointer-events: none; }
+.pz-navq input {
+  width: 100%; height: 42px; padding: 0 92px 0 40px; border: 1px solid var(--ap-line); border-radius: 999px;
+  background: var(--ap-fill); color: var(--ap-ink); font: inherit; font-size: 16px;
+  transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+.pz-navq input::placeholder { color: var(--ap-ink-2); }
+.pz-navq input:hover { border-color: var(--ap-ink-2); }
+.pz-navq input:focus { outline: none; background: var(--ap-surface); border-color: var(--ap-blue); box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.18); }
+.pz-navq input::-webkit-search-cancel-button { display: none; }
+.pz-navq-go {
+  position: absolute; right: 4px; height: 34px; padding: 0 16px; border: 0; border-radius: 999px;
+  background: var(--ap-blue); color: #fff; font: inherit; font-size: 0.875rem; font-weight: 600; cursor: pointer;
+  transition: background-color 160ms ease;
+}
+.pz-navq-go:hover { background: var(--ap-blue-hover); }
+.pz-navq-go:focus-visible { outline: 2px solid var(--ap-blue); outline-offset: 2px; }
+@media (pointer: fine) { .pz-navq input { font-size: 0.875rem; } }
+/* Celular: no entra en la barra; va en una segunda fila a todo el ancho. */
+@media (max-width: 767px) {
+  header:has(.pz-navq) > div:first-child { flex-wrap: wrap; height: auto; min-height: 68px; row-gap: 0; padding-bottom: 10px; }
+  .pz-navq { order: 10; flex-basis: 100%; max-width: none; margin: 0; }
+  .pz-navq input { height: 44px; }
+  .pz-navq-go { height: 36px; }
+}

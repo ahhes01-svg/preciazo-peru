@@ -345,7 +345,7 @@
     ]));
     var sib = siblings(found);
     if (sib) box.appendChild(sib);
-    box.appendChild(findBox(found));
+    // El buscador va en la barra superior (public/buscador-nav.js), como en Knasta.
     box.appendChild(toolbar());
     var chips = activeChips();
     if (chips) box.appendChild(chips);
