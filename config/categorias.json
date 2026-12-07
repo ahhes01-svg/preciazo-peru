@@ -47,7 +47,7 @@
             "case",
             "teclado"
           ],
-          "excluir": "\\b(case|funda|mica|protector|cargador|cable|soporte|teclado para|l[aá]piz|stylus|estuche|l[aá]mina|vidrio|adaptador|repuesto|pizarra|teclado|funda|case|mica|l[aá]piz|stylus|soporte|protector|cargador)",
+          "excluir": "\\b(case|funda|mica|protector|cargador|cable|soporte|teclado para|l[aá]piz|stylus|estuche|l[aá]mina|vidrio|adaptador|repuesto|pizarra|teclado|funda|case|mica|l[aá]piz|stylus|soporte|protector|cargador|tableta (de dibujo|gr[aá]fica|digitalizadora)|lcd writing|writing tablet|huion|wacom|xp-pen|digitalizadora)",
           "producto": "tablet|\\bipad\\b|galaxy tab|\\btab\\b|matepad|\\bpad\\b|kindle|e-?reader"
         },
         {
@@ -65,7 +65,7 @@
             "correa",
             "accesorio"
           ],
-          "excluir": "\\b(correa|malla|protector|mica|cargador|funda|case|l[aá]mina|vidrio|cable|soporte|correa|malla|protector|mica|cargador|funda|case|l[aá]mina)",
+          "excluir": "\\b(correa|malla|protector|mica|cargador|funda|case|l[aá]mina|vidrio|cable|soporte|correa|malla|protector|mica|cargador|funda|case|l[aá]mina|bumper|carcasa|cover)",
           "producto": "smartwatch|smart watch|reloj inteligente|smartband|smart band|apple watch|galaxy watch|\\bwatch\\b|amazfit|fitbit|garmin|pulsera inteligente"
         },
         {
@@ -319,7 +319,7 @@
             "glucosa",
             "cardiaco"
           ],
-          "excluir": "\\b(soporte|brazo|cable|protector|limpiador|adaptador|base|reloj|estabilizador|soporte|brazo|bebe|beb[eé]|presi[oó]n|card[ií]aco|glucosa)",
+          "excluir": "\\b(soporte|brazo|cable|protector|limpiador|adaptador|base|reloj|estabilizador|soporte|brazo|bebe|beb[eé]|presi[oó]n|card[ií]aco|glucosa|portero|intercomunicador|videoportero)",
           "producto": "monitor"
         },
         {
