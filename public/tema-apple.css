@@ -2549,3 +2549,17 @@ html.dark .pz-cp-off { color: #000; }
 .pz-cp-also { margin: 2px 0 0; color: var(--ap-ink-2); font-size: 0.75rem; line-height: 1.4; }
 .pz-cp-also a { color: var(--ap-blue-text); font-weight: 600; text-decoration: none; }
 .pz-cp-also a:hover { text-decoration: underline; }
+
+/* La barra de desplazamiento siempre reserva su espacio: al cambiar el alto de la página (por
+   ejemplo, al cambiar de categoría) el contenido no se ensancha ni se achica de golpe. */
+html { scrollbar-gutter: stable; }
+
+/* Categorías: al cambiar de categoría o filtro se deja lo anterior atenuado con una barra fina. */
+.pz-cat-list { position: relative; }
+.pz-cat-list.is-loading .pz-cat-grid { opacity: 0.45; pointer-events: none; transition: opacity 120ms ease; }
+.pz-cat-progress { position: absolute; left: 0; right: 0; top: -1px; height: 3px; overflow: hidden; border-radius: 3px; }
+.pz-cat-progress::before { content: ""; position: absolute; inset: 0; width: 40%; background: var(--ap-blue); border-radius: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .pz-cat-progress::before { animation: pz-cat-progress 900ms ease-in-out infinite; }
+  @keyframes pz-cat-progress { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+}

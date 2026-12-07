@@ -114,17 +114,32 @@
     Object.keys(extra || {}).forEach(function (k) { q.set(k, extra[k]); });
     return '/api/categoria?' + q.toString();
   }
+  // Respuestas ya pedidas (volver a una categoría es instantáneo) y precarga al pasar el puntero.
+  var cache = {};
+  function getJson(url, signal) {
+    if (cache[url]) return Promise.resolve(cache[url]);
+    return fetch(url, { signal: signal })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+      .then(function (d) { cache[url] = d; return d; });
+  }
+  function prefetch(cat) {
+    var url = '/api/categoria?cat=' + cat + '&orden=descuento&desde=0&n=' + STEP;
+    if (!cache[url]) getJson(url).catch(function () {});
+  }
+
   function loadList(more) {
     if (!state.cat) return;
     if (ctrl) ctrl.abort();
     ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var desde = more && data ? data.items.length : 0;
-    loading = more ? 'more' : 'all';
+    var url = query({ desde: desde, n: STEP });
     error = null;
+    if (!more && cache[url]) { data = JSON.parse(JSON.stringify(cache[url])); loading = false; render(); return; }
+    loading = more ? 'more' : 'all';
     render();
-    fetch(query({ desde: desde, n: STEP }), { signal: ctrl && ctrl.signal })
-      .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+    getJson(url, ctrl && ctrl.signal)
       .then(function (d) {
+        d = JSON.parse(JSON.stringify(d));
         if (more && data) { data.items = data.items.concat(d.items); data.total = d.total; }
         else data = d;
         loading = false;
@@ -141,7 +156,7 @@
   function go(next) {
     var catChanged = next.cat !== undefined && next.cat !== state.cat;
     Object.keys(next).forEach(function (k) { state[k] = next[k]; });
-    if (catChanged) { state.tiendas = []; state.marcas = []; state.pmin = null; state.pmax = null; state.dmin = next.dmin || 0; data = null; }
+    if (catChanged) { state.tiendas = []; state.marcas = []; state.pmin = null; state.pmax = null; state.dmin = next.dmin || 0; }
     writeUrl(catChanged);
     if (state.cat) loadList(false); else render();
     if (catChanged && root) {
@@ -187,6 +202,7 @@
         list.appendChild(el('li', {}, [el('a', {
           href: '?cat=' + key, class: 'pz-cat-sub', 'aria-current': key === state.cat ? 'page' : null,
           onclick: function (e) { e.preventDefault(); go({ cat: key }); },
+          onpointerenter: function () { prefetch(key); }, onfocus: function () { prefetch(key); },
         }, [el('span', { text: s.nombre }), el('span', { class: 'pz-cat-count', text: int(s.productos) })])]));
       });
       nav.appendChild(el('div', { class: 'pz-cat-block' }, [btn, list]));
@@ -203,7 +219,7 @@
         el('h2', { id: 'pz-co-' + g.slug, class: 'pz-cat-over-title', text: g.nombre }),
         el('ul', { class: 'pz-cat-tiles' }, subs.map(function (s) {
           var key = g.slug + '/' + s.slug;
-          return el('li', {}, [el('a', { href: '?cat=' + key, class: 'pz-cat-tile', onclick: function (e) { e.preventDefault(); go({ cat: key }); } }, [
+          return el('li', {}, [el('a', { href: '?cat=' + key, class: 'pz-cat-tile', onclick: function (e) { e.preventDefault(); go({ cat: key }); }, onpointerenter: function () { prefetch(key); }, ontouchstart: function () { prefetch(key); } }, [
             el('span', { class: 'pz-cat-tile-name', text: s.nombre }),
             el('span', { class: 'pz-cat-tile-n', text: int(s.productos) + ' productos' }),
           ])]);
@@ -226,7 +242,9 @@
     var chips = activeChips();
     if (chips) box.appendChild(chips);
     if (error) { box.appendChild(errorBox(error, function () { loadList(false); })); return box; }
-    if (!data || loading === 'all') { box.appendChild(skeleton(false)); return box; }
+    // Mientras carga se deja lo anterior atenuado (la página no salta); sin nada previo, siluetas.
+    if (!data) { box.appendChild(skeleton(false)); return box; }
+    if (loading === 'all') { box.classList.add('is-loading'); box.appendChild(el('div', { class: 'pz-cat-progress', role: 'status', 'aria-label': 'Cargando productos' })); }
     if (!data.items.length) {
       box.appendChild(el('div', { class: 'pz-cat-empty' }, [
         el('p', { text: 'Ningún producto coincide con estos filtros.' }),
