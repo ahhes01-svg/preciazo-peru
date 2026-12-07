@@ -66,6 +66,12 @@
       "timezone": "America/Lima",
       "path": "/api/cron/catalogo",
       "requestMethod": "GET"
+    },
+    "portada": {
+      "schedule": "7 * * * *",
+      "timezone": "America/Lima",
+      "path": "/api/cron/portada",
+      "requestMethod": "GET"
     }
   }
 }

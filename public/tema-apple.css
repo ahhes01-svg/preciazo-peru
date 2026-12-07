@@ -2378,3 +2378,10 @@ header a[aria-label="Preciazo, ir al inicio"]:focus-visible { outline: 2px solid
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'/%3E%3Cpath d='M12 9v4M12 17h.01'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 html.dark .pz-sospechoso { background: rgba(255, 159, 10, 0.16); color: #ffb340; }
+/* Resultados: 5 columnas en pantallas grandes (≥1680 px). Ahí el contenido se ensancha de 1500 a
+   1760 px para que cada tarjeta mida ~260 px o más (con 1500 px quedaban de 225 px).
+   Con 25 resultados por vez quedan 5 filas completas. */
+@media (min-width: 1680px) {
+  .max-w-\[1500px\] { max-width: 1760px !important; }
+  main [data-pz-lista] { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
+}
