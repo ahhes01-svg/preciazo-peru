@@ -149,7 +149,7 @@ async function api(req, res, u) {
       const data = await require('./engine/catalogo').categoryListing({
         cat, orden: g('orden') || 'descuento', dmin: Math.min(Math.max(num('dmin') || 0, 0), 95),
         tiendas: list('tiendas'), marcas: list('marcas'), pmin: num('pmin'), pmax: num('pmax'),
-        desde: num('desde') || 0, n: num('n') || 25,
+        desde: num('desde') || 0, n: num('n') || 25, q: String(g('q') || '').slice(0, 60),
       });
       return send(res, 200, data, { 'Cache-Control': 'public, max-age=120, s-maxage=600, stale-while-revalidate=86400' });
     } catch (e) { console.error('[categoria]', e); return send(res, 500, { error: 'No se pudo cargar la categoría.' }); }

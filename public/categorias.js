@@ -23,6 +23,8 @@
   var loading = false;
   var error = null;
   var ctrl = null;
+  var layout = null;         // {wrap, nav, main}: el menú lateral se conserva entre vistas
+  var openGroups = {};       // grupos abiertos en el menú lateral
   var root = null;
 
   // ───────── utilidades ─────────
@@ -62,12 +64,13 @@
       dmin: DESCUENTOS.indexOf(num('dmin')) >= 0 ? num('dmin') : 0,
       tiendas: list('tiendas'), marcas: list('marcas'),
       pmin: num('pmin'), pmax: num('pmax'),
+      q: (q.get('buscar') || '').slice(0, 60),
       n: STEP,
     };
   }
   function writeUrl(push) {
     var q = new URLSearchParams(location.search);
-    ['cat', 'orden', 'dmin', 'tiendas', 'marcas', 'pmin', 'pmax', 'q', 'seccion'].forEach(function (k) { q.delete(k); });
+    ['cat', 'orden', 'dmin', 'tiendas', 'marcas', 'pmin', 'pmax', 'q', 'buscar', 'seccion'].forEach(function (k) { q.delete(k); });
     if (state.cat) {
       q.set('cat', state.cat);
       if (state.orden !== 'descuento') q.set('orden', state.orden);
@@ -76,6 +79,7 @@
       if (state.marcas.length) q.set('marcas', state.marcas.join(','));
       if (state.pmin != null) q.set('pmin', String(state.pmin));
       if (state.pmax != null) q.set('pmax', String(state.pmax));
+      if (state.q) q.set('buscar', state.q);
     } else {
       q.set('seccion', 'categorias');
     }
@@ -89,7 +93,7 @@
   function clearUrl() {
     var q = new URLSearchParams(location.search);
     var had = false;
-    ['cat', 'orden', 'dmin', 'tiendas', 'marcas', 'pmin', 'pmax', 'seccion'].forEach(function (k) { if (q.has(k)) { had = true; q.delete(k); } });
+    ['cat', 'orden', 'dmin', 'tiendas', 'marcas', 'pmin', 'pmax', 'buscar', 'seccion'].forEach(function (k) { if (q.has(k)) { had = true; q.delete(k); } });
     if (had) { var s = q.toString(); history.replaceState(history.state, '', location.pathname + (s ? '?' + s : '') + location.hash); }
   }
 
@@ -111,6 +115,7 @@
     if (state.marcas.length) q.set('marcas', state.marcas.join(','));
     if (state.pmin != null) q.set('pmin', state.pmin);
     if (state.pmax != null) q.set('pmax', state.pmax);
+    if (state.q) q.set('q', state.q);
     Object.keys(extra || {}).forEach(function (k) { q.set(k, extra[k]); });
     return '/api/categoria?' + q.toString();
   }
@@ -156,12 +161,13 @@
   function go(next) {
     var catChanged = next.cat !== undefined && next.cat !== state.cat;
     Object.keys(next).forEach(function (k) { state[k] = next[k]; });
-    if (catChanged) { state.tiendas = []; state.marcas = []; state.pmin = null; state.pmax = null; state.dmin = next.dmin || 0; }
+    if (catChanged) { state.tiendas = []; state.marcas = []; state.pmin = null; state.pmax = null; state.dmin = next.dmin || 0; state.q = ''; }
     writeUrl(catChanged);
     if (state.cat) loadList(false); else render();
+    // Si la lista quedó arriba de la pantalla, se sube sin animación (el menú lateral queda fijo).
     if (catChanged && root) {
       var top = root.getBoundingClientRect().top + window.scrollY - 80;
-      if (window.scrollY > top) window.scrollTo({ top: top, behavior: 'smooth' });
+      if (window.scrollY > top) window.scrollTo(0, top);
     }
   }
 
@@ -174,8 +180,23 @@
     }
     var found = state.cat ? findCat(state.cat) : null;
     if (state.cat && !found) { state.cat = null; writeUrl(); }
-    var wrap = el('div', { class: 'pz-cat' }, [sidebar(), el('div', { class: 'pz-cat-main' }, [state.cat ? listing(found) : overview()])]);
-    root.replaceChildren(wrap);
+    // El menú lateral se arma una sola vez y solo se actualiza (no se mueve ni se cierra al tocarlo).
+    if (!layout || !root.contains(layout.wrap)) {
+      var nav = sidebar();
+      var main = el('div', { class: 'pz-cat-main' });
+      layout = { wrap: el('div', { class: 'pz-catl' }, [nav, main]), nav: nav, main: main };
+      root.replaceChildren(layout.wrap);
+    }
+    syncTree();
+    // Conserva el foco (por ejemplo, al escribir en «Buscar en …») aunque se redibuje la lista.
+    var act = document.activeElement;
+    var key = act && layout.main.contains(act) ? act.getAttribute('data-k') : null;
+    var caret = key && act.selectionStart != null ? act.selectionStart : null;
+    layout.main.replaceChildren(state.cat ? listing(found) : overview());
+    if (key) {
+      var back = layout.main.querySelector('[data-k="' + key + '"]');
+      if (back) { back.focus({ preventScroll: true }); if (caret != null && back.setSelectionRange) try { back.setSelectionRange(caret, caret); } catch (e) {} }
+    }
     if (focusFrom != null) {
       var cards = root.querySelectorAll('.pz-cp');
       var first = cards[focusFrom] && cards[focusFrom].querySelector('a');
@@ -183,15 +204,28 @@
     }
   }
 
+  function syncTree() {
+    var current = state.cat ? state.cat.split('/')[0] : null;
+    if (current) openGroups[current] = true;
+    layout.nav.querySelectorAll('.pz-cat-block').forEach(function (b) {
+      var btn = b.firstChild, list = b.lastChild, o = !!openGroups[b.getAttribute('data-g')];
+      btn.setAttribute('aria-expanded', String(o)); list.hidden = !o;
+    });
+    layout.nav.querySelectorAll('.pz-cat-sub').forEach(function (a) {
+      if (a.getAttribute('data-c') === state.cat) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+  }
+
   function sidebar() {
     var nav = el('nav', { class: 'pz-cat-tree', 'aria-label': 'Categorías' });
-    var current = state.cat ? state.cat.split('/')[0] : null;
+    if (!state.cat && tree[0]) openGroups[tree[0].slug] = true;
     tree.forEach(function (g) {
-      var open = g.slug === current || !current;
+      var open = !!openGroups[g.slug];
       var id = 'pz-cat-g-' + g.slug;
       var total = g.sub.reduce(function (a, s) { return a + s.productos; }, 0);
       var btn = el('button', { type: 'button', class: 'pz-cat-group', 'aria-expanded': String(open), 'aria-controls': id, onclick: function () {
         var o = btn.getAttribute('aria-expanded') !== 'true';
+        openGroups[g.slug] = o;
         btn.setAttribute('aria-expanded', String(o));
         list.hidden = !o;
       } }, [el('span', { text: g.nombre }), el('span', { class: 'pz-cat-count', text: int(total) }), el('span', { class: 'pz-cat-chev', 'aria-hidden': 'true' })]);
@@ -200,12 +234,12 @@
       g.sub.filter(function (s) { return s.productos > 0; }).forEach(function (s) {
         var key = g.slug + '/' + s.slug;
         list.appendChild(el('li', {}, [el('a', {
-          href: '?cat=' + key, class: 'pz-cat-sub', 'aria-current': key === state.cat ? 'page' : null,
+          href: '?cat=' + key, class: 'pz-cat-sub', 'data-c': key,
           onclick: function (e) { e.preventDefault(); go({ cat: key }); },
           onpointerenter: function () { prefetch(key); }, onfocus: function () { prefetch(key); },
         }, [el('span', { text: s.nombre }), el('span', { class: 'pz-cat-count', text: int(s.productos) })])]));
       });
-      nav.appendChild(el('div', { class: 'pz-cat-block' }, [btn, list]));
+      nav.appendChild(el('div', { class: 'pz-cat-block', 'data-g': g.slug }, [btn, list]));
     });
     return nav;
   }
@@ -238,6 +272,7 @@
       el('h2', { class: 'pz-cat-title', text: found.sub.nombre }),
       el('p', { class: 'pz-cat-sub-count', 'aria-live': 'polite', text: data && !loading ? int(data.total) + ' productos' : found.grupo.nombre }),
     ]));
+    box.appendChild(findBox(found));
     box.appendChild(toolbar());
     var chips = activeChips();
     if (chips) box.appendChild(chips);
@@ -247,8 +282,8 @@
     if (loading === 'all') { box.classList.add('is-loading'); box.appendChild(el('div', { class: 'pz-cat-progress', role: 'status', 'aria-label': 'Cargando productos' })); }
     if (!data.items.length) {
       box.appendChild(el('div', { class: 'pz-cat-empty' }, [
-        el('p', { text: 'Ningún producto coincide con estos filtros.' }),
-        el('button', { type: 'button', class: 'pz-cat-btn', onclick: function () { go({ dmin: 0, tiendas: [], marcas: [], pmin: null, pmax: null }); }, text: 'Quitar filtros' }),
+        el('p', { text: state.q ? 'Ningún producto de ' + found.sub.nombre + ' coincide con «' + state.q + '».' : 'Ningún producto coincide con estos filtros.' }),
+        el('button', { type: 'button', class: 'pz-cat-btn', onclick: function () { go({ dmin: 0, tiendas: [], marcas: [], pmin: null, pmax: null, q: '' }); }, text: 'Quitar filtros' }),
       ]));
       return box;
     }
@@ -266,11 +301,30 @@
     return box;
   }
 
+  var findTimer = null;
+  function findBox(found) {
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('width', '16'); svg.setAttribute('height', '16');
+    svg.setAttribute('fill', 'none'); svg.setAttribute('stroke', 'currentColor'); svg.setAttribute('stroke-width', '2'); svg.setAttribute('aria-hidden', 'true');
+    ['M21 21l-4.3-4.3', 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z'].forEach(function (d) { var p = document.createElementNS(ns, 'path'); p.setAttribute('d', d); svg.appendChild(p); });
+    var input = el('input', { type: 'search', 'data-k': 'buscar', enterkeyhint: 'search', autocomplete: 'off', maxlength: '60',
+      placeholder: 'Buscar en ' + found.sub.nombre, 'aria-label': 'Buscar en ' + found.sub.nombre, value: state.q || null,
+      oninput: function (e) {
+        var v = e.target.value;
+        clearTimeout(findTimer);
+        findTimer = setTimeout(function () { if (v.trim() !== state.q) go({ q: v.trim() }); }, 350);
+      },
+      onkeydown: function (e) { if (e.key === 'Enter') { clearTimeout(findTimer); var v = e.target.value.trim(); if (v !== state.q) go({ q: v }); } },
+    });
+    return el('div', { class: 'pz-cat-searchrow' }, [el('div', { class: 'pz-cat-find', role: 'search' }, [svg, input])]);
+  }
+
   function toolbar() {
     var disc = el('div', { class: 'pz-cat-disc', role: 'group', 'aria-label': 'Descuento mínimo' }, DESCUENTOS.map(function (d) {
-      return el('button', { type: 'button', class: 'pz-cat-chip', 'aria-pressed': String(state.dmin === d), onclick: function () { go({ dmin: d }); }, text: d ? d + '% o más' : 'Todos' });
+      return el('button', { type: 'button', class: 'pz-cat-chip', 'data-k': 'd' + d, 'aria-pressed': String(state.dmin === d), onclick: function () { go({ dmin: d }); }, text: d ? d + '% o más' : 'Todos' });
     }));
-    var sel = el('select', { class: 'pz-cat-select', 'aria-label': 'Ordenar por', onchange: function (e) { go({ orden: e.target.value }); } }, ORDENES.map(function (o) {
+    var sel = el('select', { class: 'pz-cat-select', 'data-k': 'orden', 'aria-label': 'Ordenar por', onchange: function (e) { go({ orden: e.target.value }); } }, ORDENES.map(function (o) {
       var op = el('option', { value: o.id, text: o.nombre });
       if (o.id === state.orden) op.selected = true;
       return op;
@@ -339,7 +393,7 @@
   function skeleton(withTree) {
     var g = el('ul', { class: 'pz-cat-grid', 'aria-hidden': 'true' });
     for (var i = 0; i < 8; i++) g.appendChild(el('li', { class: 'pz-cp is-skeleton' }, [el('div', { class: 'pz-cp-media' }), el('div', { class: 'pz-cp-body' }, [el('span', { class: 'pz-sk-line' }), el('span', { class: 'pz-sk-line is-short' })])]));
-    var box = el('div', { class: withTree ? 'pz-cat' : '' }, [el('p', { class: 'pz-sr', role: 'status', text: 'Cargando productos…' }), g]);
+    var box = el('div', { class: withTree ? 'pz-catl' : '' }, [el('p', { class: 'pz-sr', role: 'status', text: 'Cargando productos…' }), g]);
     return box;
   }
   function errorBox(msg, retry) {

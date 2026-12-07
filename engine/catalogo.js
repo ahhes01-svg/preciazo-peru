@@ -373,11 +373,12 @@ async function categoryTree() {
 // Productos de una subcategoría con filtros, orden y paginación.
 //   orden: descuento | precio-asc | precio-desc ; dmin: % mínimo de descuento declarado
 //   tiendas / marcas: listas ; pmin / pmax: rango de precio ; desde / n: paginación
-async function categoryListing({ cat, orden = 'descuento', dmin = 0, tiendas = [], marcas = [], pmin = null, pmax = null, desde = 0, n = 25 }) {
+async function categoryListing({ cat, orden = 'descuento', dmin = 0, tiendas = [], marcas = [], pmin = null, pmax = null, desde = 0, n = 25, q = '' }) {
   await ensureSchema();
   const { proxiedImage } = require('./images');
   const DESC = 'CASE WHEN list_price > price THEN (list_price - price) / list_price ELSE 0 END';
   const rules = nameRules(cat);
+  const words = String(q || '').toLowerCase().split(/\s+/).map((w) => w.replace(/["\\{},]/g, '')).filter((w) => w.length >= 2).slice(0, 6);
   const arr = (list, lower) => `{${list.map((t) => `"${(lower ? t.toLowerCase() : t).replace(/["\\{},]/g, '')}"`).join(',')}}`;
   // Cada filtro: texto SQL con «?» y su valor. build() arma WHERE y parámetros para cada consulta
   // (cada una usa solo los filtros que le tocan, así los números $1, $2… siempre coinciden).
@@ -391,6 +392,8 @@ async function categoryListing({ cat, orden = 'descuento', dmin = 0, tiendas = [
     marcas: marcas.length ? ['lower(brand) = ANY(?::text[])', arr(marcas, true)] : null,
     inc: rules.inc ? ['name ~* ?', rules.inc] : null,
     exc: rules.exc ? ['NOT name ~* ?', rules.exc] : null,
+    // Buscar dentro de la categoría: cada palabra debe aparecer en el nombre o la marca.
+    q: words.length ? ["(name || ' ' || coalesce(brand, '')) ILIKE ALL(?::text[])", arr(words.map((w) => `%${w.replace(/[%_\\]/g, '')}%`))] : null,
   };
   const build = (keys) => {
     const params = [];
@@ -401,10 +404,10 @@ async function categoryListing({ cat, orden = 'descuento', dmin = 0, tiendas = [
     });
     return { where: parts.join(' AND '), params };
   };
-  const all = build(['cat', 'vigente', 'inc', 'exc', 'dmin', 'pmin', 'pmax', 'tiendas', 'marcas']);
-  const forStores = build(['cat', 'vigente', 'inc', 'exc', 'dmin', 'pmin', 'pmax', 'marcas']);
-  const forBrands = build(['cat', 'vigente', 'inc', 'exc', 'dmin', 'pmin', 'pmax', 'tiendas']);
-  const forRange = build(['cat', 'vigente', 'inc', 'exc']);
+  const all = build(['cat', 'vigente', 'inc', 'exc', 'q', 'dmin', 'pmin', 'pmax', 'tiendas', 'marcas']);
+  const forStores = build(['cat', 'vigente', 'inc', 'exc', 'q', 'dmin', 'pmin', 'pmax', 'marcas']);
+  const forBrands = build(['cat', 'vigente', 'inc', 'exc', 'q', 'dmin', 'pmin', 'pmax', 'tiendas']);
+  const forRange = build(['cat', 'vigente', 'inc', 'exc', 'q']);
   const order = orden === 'precio-asc' ? 'price ASC' : orden === 'precio-desc' ? 'price DESC' : `${DESC} DESC, price ASC`;
   const limit = Math.min(Math.max(Number(n) || 25, 1), 60);
   const offset = Math.min(Math.max(Number(desde) || 0, 0), 5000);
