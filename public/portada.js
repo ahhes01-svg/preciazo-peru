@@ -245,7 +245,7 @@
   function storeChip(s) {
     var badge = el('span', { class: 'pz-mq-logo' });
     var img = el('img', { src: '/store-logos/' + s[0] + '.' + (s[2] || 'png'), alt: '', width: '28', height: '28', loading: 'lazy', decoding: 'async' });
-    img.onerror = function () { img.remove(); badge.textContent = s[1].replace(/^Tiendas /, '').slice(0, 2).toUpperCase(); badge.classList.add('is-text'); };
+    img.onerror = function () { img.remove(); var w = s[1].replace(/^Tiendas /, '').split(' '); badge.textContent = (w.length > 1 ? w[0][0] + w[1][0] : w[0].slice(0, 3)).toUpperCase(); badge.classList.add('is-text'); };
     badge.appendChild(img);
     return el('li', { class: 'pz-mq-item' }, [badge, el('span', { class: 'pz-mq-name', text: s[1] })]);
   }
