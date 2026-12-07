@@ -54,6 +54,8 @@
     }
     if (!show && form && form.parentNode) form.parentNode.removeChild(form);
     document.documentElement.toggleAttribute('data-navq', show);
+    // Sección activa en <html>: en Descuentos el menú principal se repliega a íconos (tema-apple.css).
+    document.documentElement.setAttribute('data-seccion', section());
     return true;
   }
   var tries = 0;

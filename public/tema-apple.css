@@ -2926,3 +2926,28 @@ html.dark .pz-mq-logo { background: #fff; }
   .pz-cat-dialog { position: fixed; inset: auto 0 0 0; margin: 0; max-height: 88vh; max-height: 88dvh; overscroll-behavior: contain; }
   .pz-cat-dialog .pz-f-form { max-height: 88vh; max-height: 88dvh; }
 }
+
+/* ───────── Descuentos: el menú principal se repliega a una columna de íconos ─────────
+   Así la columna de categorías y filtros no queda al lado de otro menú. Al pasar el mouse o
+   navegar con el teclado, se despliega encima del contenido con sus nombres. */
+@media (min-width: 1024px) {
+  html[data-seccion="conectores"] div:has(> #main-navigation) { grid-template-columns: 76px minmax(0, 1fr); }
+  html[data-seccion="conectores"] #main-navigation {
+    width: 76px; padding: 16px 12px !important; overflow: hidden; z-index: 35;
+    transition: width 220ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 220ms ease;
+  }
+  html[data-seccion="conectores"] #main-navigation:hover,
+  html[data-seccion="conectores"] #main-navigation:focus-within {
+    width: 232px; box-shadow: 12px 0 32px -16px rgba(0, 0, 0, 0.25);
+  }
+  html[data-seccion="conectores"] #main-navigation nav button { gap: 14px; padding-left: 14px; padding-right: 14px; white-space: nowrap; }
+  html[data-seccion="conectores"] #main-navigation nav button > span {
+    opacity: 0; transition: opacity 120ms ease;
+  }
+  html[data-seccion="conectores"] #main-navigation:hover nav button > span,
+  html[data-seccion="conectores"] #main-navigation:focus-within nav button > span { opacity: 1; transition-delay: 80ms; }
+  html[data-seccion="conectores"] #main-navigation > :not(nav) { display: none; }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+  html[data-seccion="conectores"] #main-navigation, html[data-seccion="conectores"] #main-navigation nav button > span { transition: none; }
+}
