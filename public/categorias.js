@@ -10,7 +10,7 @@
   'use strict';
 
   var STEP = 25;
-  var DEFAULT_CAT = 'tecnologia';
+  var DEFAULT_CAT = 'tecnologia/celulares';
   var DESCUENTOS = [0, 30, 50, 70];
   var ORDENES = [
     { id: 'descuento', nombre: 'Mayor descuento' },
@@ -57,6 +57,10 @@
     var s = g.sub.filter(function (x) { return x.slug === p[1]; })[0];
     return s ? { grupo: g, sub: s } : null;
   }
+  function firstSub(g) {
+    var s = g.sub.filter(function (x) { return subCount(x) > 0; })[0] || g.sub[0];
+    return g.slug + '/' + s.slug;
+  }
   function subCount(s) { return s.descuentos != null ? s.descuentos : s.productos; }
 
   // ───────── dirección (?seccion=descuentos&cat=…) ─────────
@@ -68,8 +72,8 @@
     var list = function (k) { return (q.get(k) || '').split(',').filter(Boolean); };
     var num = function (k) { var v = q.get(k); return v != null && v !== '' && isFinite(+v) ? +v : null; };
     return {
-      // Sin categoría elegida se abre «Tecnología» (ya no hay vista de todo el catálogo).
-      cat: /^[a-z0-9-]+(\/[a-z0-9-]+)?$/.test(q.get('cat') || '') ? q.get('cat') : DEFAULT_CAT,
+      // Siempre hay una subcategoría elegida; sin ninguna en la dirección se abre Celulares.
+      cat: /^[a-z0-9-]+\/[a-z0-9-]+$/.test(q.get('cat') || '') ? q.get('cat') : DEFAULT_CAT,
       vista: q.get('vista') === 'bajaron' ? 'bajaron' : 'descuento',
       orden: ORDENES.some(function (o) { return o.id === q.get('orden'); }) ? q.get('orden') : 'descuento',
       dmin: DESCUENTOS.indexOf(num('dmin')) >= 0 ? num('dmin') : 0,
@@ -264,7 +268,7 @@
       return;
     }
     var found = state.cat ? findCat(state.cat) : null;
-    if (!found) { state.cat = DEFAULT_CAT; found = findCat(state.cat); writeUrl(); }
+    if (!found || !found.sub) { state.cat = found ? firstSub(found.grupo) : DEFAULT_CAT; found = findCat(state.cat); writeUrl(); }
     // El menú lateral se arma una sola vez y solo se actualiza (no se mueve ni se cierra al tocarlo).
     if (!layout || !root.contains(layout.wrap)) {
       var nav = sidebar();
@@ -323,11 +327,6 @@
       } }, [el('span', { text: g.nombre }), el('span', { class: 'pz-cat-count', text: int(total) }), el('span', { class: 'pz-cat-chev', 'aria-hidden': 'true' })]);
       var list = el('ul', { id: id, class: 'pz-cat-subs' });
       list.hidden = !open;
-      list.appendChild(el('li', {}, [el('a', {
-        href: '?cat=' + g.slug, class: 'pz-cat-sub', 'data-c': g.slug,
-        onclick: function (e) { e.preventDefault(); go({ cat: g.slug }); },
-        onpointerenter: function () { prefetch(g.slug); }, onfocus: function () { prefetch(g.slug); },
-      }, [el('span', { text: 'Todo ' + g.nombre }), el('span', { class: 'pz-cat-count', text: int(total) })])]));
       g.sub.filter(function (s) { return subCount(s) > 0; }).forEach(function (s) {
         var key = g.slug + '/' + s.slug;
         list.appendChild(el('li', {}, [el('a', {
@@ -345,14 +344,15 @@
   // grupo elegido, sus subcategorías en una segunda fila.
   function catChips() {
     var g = state.cat ? state.cat.split('/')[0] : '';
-    var chip = function (key, label) {
-      return el('a', { href: key ? '?cat=' + key : '?seccion=descuentos', class: 'pz-cat-sib', 'aria-current': (state.cat || '') === key ? 'page' : null,
-        onclick: function (e) { e.preventDefault(); if ((state.cat || '') !== key) go({ cat: key }); }, ontouchstart: function () { prefetch(key); }, text: label });
+    var chip = function (key, label, current) {
+      return el('a', { href: '?cat=' + key, class: 'pz-cat-sib', 'aria-current': current ? 'page' : null,
+        onclick: function (e) { e.preventDefault(); if (state.cat !== key) go({ cat: key }); }, ontouchstart: function () { prefetch(key); }, text: label });
     };
-    var rows = [el('nav', { class: 'pz-cat-sibs', 'aria-label': 'Categorías' }, tree.map(function (x) { return chip(x.slug, x.nombre); }))];
+    // Grupo (abre su primera subcategoría) y, debajo, las subcategorías del grupo.
+    var rows = [el('nav', { class: 'pz-cat-sibs', 'aria-label': 'Grupos de categorías' }, tree.map(function (x) { return chip(firstSub(x), x.nombre, x.slug === g); }))];
     var grp = g && tree.filter(function (x) { return x.slug === g; })[0];
-    if (grp) rows.push(el('nav', { class: 'pz-cat-sibs is-sub', 'aria-label': 'Subcategorías de ' + grp.nombre }, [chip(grp.slug, 'Todo ' + grp.nombre)].concat(
-      grp.sub.filter(function (s) { return subCount(s) > 0; }).map(function (s) { return chip(grp.slug + '/' + s.slug, s.nombre); }))));
+    if (grp) rows.push(el('nav', { class: 'pz-cat-sibs is-sub', 'aria-label': 'Categorías de ' + grp.nombre },
+      grp.sub.filter(function (s) { return subCount(s) > 0; }).map(function (s) { var k = grp.slug + '/' + s.slug; return chip(k, s.nombre, k === state.cat); })));
     return el('div', { class: 'pz-cat-chiprows' }, rows);
   }
 
@@ -393,6 +393,7 @@
 
   // ───────── filtros en la columna lateral (computadora) ─────────
   var openFacet = {};   // «Ver todas» abierto por faceta
+  var openSection = {}; // Tienda / Marca desplegadas
   function fieldset(title, body, extra) {
     return el('fieldset', { class: 'pz-sf-set' }, [el('legend', { class: 'pz-sf-legend', text: title })].concat(body, extra ? [extra] : []));
   }
@@ -409,7 +410,12 @@
     var f = data && data.facetas;
     var pmin = el('input', { type: 'number', inputmode: 'decimal', min: '0', class: 'pz-sf-num', id: 'pz-sf-pmin', 'data-k': 'sf-pmin', placeholder: f ? String(Math.floor(f.precio.min)) : 'Mín.', value: state.pmin != null ? String(state.pmin) : null });
     var pmax = el('input', { type: 'number', inputmode: 'decimal', min: '0', class: 'pz-sf-num', id: 'pz-sf-pmax', 'data-k': 'sf-pmax', placeholder: f ? String(Math.ceil(f.precio.max)) : 'Máx.', value: state.pmax != null ? String(state.pmax) : null });
-    out.push(fieldset('Precio (S/)', [el('form', { class: 'pz-sf-range', onsubmit: function (e) {
+    var priceOpen = openSection.precio != null ? openSection.precio : (state.pmin != null || state.pmax != null);
+    var priceDet = el('details', { class: 'pz-sf-det' }, [el('summary', { class: 'pz-sf-sum', 'data-k': 'sf-sum-precio' }, [el('span', { text: 'Precio' }), state.pmin != null || state.pmax != null ? el('span', { class: 'pz-sf-badge', text: '1' }) : null, el('span', { class: 'pz-sf-chev', 'aria-hidden': 'true' })])]);
+    priceDet.open = priceOpen;
+    priceDet.addEventListener('toggle', function () { openSection.precio = priceDet.open; });
+    out.push(priceDet);
+    priceDet.appendChild(el('div', { class: 'pz-sf-det-body' }, [el('form', { class: 'pz-sf-range', onsubmit: function (e) {
       e.preventDefault();
       var a = pmin.value === '' ? null : +pmin.value, b = pmax.value === '' ? null : +pmax.value;
       if (a != null && b != null && a > b) { var t = a; a = b; b = t; }
@@ -439,7 +445,15 @@
         return el('li', {}, [el('label', { class: 'pz-sf-opt', for: id }, [input, el('span', { class: 'pz-sf-box', 'aria-hidden': 'true' }), el('span', { class: 'pz-sf-name', text: x.nombre }), el('span', { class: 'pz-cat-count', text: int(x.n) })])]);
       }))];
       var more = list.length > max ? el('button', { type: 'button', class: 'pz-sf-more', 'data-k': 'sf-more-' + name, 'aria-expanded': String(!!openFacet[name]), onclick: function () { openFacet[name] = !openFacet[name]; render(); }, text: openFacet[name] ? 'Ver menos' : 'Ver todas (' + list.length + ')' }) : null;
-      return fieldset(title, body, more);
+      // Plegable: cerrado de entrada (salvo que haya algo marcado) para que los filtros ocupen poco.
+      var isOpen = openSection[name] != null ? openSection[name] : selected.length > 0;
+      var det = el('details', { class: 'pz-sf-det' }, [
+        el('summary', { class: 'pz-sf-sum', 'data-k': 'sf-sum-' + name }, [el('span', { text: title }), selected.length ? el('span', { class: 'pz-sf-badge', text: String(selected.length) }) : null, el('span', { class: 'pz-sf-chev', 'aria-hidden': 'true' })]),
+        el('div', { class: 'pz-sf-det-body' }, body.concat(more ? [more] : [])),
+      ]);
+      det.open = isOpen;
+      det.addEventListener('toggle', function () { openSection[name] = det.open; });
+      return det;
     };
     if (f) {
       out.push(facet('tiendas', 'Tienda', f.tiendas, state.tiendas));

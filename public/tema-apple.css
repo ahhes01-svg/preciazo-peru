@@ -2837,3 +2837,37 @@ html.dark .pz-mq-logo { background: #fff; }
 .pz-sf-pill.is-drop::before, .pz-cat-chip.is-drop::before { content: "↓ "; }
 .pz-sf-pill.is-drop[aria-pressed="true"], .pz-cat-chip.is-drop[aria-pressed="true"] { background: var(--ap-blue); border-color: var(--ap-blue); color: #fff; }
 .pz-cat-lead { margin: -4px 0 12px; color: var(--ap-ink-2); font-size: 0.875rem; max-width: 60ch; }
+
+/* ───────── Filtros laterales compactos ───────── */
+.pz-cat-side-filters { padding: 10px 12px 6px; }
+.pz-sf-head { margin-bottom: 6px; }
+.pz-sf-title { font-size: 0.875rem; }
+.pz-sf-head + .pz-sf-set { padding-top: 0; }
+.pz-sf-legend { margin-bottom: 6px; color: var(--ap-ink-2); font-size: 0.75rem; font-weight: 600; }
+.pz-sf-pills { gap: 4px; }
+.pz-sf-pill { min-height: 28px; padding: 0 10px; font-size: 0.75rem; }
+/* Secciones plegables: Precio, Tienda y Marca. */
+.pz-sf-det { border-top: 1px solid var(--ap-line); }
+.pz-sf-set + .pz-sf-det { margin-top: 10px; }
+.pz-sf-sum {
+  display: flex; align-items: center; gap: 8px; min-height: 38px; list-style: none; cursor: pointer;
+  color: var(--ap-ink); font-size: 0.8125rem; font-weight: 650; border-radius: 8px;
+}
+.pz-sf-sum::-webkit-details-marker { display: none; }
+.pz-sf-sum > span:first-child { flex: 1; }
+.pz-sf-sum:focus-visible { outline: 2px solid var(--ap-blue); outline-offset: 2px; }
+.pz-sf-badge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--ap-blue); color: #fff; font-size: 0.6875rem; font-weight: 700; }
+.pz-sf-chev { width: 7px; height: 7px; margin-right: 3px; border-right: 1.5px solid var(--ap-ink-2); border-bottom: 1.5px solid var(--ap-ink-2); transform: rotate(45deg) translate(-2px, -2px); transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1); }
+.pz-sf-det[open] .pz-sf-chev { transform: rotate(-135deg) translate(-2px, -2px); }
+.pz-sf-det-body { padding: 0 0 10px; }
+.pz-sf-opt { min-height: 28px; gap: 8px; font-size: 0.78125rem; }
+.pz-sf-box, .pz-sf-radio { width: 16px; height: 16px; }
+.pz-sf-box::after { left: 4px; top: 0; width: 5px; height: 9px; }
+.pz-sf-num, .pz-sf-go { min-height: 30px; }
+.pz-sf-more { padding: 2px 0; font-size: 0.75rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .pz-sf-det[open] .pz-sf-det-body { animation: pz-sub-in 200ms ease-out; }
+}
+/* Menú de categorías algo más compacto. */
+.pz-cat-side .pz-cat-group { min-height: 34px; font-size: 0.8125rem; }
+.pz-cat-side .pz-cat-sub { min-height: 30px; padding: 3px 10px; font-size: 0.78125rem; }
