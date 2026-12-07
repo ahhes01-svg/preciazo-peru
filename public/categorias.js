@@ -10,6 +10,7 @@
   'use strict';
 
   var STEP = 25;
+  var DEFAULT_CAT = 'tecnologia';
   var DESCUENTOS = [0, 30, 50, 70];
   var ORDENES = [
     { id: 'descuento', nombre: 'Mayor descuento' },
@@ -67,7 +68,8 @@
     var list = function (k) { return (q.get(k) || '').split(',').filter(Boolean); };
     var num = function (k) { var v = q.get(k); return v != null && v !== '' && isFinite(+v) ? +v : null; };
     return {
-      cat: /^[a-z0-9-]+(\/[a-z0-9-]+)?$/.test(q.get('cat') || '') ? q.get('cat') : '',
+      // Sin categoría elegida se abre «Tecnología» (ya no hay vista de todo el catálogo).
+      cat: /^[a-z0-9-]+(\/[a-z0-9-]+)?$/.test(q.get('cat') || '') ? q.get('cat') : DEFAULT_CAT,
       vista: q.get('vista') === 'bajaron' ? 'bajaron' : 'descuento',
       orden: ORDENES.some(function (o) { return o.id === q.get('orden'); }) ? q.get('orden') : 'descuento',
       dmin: DESCUENTOS.indexOf(num('dmin')) >= 0 ? num('dmin') : 0,
@@ -262,7 +264,7 @@
       return;
     }
     var found = state.cat ? findCat(state.cat) : null;
-    if (state.cat && !found) { state.cat = ''; writeUrl(); }
+    if (!found) { state.cat = DEFAULT_CAT; found = findCat(state.cat); writeUrl(); }
     // El menú lateral se arma una sola vez y solo se actualiza (no se mueve ni se cierra al tocarlo).
     if (!layout || !root.contains(layout.wrap)) {
       var nav = sidebar();
@@ -309,9 +311,6 @@
 
   function sidebar() {
     var nav = el('nav', { class: 'pz-cat-tree', 'aria-label': 'Categorías' });
-    if (!state.cat && tree[0]) openGroups[tree[0].slug] = true;
-    nav.appendChild(el('a', { href: '?seccion=descuentos', class: 'pz-cat-sub pz-cat-all', 'data-c': '', onclick: function (e) { e.preventDefault(); go({ cat: '' }); }, onpointerenter: function () { prefetch(''); } },
-      [el('span', { text: 'Destacados' })]));
     tree.forEach(function (g) {
       var open = !!openGroups[g.slug];
       var id = 'pz-cat-g-' + g.slug;
@@ -350,7 +349,7 @@
       return el('a', { href: key ? '?cat=' + key : '?seccion=descuentos', class: 'pz-cat-sib', 'aria-current': (state.cat || '') === key ? 'page' : null,
         onclick: function (e) { e.preventDefault(); if ((state.cat || '') !== key) go({ cat: key }); }, ontouchstart: function () { prefetch(key); }, text: label });
     };
-    var rows = [el('nav', { class: 'pz-cat-sibs', 'aria-label': 'Categorías' }, [chip('', 'Destacados')].concat(tree.map(function (x) { return chip(x.slug, x.nombre); })))];
+    var rows = [el('nav', { class: 'pz-cat-sibs', 'aria-label': 'Categorías' }, tree.map(function (x) { return chip(x.slug, x.nombre); }))];
     var grp = g && tree.filter(function (x) { return x.slug === g; })[0];
     if (grp) rows.push(el('nav', { class: 'pz-cat-sibs is-sub', 'aria-label': 'Subcategorías de ' + grp.nombre }, [chip(grp.slug, 'Todo ' + grp.nombre)].concat(
       grp.sub.filter(function (s) { return subCount(s) > 0; }).map(function (s) { return chip(grp.slug + '/' + s.slug, s.nombre); }))));
@@ -451,12 +450,11 @@
 
   function listing(found) {
     var box = el('div', { class: 'pz-cat-list' });
-    var title = found ? (found.sub ? found.sub.nombre : found.grupo.nombre) : 'Destacados';
+    var title = found.sub ? found.sub.nombre : found.grupo.nombre;
     box.appendChild(el('div', { class: 'pz-cat-head' }, [
       el('h2', { class: 'pz-cat-title', text: title }),
       el('p', { class: 'pz-cat-sub-count', 'aria-live': 'polite', text: data && !loading ? int(data.total) + (data.total === 1 ? ' producto' : ' productos') : '' }),
     ]));
-    if (!found) box.appendChild(el('p', { class: 'pz-cat-lead', text: 'Celulares, consolas, televisores, parlantes, laptops y más, de marcas conocidas desde S/ 300. Elige una categoría para ver todas sus ofertas.' }));
     box.appendChild(catChips());
     // El buscador va en la barra superior (public/buscador-nav.js), como en Knasta.
     box.appendChild(toolbar());
