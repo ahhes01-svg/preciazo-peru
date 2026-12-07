@@ -62,7 +62,7 @@
   "installCommand": "",
   "schedules": {
     "catalogo": {
-      "schedule": "*/15 1-5 * * *",
+      "schedule": "*/15 2-5 * * *",
       "timezone": "America/Lima",
       "path": "/api/cron/catalogo",
       "requestMethod": "GET"

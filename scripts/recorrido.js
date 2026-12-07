@@ -15,6 +15,33 @@ const start = Date.now();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const t = () => new Date().toISOString().slice(11, 19);
 
+// Resumen en Markdown para el aviso de GitHub (.github/workflows/recorrido.yml). La primera
+// línea es «ok» o «fallas»: hay fallas si una tienda no trajo productos, si más de la mitad de sus
+// consultas fallaron, si el recorrido no terminó o si no se pudo leer el árbol de categorías.
+function resumen(st) {
+  const fs = require('fs');
+  const mapa = require('../config/categorias-tiendas.json');
+  const sources = require('../config/sources.json');
+  const tiendas = [...Object.keys(mapa.tiendas || {}), ...(sources.shopify || []).filter((x) => !x.off).map((x) => x.id)];
+  let conservadas = [];
+  try { conservadas = JSON.parse(fs.readFileSync(process.env.MAPEO_RESUMEN, 'utf8')).conservadas || []; } catch {}
+  const por = st.porTienda || {};
+  const problemas = [];
+  const filas = tiendas.map((id) => {
+    const x = por[id] || { paginas: 0, productos: 0, errores: 0, ultimoError: null };
+    const mal = x.productos === 0 || x.errores > x.paginas;
+    if (mal) problemas.push(id);
+    return `| ${id} | ${x.productos} | ${x.paginas} | ${x.errores} | ${mal ? '⚠️ ' + (x.ultimoError || 'sin productos') : 'bien'} |`;
+  });
+  if (!st.finished) problemas.push('recorrido sin terminar');
+  if (conservadas.length) problemas.push('categorías');
+  return [problemas.length ? 'fallas' : 'ok', '',
+    `Recorrido del ${st.run}: ${st.finished ? 'terminado' : `sin terminar (${st.pendientes} tareas pendientes)`}, ${st.vigentes} productos vigentes.`, '',
+    '| Tienda | Productos | Páginas | Errores | Estado |', '|---|---|---|---|---|', ...filas, '',
+    conservadas.length ? `No se pudo leer el árbol de categorías de: ${conservadas.join(', ')} (se usó el de la vez anterior).` : '',
+  ].join('\n') + '\n';
+}
+
 (async () => {
   if (!process.env.DATABASE_URL) {
     console.error('Falta el secreto DATABASE_URL (GitHub → Settings → Secrets and variables → Actions).');
@@ -28,10 +55,12 @@ const t = () => new Date().toISOString().slice(11, 19);
     r = await catalogo.crawl({ budgetMs: Math.min(TRAMO, left - 60000), owner: 'github', force, log: (m) => console.log(t(), m) });
     force = false;
     console.log(t(), JSON.stringify({ estado: r.status, pendientes: r.pendientes, productos: r.stats && r.stats.products, errores: r.errores }));
-    if (r.status === 'ocupado') { await sleep(60000); continue; }
+    if (r.status === 'ocupado') { await sleep(30000); continue; }
     if (r.status !== 'en-curso') break;
   }
   console.log(t(), 'calculando ofertas y categorías…');
   await catalogo.refreshTree();
-  console.log(t(), 'listo:', JSON.stringify(await catalogo.status().then((s) => ({ run: s.run, terminado: s.finished, vigentes: s.vigentes, pendientes: s.pendientes }))));
+  const st = await catalogo.status();
+  console.log(t(), 'listo:', JSON.stringify({ run: st.run, terminado: st.finished, vigentes: st.vigentes, pendientes: st.pendientes }));
+  if (process.env.RESUMEN_FILE) require('fs').writeFileSync(process.env.RESUMEN_FILE, resumen(st));
 })().catch((e) => { console.error(e); process.exit(1); });
