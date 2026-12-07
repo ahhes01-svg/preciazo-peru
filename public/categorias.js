@@ -299,10 +299,23 @@
         }).reduce(function (a, b) { return a.concat(b); }, []).filter(Boolean))) : null,
         el('div', { class: 'pz-cp-actions' }, [
           el('a', { class: 'pz-cp-go', href: it.url, target: '_blank', rel: 'noopener nofollow', text: 'Ver oferta', 'aria-label': 'Ver oferta en ' + it.tienda }),
-          el('a', { class: 'pz-cp-compare', href: compare, text: 'Comparar' }),
+          el('a', { class: 'pz-cp-compare', href: compare, 'aria-label': 'Comparar precios de este producto en todas las tiendas', title: 'Comparar en todas las tiendas' }, [compareIcon()]),
         ]),
       ]),
     ]);
+  }
+
+  // Ícono «comparar» (flechas en sentidos opuestos, como arrow-left-right de Lucide).
+  function compareIcon() {
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('width', '20'); svg.setAttribute('height', '20');
+    svg.setAttribute('fill', 'none'); svg.setAttribute('stroke', 'currentColor'); svg.setAttribute('stroke-width', '2');
+    svg.setAttribute('stroke-linecap', 'round'); svg.setAttribute('stroke-linejoin', 'round'); svg.setAttribute('aria-hidden', 'true');
+    ['M8 3 4 7l4 4', 'M4 7h16', 'm16 21 4-4-4-4', 'M20 17H4'].forEach(function (d) {
+      var path = document.createElementNS(ns, 'path'); path.setAttribute('d', d); svg.appendChild(path);
+    });
+    return svg;
   }
 
   function skeleton(withTree) {
