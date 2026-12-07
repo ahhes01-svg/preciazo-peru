@@ -244,6 +244,8 @@ function soldAsSearched(shape, target) {
   return !shape.main.slice(0, i).some((t) => L.COMPAT_CONNECTORS.has(t) || t === 'de' || t === 'del');
 }
 
+const TEST_LISTING = /\bno\s+comprar\b|\bnot\s+for\s+sale\b|\b(producto|art[ií]culo|sku|item)\s+de\s+prueba\b/i;
+
 function processItems(items, intent) {
   const out = [];
   out.outOfStock = (items || []).filter((it) => it && it.available === false).length;
@@ -253,6 +255,8 @@ function processItems(items, intent) {
   for (const it of items || []) {
     try {
       if (it && it.id != null) { if (ids.has(it.id)) continue; ids.add(it.id); }
+      // Publicaciones de prueba de la tienda («… Prueba NO COMPRAR»): no son productos a la venta.
+      if (it && TEST_LISTING.test(String(it.title || ''))) continue;
       const r = processItem(it, intent);
       if (r) out.push(r);
     } catch (e) { console.error('[pipeline] resultado omitido:', e.message); }

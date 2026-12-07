@@ -185,6 +185,9 @@ const PATCHES = [
   ['tarjeta de resultado sin la línea «Consulta: fecha» (se sobreentiende que es de ahora)',
     'r&&(0,G.jsxs)(`p`,{className:`text-[10px] leading-4 text-slate-400 sm:text-xs`,children:[`Consulta: `,Mm(r)]}),',
     ''],
+  ['precio atípico: etiqueta «Precio sospechoso» en ámbar',
+    '!e.priceVerified&&e.kind===`product`?`Precio no incluido en la comparación`',
+    'e.priceOutlier?(0,G.jsx)(`span`,{className:`pz-sospechoso`,children:`Precio sospechoso`}):!e.priceVerified&&e.kind===`product`?`Precio no incluido en la comparación`'],
 ];
 
 let applied = 0;

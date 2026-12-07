@@ -2364,3 +2364,17 @@ main article h3.line-clamp-2 {
 /* Logo y nombre: enlace al inicio. */
 header a[aria-label="Preciazo, ir al inicio"] { min-height: 44px; border-radius: 12px; text-decoration: none; color: inherit; }
 header a[aria-label="Preciazo, ir al inicio"]:focus-visible { outline: 2px solid var(--ap-blue); outline-offset: 4px; }
+
+/* Precio atípico (muy por debajo del resto): aviso visible en ámbar. */
+.pz-sospechoso {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 2px 8px; border-radius: 999px;
+  background: #fff4e5; color: #8a4b00; font-weight: 700;
+}
+.pz-sospechoso::before {
+  content: ""; width: 12px; height: 12px; flex: none;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'/%3E%3Cpath d='M12 9v4M12 17h.01'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'/%3E%3Cpath d='M12 9v4M12 17h.01'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+html.dark .pz-sospechoso { background: rgba(255, 159, 10, 0.16); color: #ffb340; }

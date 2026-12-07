@@ -422,6 +422,14 @@ ok(describeOperator({ title: 'iPhone 17 + Portabilidad + Postpago + Max Ilimitad
     ok(hasCardTeaser(oh, '210') && !hasCardTeaser(oh, '203') && !hasCardTeaser(bin, '1') && !hasCardTeaser({}, '210'), 'VTEX: reconoce la promoción con Tarjeta Oh por su forma de pago (y no las de BIN)');
   }
 
+  {
+    // Publicaciones de prueba de la tienda no aparecen.
+    const { processItems } = require('../engine/pipeline');
+    const base = { brand: 'APPLE', price: 200, store: 'Falabella', storeId: 'falabella', url: 'https://x', variantPriceVerified: true };
+    const out = processItems([{ ...base, id: 't1', title: 'Iphone 16 pro max Prueba FBS China NO COMPRAR' }, { ...base, id: 't2', title: 'iPhone 16 Pro Max 256GB', price: 4799 }], parseIntent('iphone 16 pro max'));
+    ok(!out.some((r) => r.id === 't1') && out.some((r) => r.id === 't2'), 'publicaciones «NO COMPRAR» de prueba no aparecen');
+  }
+
   const { parseListing } = require('../engine/sources/magento');
   const html = '<li class="item product product-item"><div class="product-item-info"><a href="https://h.pe/x" class="product photo product-item-photo"><img class="product-image-photo" src="https://h.pe/i.jpg"/></a>'
     + '<strong class="product brand product-item-brand"><a href="https://h.pe/x" class="product-item-link"> HISENSE </a></strong>'
