@@ -414,6 +414,14 @@ ok(describeOperator({ title: 'iPhone 17 + Portabilidad + Postpago + Max Ilimitad
     ok(b.price === 5299 && b.cardPrice === null && b.standardPrice === 5299 && b.listPrice === 5899, 'Falabella: sin precio CMR, el precio es el de internet/evento');
   }
 
+  {
+    // VTEX: aviso de promoción con Tarjeta Oh (solo forma de pago) → se consulta su precio; con BIN no.
+    const { hasCardTeaser } = require('../engine/sources/vtex');
+    const oh = { PromotionTeasers: [{ Name: 'TARJETA OH - PVEA', Conditions: { Parameters: [{ Name: 'PaymentMethodId', Value: '210' }] }, Effects: { Parameters: [] } }] };
+    const bin = { PromotionTeasers: [{ Name: 'TC Wong', Conditions: { Parameters: [{ Name: 'PaymentMethodId', Value: '1,2' }, { Name: 'RestrictionsBins', Value: '905051' }] }, Effects: { Parameters: [] } }] };
+    ok(hasCardTeaser(oh, '210') && !hasCardTeaser(oh, '203') && !hasCardTeaser(bin, '1') && !hasCardTeaser({}, '210'), 'VTEX: reconoce la promoción con Tarjeta Oh por su forma de pago (y no las de BIN)');
+  }
+
   const { parseListing } = require('../engine/sources/magento');
   const html = '<li class="item product product-item"><div class="product-item-info"><a href="https://h.pe/x" class="product photo product-item-photo"><img class="product-image-photo" src="https://h.pe/i.jpg"/></a>'
     + '<strong class="product brand product-item-brand"><a href="https://h.pe/x" class="product-item-link"> HISENSE </a></strong>'
