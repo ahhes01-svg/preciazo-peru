@@ -1,0 +1,36 @@
+# Recorrido nocturno del catálogo de tiendas (scripts/recorrido.js), hasta 5 h 30 min seguidas.
+# Necesita el secreto DATABASE_URL (el mismo valor que en Vercel).
+name: Recorrido del catálogo
+
+on:
+  schedule:
+    - cron: '5 6 * * *'   # 01:05 en Lima (UTC-5)
+  workflow_dispatch:
+    inputs:
+      forzar:
+        description: 'Empezar un recorrido nuevo ahora'
+        type: boolean
+        default: false
+
+concurrency:
+  group: recorrido
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  recorrido:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Recorrer tiendas
+        run: node scripts/recorrido.js
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          FORZAR: ${{ inputs.forzar && '1' || '' }}
+          RECORRIDO_MINUTOS: '330'

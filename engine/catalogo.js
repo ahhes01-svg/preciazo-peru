@@ -80,6 +80,7 @@ async function loadState() {
   return rows.length ? JSON.parse(rows[0][0]) : null;
 }
 async function saveState(state) {
+  state.heartbeat = new Date().toISOString();
   await sql(`INSERT INTO pz_crawl (key, data, updated_at) VALUES ($1, $2::jsonb, now())
              ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`, [STATE_KEY, JSON.stringify(state)]);
 }
@@ -231,20 +232,27 @@ async function runTask(task, day, stats) {
 
 // Una ejecución: trabaja hasta agotar el tiempo, en paralelo por tienda (una consulta a la vez por
 // tienda, con el intervalo de cortesía de politeFetch).
-async function crawl({ budgetMs = 240000, now = new Date(), force = false, log = () => {} } = {}) {
+// owner: quién recorre («github» = GitHub Actions, horas seguidas; «vercel» = tarea programada de
+// Vercel, 4 min cada 15). Mientras uno trabaja (latido de menos de 10 min), el otro no entra, para
+// no procesar dos veces la misma cola ni pisarse el avance.
+async function crawl({ budgetMs = 240000, now = new Date(), force = false, log = () => {}, owner = 'vercel' } = {}) {
   if (!connectionString() && sqlImpl === neonSql) return { status: 'sin-base-de-datos' };
   await ensureSchema();
   const { day, hour } = limaParts(now);
   let state = await loadState();
+  if (state && !state.finished && state.owner && state.owner !== owner && state.heartbeat && Date.now() - Date.parse(state.heartbeat) < 10 * 60000) {
+    return { status: 'ocupado', por: state.owner, run: state.run, pendientes: state.queue.length };
+  }
   const fresh = !state || (state.run !== day && (hour >= START_HOUR || force));
   if (fresh) {
     const mapa = require(MAPA_FILE);
     if (state && !state.finished) log(`recorrido ${state.run} sin terminar: quedaban ${state.queue.length} tareas`);
-    state = { run: day, started: now.toISOString(), finished: null, queue: buildQueue(mapa),
+    state = { run: day, owner, started: now.toISOString(), finished: null, queue: buildQueue(mapa),
       stats: { pages: 0, products: 0, changes: 0, splits: 0, errors: 0 }, lastErrors: [] };
     await saveState(state);
   }
   if (state.finished || !state.queue.length) return { status: 'al-dia', run: state.run, stats: state.stats };
+  state.owner = owner;
 
   const deadline = Date.now() + budgetMs;
   const stores = [...new Set(state.queue.map((t) => t.store))];
