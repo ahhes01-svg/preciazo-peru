@@ -351,10 +351,19 @@ async function crawl({ budgetMs = 240000, now = new Date(), force = false, log =
       if (i < 0) return;
       const [task] = state.queue.splice(i, 1);
       inFlight.set(store, task);
+      state.porTienda = state.porTienda || {};
+      const t = state.porTienda[store] = state.porTienda[store] || { paginas: 0, productos: 0, errores: 0, ultimoError: null };
       try {
-        const more = await runTask(task, day, state.stats);
+        // Contadores propios de la tarea: las otras tiendas avanzan en paralelo.
+        const st = { pages: 0, products: 0, changes: 0, splits: 0 };
+        const more = await runTask(task, day, st);
+        for (const k of Object.keys(st)) state.stats[k] += st[k];
+        t.paginas += st.pages;
+        t.productos += st.products;
         state.queue.push(...more);
       } catch (e) {
+        t.errores++;
+        t.ultimoError = String(e.message || e).slice(0, 120);
         state.stats.errors++;
         task.tries = (task.tries || 0) + 1;
         state.lastErrors = [`${store} ${task.cat} ${task.page ? 'p' + task.page : task.from}: ${String(e.message || e).slice(0, 120)}`, ...state.lastErrors].slice(0, 10);
@@ -385,6 +394,7 @@ async function status() {
   return {
     run: state?.run || null, started: state?.started || null, finished: state?.finished || null,
     pendientes: state?.queue?.length ?? null, stats: state?.stats || null, errores: state?.lastErrors || [],
+    porTienda: state?.porTienda || null,
     productos: Number(totals[0][0]), vigentes: Number(totals[0][1]), historial: Number(totals[0][2]),
   };
 }

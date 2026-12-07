@@ -1,4 +1,6 @@
 # Recorrido nocturno del catálogo de tiendas (scripts/recorrido.js), hasta 5 h 30 min seguidas.
+# Antes de empezar actualiza las categorías de cada tienda (scripts/mapear-categorias.js; si una
+# tienda no responde se usa su versión anterior) y al terminar avisa en un issue si algo falló.
 # Necesita el secreto DATABASE_URL (el mismo valor que en Vercel).
 name: Recorrido del catálogo
 
@@ -18,19 +20,45 @@ concurrency:
 
 permissions:
   contents: read
+  issues: write
 
 jobs:
   recorrido:
     runs-on: ubuntu-latest
     timeout-minutes: 350
+    env:
+      MAPEO_RESUMEN: /tmp/mapeo.json
+      RESUMEN_FILE: /tmp/resumen.md
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Actualizar categorías de las tiendas
+        continue-on-error: true
+        timeout-minutes: 20
+        run: node scripts/mapear-categorias.js > "$RUNNER_TEMP/mapeo.log" && tail -n 3 "$RUNNER_TEMP/mapeo.log"
       - name: Recorrer tiendas
         run: node scripts/recorrido.js
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           FORZAR: ${{ inputs.forzar && '1' || '' }}
-          RECORRIDO_MINUTOS: '330'
+          RECORRIDO_MINUTOS: '320'
+      - name: Avisar si algo falló
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TITULO="Recorrido nocturno con fallas"
+          if [ ! -s "$RESUMEN_FILE" ]; then
+            printf 'fallas\n\nEl recorrido se detuvo antes de terminar. Revisa el registro: %s\n' "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > "$RESUMEN_FILE"
+          fi
+          cat "$RESUMEN_FILE" >> "$GITHUB_STEP_SUMMARY"
+          ESTADO=$(head -n 1 "$RESUMEN_FILE")
+          CUERPO=$(tail -n +3 "$RESUMEN_FILE"; echo; echo "Registro: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID")
+          ABIERTO=$(gh issue list --state open --search "in:title \"$TITULO\"" --json number --jq '.[0].number')
+          if [ "$ESTADO" = "fallas" ]; then
+            if [ -n "$ABIERTO" ]; then gh issue comment "$ABIERTO" --body "$CUERPO"; else gh issue create --title "$TITULO" --body "$CUERPO"; fi
+          elif [ -n "$ABIERTO" ]; then
+            gh issue close "$ABIERTO" --comment "Recorrido sin fallas. $CUERPO"
+          fi

@@ -41,10 +41,19 @@ function get(url) {
   });
 }
 
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Si la tienda pide esperar (429), se espera lo que indique (Retry-After) o 30 s / 60 s y se
+// reintenta hasta 2 veces; si sigue igual, se conserva la correspondencia anterior.
 async function loadTree(host) {
   const file = cacheDir && path.join(cacheDir, host + '.json');
   if (file && fs.existsSync(file)) return JSON.parse(fs.readFileSync(file, 'utf8'));
-  const r = await get(`https://${host}/api/catalog_system/pub/category/tree/3`);
+  let r;
+  for (let intento = 0; intento < 3; intento++) {
+    r = await get(`https://${host}/api/catalog_system/pub/category/tree/3`);
+    if (r.status !== 429 && r.status !== 503) break;
+    if (intento < 2) await sleep(Math.min(Number(r.headers['retry-after']) * 1000 || (intento + 1) * 30000, 120000));
+  }
   if (r.status !== 200) throw new Error(`${host}: HTTP ${r.status}`);
   if (file) { fs.mkdirSync(cacheDir, { recursive: true }); fs.writeFileSync(file, r.body); }
   return JSON.parse(r.body);
@@ -110,7 +119,9 @@ async function countProducts(host, fq) {
   result.manual = prev.manual || { agregar: {}, quitar: {} };
   const report = {};
 
-  for (const s of stores) {
+  const conservadas = [];
+  for (const [i, s] of stores.entries()) {
+    if (i && !cacheDir) await sleep(3000);   // una tienda a la vez, con pausa entre cada una
     let tree;
     let rows;
     try { tree = await loadTree(s.host); } catch (e) { console.error('✗', s.id, e.message); }
@@ -125,6 +136,7 @@ async function countProducts(host, fq) {
         .map((r) => ({ ...r, cat: alias[r.cat] || r.cat }))
         .filter((r) => keys.has(r.cat));
       console.error('  ', s.id, 'conserva', rows.length, 'categorías de la versión anterior');
+      conservadas.push(s.id);
     }
     const quitar = new Set((result.manual.quitar[s.id] || []).map(String));
     rows = rows.filter((r) => !quitar.has(String(r.id)));
@@ -147,4 +159,6 @@ async function countProducts(host, fq) {
     for (const r of list) console.log(`   ${r.tienda.padEnd(9)} ${r.path}${r.productos != null ? '  [' + r.productos + ']' : ''}`);
   }
   console.log('\nGuardado en', path.relative(ROOT, OUT));
+  // Para el aviso del recorrido nocturno: tiendas cuyo árbol no se pudo leer hoy.
+  if (process.env.MAPEO_RESUMEN) fs.writeFileSync(process.env.MAPEO_RESUMEN, JSON.stringify({ conservadas }) + '\n');
 })();
