@@ -345,6 +345,7 @@ function cardImage(url, proxiedImage) {
 async function categoryTree() {
   const tree = require(path.join(__dirname, '..', 'config', 'categorias.json'));
   let counts = {};
+  const offers = {};
   if (connectionString() || sqlImpl !== neonSql) {
     await ensureSchema();
     // Un solo recorrido de la tabla: una suma por subcategoría, con sus filtros por nombre.
@@ -358,15 +359,17 @@ async function categoryTree() {
       if (r.inc) { params.push(r.inc); cond += ` AND name ~* $${params.length}`; }
       if (r.exc) { params.push(r.exc); cond += ` AND NOT name ~* $${params.length}`; }
       cols.push(`count(DISTINCT lower(name) || '|' || price) FILTER (WHERE ${cond})`);
+      // Ofertas fuertes: 30 % o más frente al precio «antes» que declara la tienda.
+      cols.push(`count(DISTINCT lower(name) || '|' || price) FILTER (WHERE ${cond} AND list_price > price AND (list_price - price) / list_price >= 0.3)`);
     }
     const row = (await sql(`SELECT ${cols.join(', ')} FROM pz_catalogo WHERE ${VIGENTE}`, params))[0] || [];
     let i = 0;
-    for (const c of tree.categorias) for (const s of c.sub) counts[`${c.slug}/${s.slug}`] = Number(row[i++] || 0);
+    for (const c of tree.categorias) for (const s of c.sub) { counts[`${c.slug}/${s.slug}`] = Number(row[i++] || 0); offers[`${c.slug}/${s.slug}`] = Number(row[i++] || 0); }
   }
   return tree.categorias.map((c) => ({
     slug: c.slug,
     nombre: c.nombre,
-    sub: c.sub.map((s) => ({ slug: s.slug, nombre: s.nombre, productos: counts[`${c.slug}/${s.slug}`] || 0 })),
+    sub: c.sub.map((s) => ({ slug: s.slug, nombre: s.nombre, productos: counts[`${c.slug}/${s.slug}`] || 0, ofertas: offers[`${c.slug}/${s.slug}`] || 0 })),
   }));
 }
 

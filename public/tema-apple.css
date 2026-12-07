@@ -2640,3 +2640,54 @@ main section:has(.store-marquee-track) { display: none !important; }
   .pz-mq-list[aria-hidden="true"] { display: none; }
 }
 html.dark .pz-mq-logo { background: #fff; }
+
+/* ───────── Categorías: vista general con ícono y ofertas fuertes por subcategoría ───────── */
+.pz-cat-over-group { --ct-tint: var(--ap-blue); --ct-soft: rgba(0, 113, 227, 0.09); }
+.pz-cat-over-group.is-computo { --ct-tint: #5e5ce6; --ct-soft: rgba(94, 92, 230, 0.1); }
+.pz-cat-over-group.is-electrodomesticos { --ct-tint: #0a8f86; --ct-soft: rgba(10, 143, 134, 0.1); }
+.pz-cat-over-group + .pz-cat-over-group { margin-top: 28px; }
+.pz-cat-over-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+.pz-cat-over-head .pz-cat-over-title { margin: 0; font-size: 1.1875rem; }
+.pz-cat-over-n { color: var(--ap-ink-2); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.pz-cat-tiles { gap: 10px; }
+.pz-ct {
+  position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 12px; row-gap: 8px;
+  align-items: center; height: 100%; padding: 12px 14px; border: 1px solid var(--ap-line); border-radius: 14px;
+  background: var(--ap-surface); color: var(--ap-ink); text-decoration: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.pz-ct:hover { border-color: var(--ct-tint); box-shadow: 0 6px 18px -12px var(--ct-tint); }
+.pz-ct:active { background: var(--ap-fill); }
+.pz-ct:focus-visible { outline: 2px solid var(--ap-blue); outline-offset: 2px; }
+.pz-ct-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--ct-soft); color: var(--ct-tint); transition: background-color 160ms ease, color 160ms ease; }
+.pz-ct:hover .pz-ct-icon { background: var(--ct-tint); color: #fff; }
+.pz-ct-text { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+.pz-ct-name { font-size: 0.9375rem; font-weight: 650; line-height: 1.25; }
+.pz-ct-n { color: var(--ap-ink-2); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+.pz-ct-deals {
+  grid-column: 1 / -1; justify-self: start; display: inline-flex; align-items: baseline; gap: 3px;
+  padding: 3px 9px; border-radius: 999px; background: var(--ap-green-soft); color: var(--ap-green); font-size: 0.75rem; font-weight: 500;
+}
+.pz-ct-deals strong { font-weight: 700; font-variant-numeric: tabular-nums; }
+@media (max-width: 639px) {
+  .pz-ct { grid-template-columns: 34px minmax(0, 1fr); column-gap: 10px; padding: 10px 12px; }
+  .pz-ct-icon { width: 34px; height: 34px; border-radius: 10px; }
+  .pz-ct-icon svg { width: 19px; height: 19px; }
+  .pz-ct-name { font-size: 0.875rem; }
+}
+
+/* Listado: otras subcategorías del grupo (solo sin menú lateral). */
+.pz-cat-sibs { display: flex; gap: 6px; overflow-x: auto; margin: 0 -4px 10px; padding: 2px 4px; scrollbar-width: none; scroll-snap-type: x proximity; }
+.pz-cat-sibs::-webkit-scrollbar { display: none; }
+.pz-cat-sib {
+  flex: none; display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; scroll-snap-align: start;
+  border: 1px solid var(--ap-line); border-radius: 999px; background: var(--ap-surface); color: var(--ap-ink);
+  font-size: 0.8125rem; font-weight: 600; text-decoration: none; white-space: nowrap;
+}
+.pz-cat-sib[aria-current="page"] { background: var(--ap-ink); border-color: var(--ap-ink); color: var(--ap-surface); }
+.pz-cat-sib:focus-visible { outline: 2px solid var(--ap-blue); outline-offset: 2px; }
+@media (pointer: coarse) { .pz-cat-sib { min-height: 44px; } }
+@media (min-width: 1024px) { .pz-cat-sibs { display: none; } }
+
+/* Tarjeta de producto: ahorro en soles bajo el precio. */
+.pz-cp-save { margin: 2px 0 0; color: var(--ap-green); font-size: 0.8125rem; font-weight: 650; font-variant-numeric: tabular-nums; }

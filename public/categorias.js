@@ -171,6 +171,54 @@
     }
   }
 
+  // ───────── íconos de subcategoría (trazos de Lucide) ─────────
+  var ICON = {
+    celulares: '<rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/>',
+    tablets: '<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M12 18h.01"/>',
+    smartwatch: '<circle cx="12" cy="12" r="6"/><path d="M12 10v2l1 1"/><path d="m16.13 7.66-.81-4.05a2 2 0 0 0-2-1.61h-2.68a2 2 0 0 0-2 1.61l-.78 4.05"/><path d="m7.88 16.36.8 4a2 2 0 0 0 2 1.61h2.72a2 2 0 0 0 2-1.61l.81-4.05"/>',
+    audifonos: '<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>',
+    parlantes: '<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M12 6h.01"/><circle cx="12" cy="14" r="4"/><path d="M12 14h.01"/>',
+    'barras-de-sonido': '<rect x="2" y="9" width="20" height="6" rx="2"/><path d="M6 12h.01M10 12h.01M14 12h.01M18 12h.01"/>',
+    televisores: '<rect width="20" height="15" x="2" y="7" rx="2"/><path d="m17 2-5 5-5-5"/>',
+    proyectores: '<path d="M5 7 3 5"/><path d="M9 6V3"/><path d="m13 7 2-2"/><circle cx="9" cy="13" r="3"/><path d="M11.83 12H20a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h2.17"/><path d="M16 16h2"/>',
+    camaras: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+    consolas: '<path d="M6 12h4M8 10v4M15 13h.01M18 11h.01"/><rect width="20" height="12" x="2" y="6" rx="2"/>',
+    videojuegos: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="2"/>',
+    'accesorios-celulares': '<path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>',
+    laptops: '<path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"/>',
+    computadoras: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M10 6h4M10 10h4"/><circle cx="12" cy="16" r="1"/>',
+    monitores: '<rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/>',
+    impresoras: '<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
+    almacenamiento: '<path d="M22 12H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><path d="M6 16h.01M10 16h.01"/>',
+    'teclados-mouse': '<rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/>',
+    componentes: '<rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/>',
+    redes: '<path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.86a10 10 0 0 1 14 0"/><path d="M8.5 16.43a5 5 0 0 1 7 0"/>',
+    refrigeradoras: '<path d="M5 6a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6Z"/><path d="M5 10h14"/><path d="M15 7v6"/>',
+    'congeladoras-frigobares': '<path d="M2 12h20M12 2v20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1"/>',
+    lavadoras: '<path d="M3 6h3"/><path d="M17 6h.01"/><rect width="18" height="20" x="3" y="2" rx="2"/><circle cx="12" cy="13" r="5"/><path d="M12 18a2.5 2.5 0 0 0 0-5 2.5 2.5 0 0 1 0-5"/>',
+    secadoras: '<rect width="18" height="20" x="3" y="2" rx="2"/><circle cx="12" cy="13" r="5"/><path d="M7 6h.01M10 6h.01"/>',
+    lavavajillas: '<rect width="18" height="20" x="3" y="2" rx="2"/><path d="M3 7h18M8 12h8M8 16h8"/>',
+    cocinas: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+    microondas: '<rect width="20" height="15" x="2" y="4" rx="2"/><rect width="8" height="7" x="6" y="8" rx="1"/><path d="M18 8v7M6 19v2M18 19v2"/>',
+    'hornos-electricos': '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 8h18"/><rect x="7" y="11" width="10" height="6" rx="1"/>',
+    'freidoras-de-aire': '<path d="M6 4h12l1 16H5Z"/><path d="M9 4V2h6v2"/><path d="M8 14h8"/>',
+    licuadoras: '<path d="M7 2h10l-2 12H9Z"/><path d="M8 14h8l1 8H7Z"/>',
+    cafeteras: '<path d="M10 2v2M14 2v2M6 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/>',
+    aspiradoras: '<circle cx="8" cy="17" r="4"/><path d="M12 17h8M16 3l-4 10"/>',
+    climatizacion: '<path d="M12.8 19.6A2 2 0 1 0 14 16H2"/><path d="M17.5 8a2.5 2.5 0 1 1 2 4H2"/><path d="M9.8 4.4A2 2 0 1 1 11 8H2"/>',
+    termas: '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
+    planchas: '<path d="M3 17h18l-1.5-6A5 5 0 0 0 14.6 7H8"/><path d="M3 17l2.5-6H20"/>',
+    'pequenos-cocina': '<path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/><path d="M6 17h12"/>',
+  };
+  var TAG = '<path d="M12.59 2.59A2 2 0 0 0 11.17 2H4a2 2 0 0 0-2 2v7.17a2 2 0 0 0 .59 1.42l8.7 8.7a2.43 2.43 0 0 0 3.42 0l6.58-6.58a2.43 2.43 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5"/>';
+  function subIcon(slug) {
+    var span = document.createElement('span');
+    span.className = 'pz-ct-icon';
+    span.setAttribute('aria-hidden', 'true');
+    span.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + (ICON[slug] || TAG) + '</svg>';
+    return span;
+  }
+
   // ───────── vista ─────────
   function render(focusFrom) {
     if (!root) return;
@@ -249,13 +297,22 @@
     tree.forEach(function (g) {
       var subs = g.sub.filter(function (s) { return s.productos > 0; });
       if (!subs.length) return;
-      box.appendChild(el('section', { class: 'pz-cat-over-group', 'aria-labelledby': 'pz-co-' + g.slug }, [
-        el('h2', { id: 'pz-co-' + g.slug, class: 'pz-cat-over-title', text: g.nombre }),
+      var total = subs.reduce(function (a, s) { return a + s.productos; }, 0);
+      box.appendChild(el('section', { class: 'pz-cat-over-group is-' + g.slug, 'aria-labelledby': 'pz-co-' + g.slug }, [
+        el('div', { class: 'pz-cat-over-head' }, [
+          el('h2', { id: 'pz-co-' + g.slug, class: 'pz-cat-over-title', text: g.nombre }),
+          el('span', { class: 'pz-cat-over-n', text: int(total) + ' productos' }),
+        ]),
         el('ul', { class: 'pz-cat-tiles' }, subs.map(function (s) {
           var key = g.slug + '/' + s.slug;
-          return el('li', {}, [el('a', { href: '?cat=' + key, class: 'pz-cat-tile', onclick: function (e) { e.preventDefault(); go({ cat: key }); }, onpointerenter: function () { prefetch(key); }, ontouchstart: function () { prefetch(key); } }, [
-            el('span', { class: 'pz-cat-tile-name', text: s.nombre }),
-            el('span', { class: 'pz-cat-tile-n', text: int(s.productos) + ' productos' }),
+          return el('li', {}, [el('a', { href: '?cat=' + key, class: 'pz-ct', onclick: function (e) { e.preventDefault(); go({ cat: key }); }, onpointerenter: function () { prefetch(key); }, ontouchstart: function () { prefetch(key); } }, [
+            subIcon(s.slug),
+            el('span', { class: 'pz-ct-text' }, [
+              el('span', { class: 'pz-ct-name', text: s.nombre }),
+              el('span', { class: 'pz-ct-n', text: int(s.productos) + ' productos' }),
+            ]),
+            // Cuántas ofertas fuertes hay: el dato que diferencia una categoría de otra.
+            s.ofertas ? el('span', { class: 'pz-ct-deals', title: 'Productos con 30 % o más de descuento' }, [el('strong', { text: int(s.ofertas) }), ' con −30 % o más']) : null,
           ])]);
         })),
       ]));
@@ -265,6 +322,16 @@
     return box;
   }
 
+  // En celular y tablet no hay menú lateral: las otras subcategorías del grupo van en una fila.
+  function siblings(found) {
+    var g = tree.filter(function (x) { return x.slug === state.cat.split('/')[0]; })[0];
+    if (!g) return null;
+    return el('nav', { class: 'pz-cat-sibs', 'aria-label': 'Otras categorías de ' + g.nombre }, g.sub.filter(function (s) { return s.productos > 0; }).map(function (s) {
+      var key = g.slug + '/' + s.slug;
+      return el('a', { href: '?cat=' + key, class: 'pz-cat-sib', 'aria-current': key === state.cat ? 'page' : null, onclick: function (e) { e.preventDefault(); if (key !== state.cat) go({ cat: key }); }, ontouchstart: function () { prefetch(key); }, text: s.nombre });
+    }));
+  }
+
   function listing(found) {
     var box = el('div', { class: 'pz-cat-list' });
     box.appendChild(el('div', { class: 'pz-cat-head' }, [
@@ -272,6 +339,8 @@
       el('h2', { class: 'pz-cat-title', text: found.sub.nombre }),
       el('p', { class: 'pz-cat-sub-count', 'aria-live': 'polite', text: data && !loading ? int(data.total) + ' productos' : found.grupo.nombre }),
     ]));
+    var sib = siblings(found);
+    if (sib) box.appendChild(sib);
     box.appendChild(findBox(found));
     box.appendChild(toolbar());
     var chips = activeChips();
@@ -373,6 +442,7 @@
           el('span', { class: 'pz-cp-now', text: money(it.precio) }),
           it.antes ? el('span', { class: 'pz-cp-was' }, [el('span', { class: 'pz-sr', text: 'Antes ' }), el('s', { text: money(it.antes) })]) : null,
         ]),
+        it.antes && it.antes - it.precio >= 1 ? el('p', { class: 'pz-cp-save', text: 'Ahorras ' + money(it.antes - it.precio) }) : null,
         it.tambien && it.tambien.length ? el('p', { class: 'pz-cp-also' }, ['También en '].concat(it.tambien.map(function (t, i) {
           return [i ? (i === it.tambien.length - 1 ? ' y ' : ', ') : '', el('a', { href: t.url, target: '_blank', rel: 'noopener nofollow', text: t.tienda })];
         }).reduce(function (a, b) { return a.concat(b); }, []).filter(Boolean))) : null,

@@ -466,7 +466,6 @@
       el('div', { class: 'pz-hero-extra' }, [popular(), storesRow()]),
       eventBanner(),
       deals(),
-      categories(),
     ]);
   }
 
