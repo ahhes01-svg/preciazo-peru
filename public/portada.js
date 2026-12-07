@@ -146,22 +146,35 @@
   // Una consulta por búsqueda destacada (la comparación en vivo y su tarjeta comparten resultado);
   // como máximo 3 a la vez para no saturar el servidor.
   var cache = {};
-  var running = 0; var waiting = [];
+  // Todas las búsquedas de la sección llegan juntas en /api/portada (guardada en la red de
+  // Vercel), en vez de 9 consultas de a 3. Si algún producto falta, se consulta solo ese.
+  var bundle = null;
+  function loadBundle() {
+    if (!bundle) {
+      var url = '/api/portada?' + FEATURED.map(function (it) { return 'q=' + encodeURIComponent(it.q); }).join('&');
+      bundle = fetch(url)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; });
+    }
+    return bundle;
+  }
+  function loadOne(q) {
+    return fetch('/api/search?q=' + encodeURIComponent(q) + '&warm=popular&lite=1')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; });
+  }
   function load(q) {
     if (!cache[q]) {
-      cache[q] = new Promise(function (resolve) {
-        var go = function () {
-          running++;
-          fetch('/api/search?q=' + encodeURIComponent(q) + '&warm=popular&lite=1')
-            .then(function (r) { return r.ok ? r.json() : null; })
-            .catch(function () { return null; })
-            .then(function (d) { running--; resolve(d); var n = waiting.shift(); if (n) n(); });
-        };
-        if (running < 3) go(); else waiting.push(go);
+      cache[q] = loadBundle().then(function (b) {
+        var hit = b && b.items && b.items.filter(function (i) { return i.q === q; })[0];
+        return hit && hit.results ? { results: hit.results } : loadOne(q);
       });
     }
     return cache[q];
   }
+  // En la portada se pide apenas carga el archivo, sin esperar a que React termine.
+  if (!hasQuery()) loadBundle();
+
 
   // Resumen honesto: mejor precio por tienda, ordenado; ahorro frente al precio típico (mediana
   // del mejor precio de cada tienda), no frente al extremo más caro.
@@ -300,7 +313,7 @@
 
     // Las consultas empiezan cuando la sección está por verse (no en una búsqueda, donde la
     // portada está oculta, ni antes de que la página termine de cargar).
-    whenNear(sec, function () { fill(); });
+    if (!hasQuery()) fill(); else whenNear(sec, fill);
     return sec;
 
     function fill() {
