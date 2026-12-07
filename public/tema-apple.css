@@ -2919,3 +2919,10 @@ html.dark .pz-mq-logo { background: #fff; }
 .pz-f-pill { min-height: 40px; padding: 0 14px; font-size: 0.875rem; }
 .pz-f-pill[aria-checked="true"] { background: var(--ap-ink); border-color: var(--ap-ink); color: var(--ap-surface); }
 .pz-f-pill.is-drop[aria-checked="true"] { background: var(--ap-blue); border-color: var(--ap-blue); color: #fff; }
+
+/* Hojas (Categoría / Filtros) en celular: pegadas al borde inferior de lo que se ve en pantalla.
+   En iPhone, 100vh incluye la zona detrás de la barra de Safari; dvh es la altura visible. */
+@media (max-width: 767px) {
+  .pz-cat-dialog { position: fixed; inset: auto 0 0 0; margin: 0; max-height: 88vh; max-height: 88dvh; overscroll-behavior: contain; }
+  .pz-cat-dialog .pz-f-form { max-height: 88vh; max-height: 88dvh; }
+}

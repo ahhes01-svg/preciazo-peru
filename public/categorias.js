@@ -569,8 +569,14 @@
     dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
     document.body.appendChild(dlg);
     dlg.showModal();
+    // La categoría actual a la vista dentro de la hoja. Sin scrollIntoView: en iPhone mueve toda la
+    // pantalla y la hoja queda fuera de la vista (solo se ve el fondo gris).
     var curBtn = dlg.querySelector('[aria-current="true"]');
-    if (curBtn) curBtn.scrollIntoView({ block: 'center' });
+    var body = dlg.querySelector('.pz-f-body');
+    if (curBtn && body) requestAnimationFrame(function () {
+      var top = curBtn.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop;
+      body.scrollTop = Math.max(0, top - body.clientHeight / 2 + curBtn.offsetHeight / 2);
+    });
   }
 
   function toolbar() {
