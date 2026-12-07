@@ -235,6 +235,54 @@
     return el('div', { class: 'pz-hero-stores' }, [el('p', { class: 'pz-hero-stores-label', text: 'Comparamos en' }), ul]);
   }
 
+  // Carrusel automático de tiendas al final de la portada: dos filas en sentidos opuestos, se
+  // detiene al pasar el mouse, al enfocar o con el botón, y cuando no está en pantalla. Con
+  // «reducir movimiento» no se mueve: las tiendas quedan en una grilla.
+  var MARQUEE_ROWS = [
+    [['falabella', 'Falabella'], ['plaza-vea', 'Plaza Vea'], ['oechsle', 'Oechsle'], ['promart', 'Promart'], ['mercadolibre', 'Mercado Libre'], ['sodimac', 'Sodimac'], ['tottus', 'Tottus'], ['wong', 'Wong'], ['metro', 'Metro'], ['shopstar', 'Shopstar'], ['topitop', 'Topitop']],
+    [['hiraoka', 'Hiraoka'], ['coolbox', 'Coolbox'], ['efe', 'Tiendas EFE'], ['lacuracao', 'La Curacao'], ['carsa', 'Carsa'], ['mac-center', 'Mac Center'], ['ishop', 'iShop'], ['claro', 'Claro', 'svg'], ['entel', 'Entel'], ['bitel', 'Bitel'], ['estilos', 'Estilos', 'ico']],
+  ];
+  function storeChip(s) {
+    var badge = el('span', { class: 'pz-mq-logo' });
+    var img = el('img', { src: '/store-logos/' + s[0] + '.' + (s[2] || 'png'), alt: '', width: '28', height: '28', loading: 'lazy', decoding: 'async' });
+    img.onerror = function () { img.remove(); badge.textContent = s[1].replace(/^Tiendas /, '').slice(0, 2).toUpperCase(); badge.classList.add('is-text'); };
+    badge.appendChild(img);
+    return el('li', { class: 'pz-mq-item' }, [badge, el('span', { class: 'pz-mq-name', text: s[1] })]);
+  }
+  function storesMarquee() {
+    var total = MARQUEE_ROWS[0].length + MARQUEE_ROWS[1].length;
+    var sec = el('section', { class: 'pz-block pz-mq', 'aria-labelledby': 'pz-mq-title' });
+    var btn = el('button', { type: 'button', class: 'pz-mq-toggle', 'aria-pressed': 'false', 'aria-label': 'Pausar el carrusel de tiendas' });
+    btn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><rect class="pz-mq-i-pause" x="6" y="5" width="4" height="14" rx="1"/><rect class="pz-mq-i-pause" x="14" y="5" width="4" height="14" rx="1"/><path class="pz-mq-i-play" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
+    btn.addEventListener('click', function () {
+      var paused = sec.classList.toggle('is-paused');
+      btn.setAttribute('aria-pressed', String(paused));
+      btn.setAttribute('aria-label', paused ? 'Reanudar el carrusel de tiendas' : 'Pausar el carrusel de tiendas');
+    });
+    sec.appendChild(el('div', { class: 'pz-section-head pz-head-row' }, [
+      el('div', {}, [
+        el('h2', { class: 'pz-section-title', id: 'pz-mq-title', text: 'Tiendas que comparamos' }),
+        el('p', { class: 'pz-section-sub', text: 'En cada búsqueda consultamos en vivo ' + total + ' tiendas del Perú.' }),
+      ]),
+      btn,
+    ]));
+    var viewport = el('div', { class: 'pz-mq-viewport' });
+    MARQUEE_ROWS.forEach(function (row, i) {
+      var track = el('div', { class: 'pz-mq-track' + (i ? ' is-reverse' : '') });
+      // La lista va dos veces para que el bucle no tenga corte; la copia no se lee ni se enfoca.
+      track.appendChild(el('ul', { class: 'pz-mq-list', 'aria-label': i ? 'Tecnología y telefonía' : 'Tiendas por departamento y supermercados' }, row.map(storeChip)));
+      track.appendChild(el('ul', { class: 'pz-mq-list', 'aria-hidden': 'true' }, row.map(storeChip)));
+      viewport.appendChild(el('div', { class: 'pz-mq-row' }, [track]));
+    });
+    sec.appendChild(viewport);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { sec.classList.toggle('is-offscreen', !e.isIntersecting); });
+      }, { rootMargin: '100px 0px' }).observe(sec);
+    }
+    return sec;
+  }
+
   function trust() {
     var ul = el('ul', { class: 'pz-trust', 'aria-label': 'Cómo comparamos' });
     TRUST.forEach(function (t) { ul.appendChild(el('li', {}, [icon(t.icon, 'pz-trust-icon'), el('span', { text: t.text })])); });
@@ -441,6 +489,7 @@
       eventBanner(),
       deals(),
       categories(),
+      storesMarquee(),
     ]);
   }
 

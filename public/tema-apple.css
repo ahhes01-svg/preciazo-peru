@@ -2600,3 +2600,62 @@ label[for="product-search"] { position: absolute !important; width: 1px; height:
   .pz-hero-stores { margin-top: 14px; }
   .pz-hero-stores-list { gap: 6px 14px; }
 }
+
+/* ───────── Portada: carrusel automático de tiendas ───────── */
+/* La franja de tiendas del bundle (filtros de búsqueda) no aporta en la portada: la reemplaza esta. */
+main section:has(.store-marquee-track) { display: none !important; }
+.pz-mq .pz-head-row { align-items: flex-end; }
+.pz-mq-toggle {
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px;
+  border: 1px solid var(--ap-line); background: var(--ap-surface); color: var(--ap-ink); cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+.pz-mq-toggle:hover { border-color: var(--ap-ink-2); }
+.pz-mq-toggle:focus-visible { outline: 2px solid var(--ap-blue); outline-offset: 2px; }
+.pz-mq-toggle .pz-mq-i-play { display: none; }
+.pz-mq.is-paused .pz-mq-toggle .pz-mq-i-play { display: inline; }
+.pz-mq.is-paused .pz-mq-toggle .pz-mq-i-pause { display: none; }
+.pz-mq-viewport {
+  display: grid; gap: 12px; padding: 4px 0; overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.pz-mq-row { overflow: hidden; }
+.pz-mq-track { display: flex; width: max-content; }
+.pz-mq-list { display: flex; gap: 12px; margin: 0; padding: 0 12px 0 0; list-style: none; }
+.pz-mq-item {
+  display: inline-flex; align-items: center; gap: 10px; height: 56px; padding: 0 18px 0 10px;
+  border: 1px solid var(--ap-line); border-radius: 999px; background: var(--ap-surface);
+  white-space: nowrap; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+.pz-mq-logo {
+  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; overflow: hidden;
+  background: #fff; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+.pz-mq-logo img { width: 26px; height: 26px; object-fit: contain; }
+.pz-mq-logo.is-text { background: var(--ap-fill); color: var(--ap-ink); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.02em; }
+.pz-mq-name { color: var(--ap-ink); font-size: 0.9375rem; font-weight: 600; }
+@media (max-width: 640px) {
+  .pz-mq-item { height: 48px; padding: 0 14px 0 8px; gap: 8px; }
+  .pz-mq-logo { width: 32px; height: 32px; }
+  .pz-mq-logo img { width: 22px; height: 22px; }
+  .pz-mq-name { font-size: 0.875rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pz-mq-track { animation: pz-mq-move 48s linear infinite; }
+  .pz-mq-track.is-reverse { animation-duration: 56s; animation-direction: reverse; }
+  @keyframes pz-mq-move { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+  .pz-mq.is-paused .pz-mq-track,
+  .pz-mq.is-offscreen .pz-mq-track,
+  .pz-mq-viewport:hover .pz-mq-track { animation-play-state: paused; }
+  @media (max-width: 640px) { .pz-mq-track { animation-duration: 36s; } .pz-mq-track.is-reverse { animation-duration: 42s; } }
+}
+/* Sin movimiento: una grilla quieta con todas las tiendas, sin copia ni botón. */
+@media (prefers-reduced-motion: reduce) {
+  .pz-mq-toggle { display: none; }
+  .pz-mq-viewport { -webkit-mask-image: none; mask-image: none; }
+  .pz-mq-track { width: auto; }
+  .pz-mq-list { flex-wrap: wrap; padding: 0; }
+  .pz-mq-list[aria-hidden="true"] { display: none; }
+}
+html.dark .pz-mq-logo { background: #fff; }
