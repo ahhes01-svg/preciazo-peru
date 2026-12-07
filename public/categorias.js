@@ -300,6 +300,7 @@
 
   function sidebar() {
     var nav = el('nav', { class: 'pz-cat-tree', 'aria-label': 'Categorías' });
+    if (!state.cat && tree[0]) openGroups[tree[0].slug] = true;
     var all = tree.reduce(function (a, g) { return a + g.sub.reduce(function (b, s) { return b + subCount(s); }, 0); }, 0);
     nav.appendChild(el('a', { href: '?seccion=descuentos', class: 'pz-cat-sub pz-cat-all', 'data-c': '', onclick: function (e) { e.preventDefault(); go({ cat: '' }); }, onpointerenter: function () { prefetch(''); } },
       [el('span', { text: 'Todas las categorías' }), el('span', { class: 'pz-cat-count', text: int(all) })]));
