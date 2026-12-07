@@ -104,7 +104,15 @@
   }
 
   var hadQuery = hasQuery();
+  // React puede volver a dibujar el encabezado (por ejemplo, al buscar y volver al inicio): la
+  // portada debe quedar siempre justo debajo de él, nunca antes.
+  function placePortada() {
+    var p = document.getElementById('pz-portada');
+    var hero = heroSection();
+    if (p && hero && hero.parentNode && hero.nextSibling !== p) hero.parentNode.insertBefore(p, hero.nextSibling);
+  }
   function sync() {
+    placePortada();
     var q = hasQuery();
     if (q) root.setAttribute('data-busqueda', '1'); else root.removeAttribute('data-busqueda');
     markEmptyResults();
@@ -220,6 +228,50 @@
     var nav = el('nav', { class: 'pz-popular', 'aria-label': 'Lo más buscado' }, [el('span', { class: 'pz-popular-label', text: 'Lo más buscado' })]);
     POPULAR.forEach(function (q) { nav.appendChild(el('a', { class: 'pz-chip', href: searchUrl(q), text: q })); });
     return nav;
+  }
+
+  // Carrusel automático de tiendas bajo «Lo más buscado»: se detiene al pasar el mouse, con el
+  // botón y cuando no está en pantalla. Con «reducir movimiento» no se mueve: queda en grilla.
+  var MARQUEE_ROWS = [
+    [['falabella', 'Falabella'], ['plaza-vea', 'Plaza Vea'], ['oechsle', 'Oechsle'], ['promart', 'Promart'], ['mercadolibre', 'Mercado Libre'], ['sodimac', 'Sodimac'], ['tottus', 'Tottus'], ['wong', 'Wong'], ['metro', 'Metro'], ['shopstar', 'Shopstar'], ['topitop', 'Topitop']],
+    [['hiraoka', 'Hiraoka'], ['coolbox', 'Coolbox'], ['efe', 'Tiendas EFE', ''], ['lacuracao', 'La Curacao', ''], ['carsa', 'Carsa'], ['mac-center', 'Mac Center'], ['ishop', 'iShop'], ['claro', 'Claro', 'svg'], ['entel', 'Entel'], ['bitel', 'Bitel'], ['estilos', 'Estilos', 'ico']],
+  ];
+  function storeChip(s) {
+    var badge = el('span', { class: 'pz-mq-logo' });
+    var initials = function () { var w = s[1].replace(/^Tiendas /, '').split(' '); badge.textContent = (w.length > 1 ? w[0][0] + w[1][0] : w[0].slice(0, 3)).toUpperCase(); badge.classList.add('is-text'); };
+    // Tercer valor: extensión del logo; vacío = no hay logo guardado (se muestran las iniciales).
+    if (s[2] === '') initials();
+    else {
+      var img = el('img', { src: '/store-logos/' + s[0] + '.' + (s[2] || 'png'), alt: '', width: '28', height: '28', loading: 'lazy', decoding: 'async' });
+      img.onerror = function () { img.remove(); initials(); };
+      badge.appendChild(img);
+    }
+    return el('li', { class: 'pz-mq-item' }, [badge, el('span', { class: 'pz-mq-name', text: s[1] })]);
+  }
+  function storesRow() {
+    var all = MARQUEE_ROWS[0].concat(MARQUEE_ROWS[1]);
+    var sec = el('div', { class: 'pz-mq pz-hero-stores' });
+    var btn = el('button', { type: 'button', class: 'pz-mq-toggle', 'aria-pressed': 'false', 'aria-label': 'Pausar el carrusel de tiendas' });
+    btn.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="currentColor"><rect class="pz-mq-i-pause" x="6" y="5" width="4" height="14" rx="1"/><rect class="pz-mq-i-pause" x="14" y="5" width="4" height="14" rx="1"/><path class="pz-mq-i-play" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
+    btn.addEventListener('click', function () {
+      var paused = sec.classList.toggle('is-paused');
+      btn.setAttribute('aria-pressed', String(paused));
+      btn.setAttribute('aria-label', paused ? 'Reanudar el carrusel de tiendas' : 'Pausar el carrusel de tiendas');
+    });
+
+    // La lista va dos veces para que el bucle no tenga corte; la copia no se lee ni se enfoca.
+    var track = el('div', { class: 'pz-mq-track' }, [
+      el('ul', { class: 'pz-mq-list', 'aria-label': 'Tiendas que comparamos' }, all.map(storeChip)),
+      el('ul', { class: 'pz-mq-list', 'aria-hidden': 'true' }, all.map(storeChip)),
+    ]);
+    // Sin título: la fila va sola y el botón de pausa queda a su derecha.
+    sec.appendChild(el('div', { class: 'pz-hero-stores-row' }, [el('div', { class: 'pz-mq-viewport' }, [track]), btn]));
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { sec.classList.toggle('is-offscreen', !e.isIntersecting); });
+      }).observe(sec);
+    }
+    return sec;
   }
 
   function trust() {
@@ -424,10 +476,9 @@
 
   function build() {
     return el('div', { id: 'pz-portada' }, [
-      el('div', { class: 'pz-hero-extra' }, [popular()]),
+      el('div', { class: 'pz-hero-extra' }, [popular(), storesRow()]),
       eventBanner(),
       deals(),
-      categories(),
     ]);
   }
 
@@ -452,6 +503,18 @@
     if (!hero || !hero.parentNode || !hydrated(hero)) return false;
     if (!document.getElementById('pz-portada')) hero.parentNode.insertBefore(build(), hero.nextSibling);
     sync();
+    // Al ir a otra sección y volver a Comparar, React vuelve a crear el encabezado: se vuelve a
+    // colocar la portada debajo apenas cambia el contenido.
+    var main = document.querySelector('main');
+    if (main && !main.__pzWatch) {
+      main.__pzWatch = true;
+      var queued = false;
+      new MutationObserver(function () {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(function () { queued = false; placePortada(); });
+      }).observe(main, { childList: true, subtree: true });
+    }
     return true;
   }
 

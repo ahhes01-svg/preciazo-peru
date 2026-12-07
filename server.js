@@ -132,6 +132,29 @@ async function api(req, res, u) {
     });
   }
 
+  // Páginas de categoría (sección «Categorías»): árbol con cantidades y productos con filtros.
+  if (p === '/api/categorias') {
+    try {
+      const arbol = await require('./engine/catalogo').categoryTree();
+      return send(res, 200, { arbol }, { 'Cache-Control': 'public, max-age=300, s-maxage=1800, stale-while-revalidate=86400' });
+    } catch (e) { return send(res, 500, { error: String(e.message || e).slice(0, 160) }); }
+  }
+  if (p === '/api/categoria') {
+    const g = (k) => u.searchParams.get(k);
+    const cat = String(g('cat') || '');
+    if (!/^([a-z0-9-]+(\/[a-z0-9-]+)?)?$/.test(cat)) return send(res, 400, { error: 'Categoría no válida.' });
+    const list = (k) => String(g(k) || '').split(',').map((x) => x.trim()).filter(Boolean).slice(0, 20);
+    const num = (k) => { const v = Number(g(k)); return g(k) != null && g(k) !== '' && Number.isFinite(v) ? v : null; };
+    try {
+      const data = await require('./engine/catalogo').categoryListing({
+        cat, vista: g('vista') === 'bajaron' ? 'bajaron' : 'descuento', orden: g('orden') || 'descuento', dmin: Math.min(Math.max(num('dmin') || 0, 0), 95),
+        tiendas: list('tiendas'), marcas: list('marcas'), pmin: num('pmin'), pmax: num('pmax'),
+        desde: num('desde') || 0, n: num('n') || 25, q: String(g('q') || '').slice(0, 60),
+      });
+      return send(res, 200, data, { 'Cache-Control': 'public, max-age=120, s-maxage=600, stale-while-revalidate=86400' });
+    } catch (e) { console.error('[categoria]', e); return send(res, 500, { error: 'No se pudo cargar la categoría.' }); }
+  }
+
   // Avance del catálogo por categorías: solo conteos (sin datos de usuarios ni claves).
   if (p === '/api/catalogo/estado') {
     try {
@@ -146,6 +169,8 @@ async function api(req, res, u) {
     if (!cronAuthorized(req)) return send(res, 401, { error: 'No autorizado' });
     const { search } = getEngine().search;
     const r = await require('./engine/portada').refresh(search);
+    // De paso, el árbol de Categorías (los productos dejan de contar tras 36 h sin verse).
+    try { await require('./engine/catalogo').refreshTree(); } catch (e) { console.error('[portada] árbol', e); }
     console.log('[portada]', JSON.stringify(r));
     return send(res, 200, r, { 'Cache-Control': 'no-store' });
   }
@@ -248,6 +273,8 @@ async function api(req, res, u) {
       if (u.searchParams.get('estado')) return send(res, 200, await catalogo.status(), { 'Cache-Control': 'no-store' });
       const budgetMs = Math.min(Number(u.searchParams.get('ms')) || 240000, 270000);
       const r = await catalogo.crawl({ budgetMs, force: u.searchParams.get('forzar') === '1', log: (m) => console.log('[catalogo]', m) });
+      // Árbol de categorías con las cantidades nuevas, listo para /api/categorias.
+      try { await catalogo.refreshTree(); } catch (e) { console.error('[catalogo] árbol', e); }
       console.log('[catalogo]', JSON.stringify(r));
       return send(res, 200, r, { 'Cache-Control': 'no-store' });
     } catch (e) {

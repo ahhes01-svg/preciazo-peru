@@ -30,7 +30,7 @@ const PATCHES = [
   // vuelva a dibujar la página al hidratarla.
   ['titular de la portada',
     'children:[`Encuentra el `,(0,G.jsx)(`span`,{className:`text-[#ff806e]`,children:`mejor precio`}),` del producto que buscas`]}),(0,G.jsx)(`p`,{className:`mt-4 hidden max-w-[760px] text-base leading-7 text-slate-300 sm:block`,children:`Comparamos ofertas del mismo modelo, capacidad y versión para evitar resultados equivocados.`})',
-    'children:[`El mismo producto.`,(0,G.jsx)(`br`,{}),(0,G.jsx)(`span`,{className:`pz-grad`,children:`El mejor precio.`})]}),(0,G.jsx)(`p`,{className:`mt-4 max-w-[760px] text-base leading-7 text-slate-300`,children:`Comparamos al instante las principales tiendas del Perú, modelo por modelo, para que pagues menos sin llevarte otro producto.`})'],
+    'children:[`Encuentra tu`,(0,G.jsx)(`br`,{}),(0,G.jsx)(`span`,{className:`pz-grad`,children:`preciazo.`})]}),(0,G.jsx)(`p`,{className:`mt-4 max-w-[760px] text-base leading-7 text-slate-300`,children:`Buscamos el mismo modelo en las principales tiendas del Perú y te mostramos dónde está más barato hoy.`})'],
   // Una tienda puede devolver el mismo producto dos veces (patrocinado y normal). Con dos tarjetas de
   // igual clave React deja una tarjeta "huérfana" que seguía en pantalla en la búsqueda siguiente
   // (AirPods al buscar un iPhone). Cada lista se deja con ids únicos antes de dibujarla.
@@ -145,18 +145,19 @@ const PATCHES = [
   // para poder ocultar secciones desde CSS sin cambiar el orden de los elementos.
   ['data-nav en la navegación lateral',
     'Ie.map(n=>(0,G.jsxs)(`button`,{type:`button`,', 'Ie.map(n=>(0,G.jsxs)(`button`,{type:`button`,"data-nav":n.id,'],
-  // «Conectores» pasa a ser «Calendario de ofertas» (mismo id interno de pestaña).
-  // Ícono nuevo (calendar-days de Lucide), etiqueta y contenido; public/calendario.js llena
-  // #pz-calendario. La etiqueta y el ícono también cambian en public/index.html.
-  ['ícono de calendario',
+  // «Conectores» pasa a ser «Categorías» (mismo id interno de pestaña). Ícono layout-grid de
+  // Lucide, etiqueta y contenido; public/categorias.js llena #pz-categorias. La etiqueta y el
+  // ícono también cambian en public/index.html.
+  ['ícono de categorías',
     'Ae.node;var je=y(Ae),',
-    'Ae.node;var je=y(Ae),__pzCal=y({name:`calendar-days`,size:24,node:[[`path`,{d:`M8 2v4`,key:`c1`}],[`path`,{d:`M16 2v4`,key:`c2`}],[`rect`,{width:`18`,height:`18`,x:`3`,y:`4`,rx:`2`,key:`c3`}],[`path`,{d:`M3 10h18`,key:`c4`}],[`path`,{d:`M8 14h.01`,key:`c5`}],[`path`,{d:`M12 14h.01`,key:`c6`}],[`path`,{d:`M16 14h.01`,key:`c7`}],[`path`,{d:`M8 18h.01`,key:`c8`}],[`path`,{d:`M12 18h.01`,key:`c9`}],[`path`,{d:`M16 18h.01`,key:`c10`}]]}),'],
-  ['sección Calendario en la navegación',
-    '{id:`conectores`,label:`Conectores`,icon:je}',
-    '{id:`conectores`,label:`Calendario`,icon:__pzCal}'],
-  ['contenido de la sección Calendario',
+    'Ae.node;var je=y(Ae),__pzCal=y({name:`badge-percent`,size:24,node:[[`path`,{d:`M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z`,key:`b1`}],[`path`,{d:`m15 9-6 6`,key:`b2`}],[`path`,{d:`M9 9h.01`,key:`b3`}],[`path`,{d:`M15 15h.01`,key:`b4`}]]}),'],
+  ['sección Categorías en la navegación',
+    // y va justo debajo de «Comparar».
+    '{id:`comparar`,label:`Comparar`,icon:Te},{id:`monitoreo`,label:`Monitoreados`,icon:x,count:S.length},{id:`alertas`,label:`Alertas`,icon:T,count:w.filter(e=>!e.seen).length},{id:`conectores`,label:`Conectores`,icon:je}',
+    '{id:`comparar`,label:`Comparar`,icon:Te},{id:`conectores`,label:`Descuentos`,icon:__pzCal},{id:`monitoreo`,label:`Monitoreados`,icon:x,count:S.length},{id:`alertas`,label:`Alertas`,icon:T,count:w.filter(e=>!e.seen).length}'],
+  ['contenido de la sección Categorías',
     require('fs').readFileSync(require('path').join(__dirname, 'conectores-original.txt'), 'utf8'),
-    '(0,G.jsxs)(cp,{value:`conectores`,children:[(0,G.jsx)(eh,{title:`Calendario de ofertas`,text:`Las fechas de descuentos en Perú, con cuenta regresiva y qué conviene buscar en cada una.`}),(0,G.jsx)(`div`,{id:`pz-calendario`})]})'],
+    '(0,G.jsxs)(cp,{value:`conectores`,children:[(0,G.jsx)(eh,{title:`Descuentos`,text:`Lo que hoy cuesta menos en las tiendas del Perú.`}),(0,G.jsx)(`div`,{id:`pz-categorias`})]})'],
   // Tarjetas con precio atado a un plan de operadora: compiten por el mejor precio y el texto del
   // precio dice qué plan exige («Precio con Plan Max Ilimitado S/ 95.90 al mes»).
   ['texto del precio con plan de operadora',
