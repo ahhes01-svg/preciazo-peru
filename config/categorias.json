@@ -47,7 +47,8 @@
             "case",
             "teclado"
           ],
-          "excluir": "\\b(case|funda|mica|protector|cargador|cable|soporte|teclado para|l[aá]piz|stylus|estuche|l[aá]mina|vidrio|adaptador|repuesto)"
+          "excluir": "\\b(case|funda|mica|protector|cargador|cable|soporte|teclado para|l[aá]piz|stylus|estuche|l[aá]mina|vidrio|adaptador|repuesto|pizarra|teclado|funda|case|mica|l[aá]piz|stylus|soporte|protector|cargador)",
+          "producto": "tablet|\\bipad\\b|galaxy tab|\\btab\\b|matepad|\\bpad\\b|kindle|e-?reader"
         },
         {
           "slug": "smartwatch",
@@ -64,7 +65,8 @@
             "correa",
             "accesorio"
           ],
-          "excluir": "\\b(correa|malla|protector|mica|cargador|funda|case|l[aá]mina|vidrio|cable|soporte)"
+          "excluir": "\\b(correa|malla|protector|mica|cargador|funda|case|l[aá]mina|vidrio|cable|soporte|correa|malla|protector|mica|cargador|funda|case|l[aá]mina)",
+          "producto": "smartwatch|smart watch|reloj inteligente|smartband|smart band|apple watch|galaxy watch|\\bwatch\\b|amazfit|fitbit|garmin|pulsera inteligente"
         },
         {
           "slug": "audifonos",
@@ -80,7 +82,8 @@
             "accesorio",
             "repuesto"
           ],
-          "excluir": "\\b(almohadillas|estuche|funda|case|cable|adaptador|soporte|repuesto|protector)"
+          "excluir": "\\b(almohadillas|estuche|funda|case|cable|adaptador|soporte|repuesto|protector)",
+          "producto": "aud[ií]fono|auricular|earbuds|airpods|headset|\\bbuds\\b|headphone|in-ear|over-ear|manos libres"
         },
         {
           "slug": "parlantes",
@@ -95,7 +98,8 @@
             "auto",
             "carro",
             "vehiculo"
-          ]
+          ],
+          "producto": "parlante|altavoz|speaker|bocina|soundbox|torre de sonido|boombox|partybox|minicomponente|equipo de sonido"
         },
         {
           "slug": "barras-de-sonido",
@@ -106,7 +110,8 @@
             "^home theaters?$",
             "^home theater y barras de sonido$",
             "^teatros? en casa$"
-          ]
+          ],
+          "producto": "barra de sonido|soundbar|home theater|teatro en casa"
         },
         {
           "slug": "televisores",
@@ -131,8 +136,8 @@
             "cable",
             "box"
           ],
-          "excluir": "\\b(rack|soporte|control remoto|cable|antena|tv box|limpiador|protector|mueble|base|convertidor|chromecast|fire tv|roku|decodificador|adaptador|soundbar|barra de sonido|parlante|aud[ií]fono)",
-          "producto": "televisor|\\btv\\b|smart ?tv|\\bled\\b|oled|qled|uhd|\\b[48]k\\b|pulgadas"
+          "excluir": "\\b(rack|soporte|control remoto|cable|antena|tv box|limpiador|protector|mueble|base|convertidor|chromecast|fire tv|roku|decodificador|adaptador|soundbar|barra de sonido|parlante|aud[ií]fono|stick|tv box|fire tv|chromecast|escuadra|soporte|rack|antena|control remoto|decodificador|mueble)",
+          "producto": "televisor|\\btv\\b|smart ?tv|televisi[oó]n"
         },
         {
           "slug": "proyectores",
@@ -140,7 +145,8 @@
           "match": [
             "^proyectores?$",
             "^proyectores? y ecrans?$"
-          ]
+          ],
+          "producto": "proyector|ecran"
         },
         {
           "slug": "camaras",
@@ -183,7 +189,8 @@
             "control",
             "mando"
           ],
-          "excluir": "\\b(control|mando|joystick|funda|estuche|cable|cargador|base|soporte|skin|volante|juego|aud[ií]fono|malet[ií]n|protector|tarjeta|membres[ií]a|gift)"
+          "excluir": "\\b(control|mando|joystick|funda|estuche|cable|cargador|base|soporte|skin|volante|juego|aud[ií]fono|malet[ií]n|protector|tarjeta|membres[ií]a|gift|joycon|joy-con|control|mando|funda|estuche|cargador|base|soporte|skin|protector)",
+          "producto": "consola|playstation|\\bps5\\b|\\bps4\\b|xbox|nintendo switch|switch 2|switch lite|switch oled|steam deck|rog ally|legion go"
         },
         {
           "slug": "videojuegos",
@@ -208,7 +215,8 @@
             "de vajilla",
             "de sabanas",
             "de ollas"
-          ]
+          ],
+          "producto": "juego|game|\\bps5\\b|\\bps4\\b|xbox|nintendo|switch"
         },
         {
           "slug": "accesorios-celulares",
@@ -267,7 +275,8 @@
             "mesa",
             "cooler"
           ],
-          "excluir": "\\b(mouse|pad|mochila|malet[ií]n|funda|cargador|adaptador|teclado|soporte|base|cooler|hub|cable|l[aá]mina|protector|sticker|bater[ií]a|memoria|disco|parlante|aud[ií]fono|webcam|l[aá]piz|candado|docking|estuche|bolso|sleeve|transmisor|receptor|estabilizador|ups|regleta|supresor|parlantes?|micr[oó]fono)"
+          "excluir": "\\b(mouse|pad|mochila|malet[ií]n|funda|cargador|adaptador|teclado|soporte|base|cooler|hub|cable|l[aá]mina|protector|sticker|bater[ií]a|memoria|disco|parlante|aud[ií]fono|webcam|l[aá]piz|candado|docking|estuche|bolso|sleeve|transmisor|receptor|estabilizador|ups|regleta|supresor|parlantes?|micr[oó]fono)",
+          "producto": "laptop|notebook|macbook|chromebook|ultrabook|port[aá]til|vivobook|ideapad|thinkpad|thinkbook|zenbook|inspiron|vostro|latitude|pavilion|elitebook|probook|aspire|swift|victus|nitro|legion|\\brog\\b|\\btuf\\b|omen|galaxy book|matebook|surface|yoga|expertbook|modern 1[45]|\\bgf63\\b|katana"
         },
         {
           "slug": "computadoras",
@@ -292,7 +301,8 @@
             "escritorio de",
             "silla",
             "mueble"
-          ]
+          ],
+          "producto": "computadora|\\bpc\\b|desktop|all in one|all-in-one|\\baio\\b|imac|mini pc|\\bcpu\\b|torre|mac mini|mac studio"
         },
         {
           "slug": "monitores",
@@ -309,7 +319,8 @@
             "glucosa",
             "cardiaco"
           ],
-          "excluir": "\\b(soporte|brazo|cable|protector|limpiador|adaptador|base)"
+          "excluir": "\\b(soporte|brazo|cable|protector|limpiador|adaptador|base|reloj|estabilizador|soporte|brazo|bebe|beb[eé]|presi[oó]n|card[ií]aco|glucosa)",
+          "producto": "monitor"
         },
         {
           "slug": "impresoras",
@@ -329,7 +340,8 @@
             "filamento",
             "resina"
           ],
-          "excluir": "\\b(tinta|t[oó]ner|cartucho|papel|cinta|repuesto|cabezal)"
+          "excluir": "\\b(tinta|t[oó]ner|cartucho|papel|cinta|repuesto|cabezal)",
+          "producto": "impresora|multifuncional|plotter|esc[aá]ner"
         },
         {
           "slug": "almacenamiento",
@@ -423,7 +435,8 @@
             "portatil",
             "auto"
           ],
-          "excluir": "\\b(repuesto|filtro|protector|base|funda|manguera|organizador|empaque|termostato)"
+          "excluir": "\\b(repuesto|filtro|protector|base|funda|manguera|organizador|empaque|termostato)",
+          "producto": "refrigerador|nevera|frigobar|minibar|side by side|french door|frigor[ií]fico"
         },
         {
           "slug": "congeladoras-frigobares",
@@ -443,7 +456,8 @@
           "under": [
             "electro",
             "refrigera"
-          ]
+          ],
+          "producto": "congelador|frigobar|minibar|\\bcava\\b|vinera|exhibidora|visi ?cooler|conservadora"
         },
         {
           "slug": "lavadoras",
@@ -463,7 +477,8 @@
             "auto",
             "accesorio"
           ],
-          "excluir": "\\b(repuesto|filtro|protector|base|funda|manguera|organizador|cubierta)"
+          "excluir": "\\b(repuesto|filtro|protector|base|funda|manguera|organizador|cubierta|soporte|pies|amortiguador|funda|bomba|tapa|base|cobertor|organizador|manguera)",
+          "producto": "lavadora|lavaseca|lava ?seca|centro de lavado"
         },
         {
           "slug": "secadoras",
@@ -478,7 +493,8 @@
             "pelo",
             "manos",
             "platos"
-          ]
+          ],
+          "producto": "secadora"
         },
         {
           "slug": "lavavajillas",
@@ -486,7 +502,8 @@
           "match": [
             "^lavavajillas?$",
             "^lavaplatos$"
-          ]
+          ],
+          "producto": "lavavajilla|lavaplatos"
         },
         {
           "slug": "cocinas",
@@ -519,7 +536,8 @@
             "electro",
             "^hogar$",
             "cocina"
-          ]
+          ],
+          "producto": "cocina|encimera|horno|campana"
         },
         {
           "slug": "microondas",
@@ -528,7 +546,8 @@
             "^microondas$",
             "^hornos? microondas$",
             "^hornos? microondas y electricos$"
-          ]
+          ],
+          "producto": "microondas"
         },
         {
           "slug": "hornos-electricos",
@@ -542,7 +561,8 @@
             "electro",
             "cocina",
             "pequenos"
-          ]
+          ],
+          "producto": "horno"
         },
         {
           "slug": "freidoras-de-aire",
@@ -553,7 +573,9 @@
           ],
           "not": [
             "industrial"
-          ]
+          ],
+          "producto": "freidora|air ?fryer",
+          "excluir": "\\b(papel|alfombra|molde|canasta|rejilla|liner|forro|estufa|cobertor)"
         },
         {
           "slug": "licuadoras",
@@ -569,7 +591,8 @@
             "^picadoras?$",
             "^exprimidores?$",
             "^licuadoras? personales$"
-          ]
+          ],
+          "producto": "licuadora|batidora|extractor|procesador|exprimidor|picadora|mixer|blender"
         },
         {
           "slug": "cafeteras",
@@ -587,7 +610,8 @@
           ],
           "under": [
             "electro"
-          ]
+          ],
+          "producto": "cafetera|espresso|expreso|nespresso|dolce gusto|m[aá]quina de caf[eé]|molino de caf[eé]"
         },
         {
           "slug": "aspiradoras",
@@ -599,7 +623,8 @@
             "^limpieza de pisos$",
             "^lustradoras?$",
             "^hidrolavadoras?$"
-          ]
+          ],
+          "producto": "aspiradora|robot|lustradora|hidrolavadora|limpiador de vapor|mopa"
         },
         {
           "slug": "climatizacion",
@@ -620,7 +645,8 @@
           "under": [
             "electro",
             "climatiz"
-          ]
+          ],
+          "producto": "aire acondicionado|ventilador|calefactor|estufa|purificador|humidificador|deshumedecedor|climatizador|enfriador|split"
         },
         {
           "slug": "termas",
@@ -632,7 +658,8 @@
             "^termotanques?$",
             "^duchas? electricas?$",
             "^rapiduchas?$"
-          ]
+          ],
+          "producto": "terma|calentador|ducha"
         },
         {
           "slug": "planchas",
@@ -651,7 +678,8 @@
             "parrilla",
             "sandwich",
             "waflera"
-          ]
+          ],
+          "producto": "plancha|vaporizador|vaporera|centro de planchado"
         },
         {
           "slug": "pequenos-cocina",
@@ -675,5 +703,15 @@
         }
       ]
     }
-  ]
+  ],
+  "excluirGlobal": {
+    "regex": "\\bpara\\s+(lavadoras?|secadoras?|freidoras?|celulares?|smartphones?|laptops?|notebooks?|tv|televisores?|tablets?|ipad|consolas?|ps5|ps4|xbox|nintendo|switch|refrigeradoras?|cocinas?|hornos?|microondas|cafeteras?|licuadoras?|aspiradoras?|monitores?|impresoras?|parlantes?|aud[ií]fonos?|smartwatch|relojes?|c[aá]maras?|drones?)\\b|\\brepuestos?\\b|\\baccesorios? (de|para)\\b",
+    "excepto": [
+      "tecnologia/accesorios-celulares",
+      "computo/componentes",
+      "computo/almacenamiento",
+      "computo/teclados-mouse",
+      "computo/redes"
+    ]
+  }
 }

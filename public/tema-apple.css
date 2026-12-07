@@ -2547,3 +2547,6 @@ html.dark .pz-cp-off { color: #000; }
   @keyframes pz-sheet-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
   @keyframes pz-sheet-left { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 }
+.pz-cp-also { margin: 2px 0 0; color: var(--ap-ink-2); font-size: 0.75rem; line-height: 1.4; }
+.pz-cp-also a { color: var(--ap-blue-text); font-weight: 600; text-decoration: none; }
+.pz-cp-also a:hover { text-decoration: underline; }

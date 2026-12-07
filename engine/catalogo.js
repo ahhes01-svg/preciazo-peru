@@ -322,7 +322,11 @@ function nameRules(cat) {
   const tree = require(path.join(__dirname, '..', 'config', 'categorias.json'));
   const [c, s] = cat.split('/');
   const sub = tree.categorias.find((x) => x.slug === c)?.sub.find((x) => x.slug === s);
-  return sub ? { inc: sub.producto ? pgRegex(sub.producto) : null, exc: sub.excluir ? pgRegex(sub.excluir) : null } : { inc: null, exc: null };
+  if (!sub) return { inc: null, exc: null };
+  // Exclusión común a las categorías de equipos («Soporte para TV», «Repuesto…», «Accesorios para…»).
+  const g = tree.excluirGlobal && !(tree.excluirGlobal.excepto || []).includes(cat) ? tree.excluirGlobal.regex : null;
+  const exc = [sub.excluir, g].filter(Boolean).map((r) => `(${r})`).join('|');
+  return { inc: sub.producto ? pgRegex(sub.producto) : null, exc: exc ? pgRegex(exc) : null };
 }
 
 // Fotos: las de VTEX se piden directo a su CDN (rápido y ya en caché) a 600 px; las demás por /api/img.
@@ -353,7 +357,7 @@ async function categoryTree() {
       let cond = `cat = $${params.length}`;
       if (r.inc) { params.push(r.inc); cond += ` AND name ~* $${params.length}`; }
       if (r.exc) { params.push(r.exc); cond += ` AND NOT name ~* $${params.length}`; }
-      cols.push(`count(DISTINCT store || '|' || lower(name)) FILTER (WHERE ${cond})`);
+      cols.push(`count(DISTINCT lower(name) || '|' || price) FILTER (WHERE ${cond})`);
     }
     const row = (await sql(`SELECT ${cols.join(', ')} FROM pz_catalogo WHERE ${VIGENTE}`, params))[0] || [];
     let i = 0;
@@ -406,12 +410,20 @@ async function categoryListing({ cat, orden = 'descuento', dmin = 0, tiendas = [
   const offset = Math.min(Math.max(Number(desde) || 0, 0), 5000);
   const [rows, total, stores, brands, range] = await Promise.all([
     // Un mismo producto publicado varias veces en la misma tienda (vendedores del marketplace) se
-    // muestra una vez: se queda la publicación más barata por tienda y nombre.
-    sql(`SELECT store, pid, name, brand, image, url, price, list_price FROM (
-           SELECT DISTINCT ON (store, lower(name)) * FROM pz_catalogo WHERE ${all.where}
-           ORDER BY store, lower(name), price, pid) t
+    // muestra una vez, y el mismo producto al mismo precio en varias tiendas (Plaza Vea, Oechsle y
+    // Promart comparten vendedores) va en una sola tarjeta con «También en …».
+    sql(`WITH base AS (
+           SELECT DISTINCT ON (store, lower(name)) store, pid, name, brand, image, url, price, list_price
+           FROM pz_catalogo WHERE ${all.where} ORDER BY store, lower(name), price, pid
+         ), grp AS (
+           SELECT b.*, string_agg(store || '|' || url, E'\n') OVER w AS otras,
+                  row_number() OVER (PARTITION BY lower(name), price ORDER BY store, pid) AS rn
+           FROM base b WINDOW w AS (PARTITION BY lower(name), price)
+         )
+         SELECT store, pid, name, brand, image, url, price, list_price, otras FROM grp WHERE rn = 1
          ORDER BY ${order}, store, pid LIMIT ${limit} OFFSET ${offset}`, all.params),
-    sql(`SELECT count(*) FROM (SELECT DISTINCT store, lower(name) FROM pz_catalogo WHERE ${all.where}) t`, all.params),
+    sql(`SELECT count(*) FROM (SELECT DISTINCT lower(name), price FROM (
+           SELECT DISTINCT ON (store, lower(name)) name, price FROM pz_catalogo WHERE ${all.where} ORDER BY store, lower(name), price) b) t`, all.params),
     sql(`SELECT store, count(*) FROM pz_catalogo WHERE ${forStores.where} GROUP BY 1 ORDER BY 2 DESC`, forStores.params),
     sql(`SELECT lower(brand), min(brand), count(*) FROM pz_catalogo WHERE ${forBrands.where} AND brand IS NOT NULL AND brand <> '' GROUP BY 1 ORDER BY 3 DESC LIMIT 40`, forBrands.params),
     sql(`SELECT min(price), max(price) FROM pz_catalogo WHERE ${forRange.where}`, forRange.params),
@@ -424,6 +436,8 @@ async function categoryListing({ cat, orden = 'descuento', dmin = 0, tiendas = [
       imagen: r[4] ? cardImage(r[4], proxiedImage) : null, url: r[5], precio: price,
       antes: list && list > price ? list : null,
       descuento: list && list > price ? Math.round((1 - price / list) * 100) : 0,
+      tambien: String(r[8] || '').split('\n').map((x) => x.split('|')).filter((x) => x[0] && x[0] !== r[0])
+        .map(([store, url]) => ({ store, tienda: storeName(store), url })),
     };
   });
   return {
