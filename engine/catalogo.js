@@ -20,7 +20,7 @@ const MAX_OFFSET = 2500;         // VTEX no pagina más allá de 2500
 const SPLIT_OVER = 1000;         // y falla seguido en páginas profundas: con más de 1000 se divide por precio
 const PRICE_MIN = 1;             // S/ 0 = agotado o sin precio
 const PRICE_MAX = 200000;
-const START_HOUR = 2;            // hora de Lima a partir de la cual empieza el recorrido del día
+const START_HOUR = 1;            // hora de Lima a partir de la cual empieza el recorrido del día
 const STATE_KEY = 'catalogo';
 
 let sqlImpl = neonSql;
@@ -287,4 +287,18 @@ async function status() {
   };
 }
 
-module.exports = { crawl, status, setSql, pickOffer, buildQueue, limaParts };
+// Resumen público (solo conteos): cuántos productos vigentes hay por tienda y por categoría.
+async function summary() {
+  const base = await status();
+  if (base.status === 'sin-base-de-datos') return base;
+  const byStore = await sql(`SELECT store, count(*) FROM pz_catalogo WHERE seen_at > now() - interval '36 hours' GROUP BY 1 ORDER BY 2 DESC`);
+  const byCat = await sql(`SELECT cat, count(*), count(*) FILTER (WHERE list_price > price) FROM pz_catalogo WHERE seen_at > now() - interval '36 hours' GROUP BY 1 ORDER BY 2 DESC`);
+  return {
+    ...base,
+    errores: (base.errores || []).length,
+    porTienda: Object.fromEntries(byStore.map((r) => [r[0], Number(r[1])])),
+    porCategoria: byCat.map((r) => ({ cat: r[0], productos: Number(r[1]), conDescuento: Number(r[2]) })),
+  };
+}
+
+module.exports = { crawl, status, summary, setSql, pickOffer, buildQueue, limaParts };

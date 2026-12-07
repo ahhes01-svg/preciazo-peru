@@ -132,6 +132,15 @@ async function api(req, res, u) {
     });
   }
 
+  // Avance del catálogo por categorías: solo conteos (sin datos de usuarios ni claves).
+  if (p === '/api/catalogo/estado') {
+    try {
+      return send(res, 200, await require('./engine/catalogo').summary(), { 'Cache-Control': 'public, max-age=60, s-maxage=300' });
+    } catch (e) {
+      return send(res, 500, { error: String(e.message || e).slice(0, 160) });
+    }
+  }
+
   // Tarea programada (cada hora): recalcula «Dónde se ahorra más hoy» y la guarda en la base.
   if (p === '/api/cron/portada') {
     if (!cronAuthorized(req)) return send(res, 401, { error: 'No autorizado' });
