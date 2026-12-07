@@ -148,13 +148,27 @@
   var cache = {};
   // Todas las búsquedas de la sección llegan juntas en /api/portada (guardada en la red de
   // Vercel), en vez de 9 consultas de a 3. Si algún producto falta, se consulta solo ese.
+  // En visitas siguientes se muestra al instante la última copia guardada en el navegador (hasta 3 h)
+  // y se pide la nueva por detrás para la próxima vez.
   var bundle = null;
+  var LOCAL_KEY = 'pz-portada-v1';
+  var LOCAL_MS = 3 * 60 * 60 * 1000;
   function loadBundle() {
     if (!bundle) {
       var url = '/api/portada?' + FEATURED.map(function (it) { return 'q=' + encodeURIComponent(it.q); }).join('&');
-      bundle = fetch(url)
+      var net = fetch(url)
         .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (d && d.items) { try { localStorage.setItem(LOCAL_KEY, JSON.stringify({ at: Date.now(), url: url, d: d })); } catch (e) {} }
+          return d;
+        })
         .catch(function () { return null; });
+      var saved = null;
+      try {
+        var raw = JSON.parse(localStorage.getItem(LOCAL_KEY) || 'null');
+        if (raw && raw.url === url && Date.now() - raw.at < LOCAL_MS) saved = raw.d;
+      } catch (e) {}
+      bundle = saved ? Promise.resolve(saved) : net;
     }
     return bundle;
   }
