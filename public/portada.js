@@ -245,16 +245,14 @@
       btn.setAttribute('aria-pressed', String(paused));
       btn.setAttribute('aria-label', paused ? 'Reanudar el carrusel de tiendas' : 'Pausar el carrusel de tiendas');
     });
-    sec.appendChild(el('div', { class: 'pz-hero-stores-head' }, [
-      el('p', { class: 'pz-hero-stores-label', id: 'pz-mq-label', text: 'Comparamos en vivo ' + all.length + ' tiendas del Perú' }),
-      btn,
-    ]));
+
     // La lista va dos veces para que el bucle no tenga corte; la copia no se lee ni se enfoca.
     var track = el('div', { class: 'pz-mq-track' }, [
-      el('ul', { class: 'pz-mq-list', 'aria-labelledby': 'pz-mq-label' }, all.map(storeChip)),
+      el('ul', { class: 'pz-mq-list', 'aria-label': 'Tiendas que comparamos' }, all.map(storeChip)),
       el('ul', { class: 'pz-mq-list', 'aria-hidden': 'true' }, all.map(storeChip)),
     ]);
-    sec.appendChild(el('div', { class: 'pz-mq-viewport' }, [track]));
+    // Sin título: la fila va sola y el botón de pausa queda a su derecha.
+    sec.appendChild(el('div', { class: 'pz-hero-stores-row' }, [el('div', { class: 'pz-mq-viewport' }, [track]), btn]));
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (entries) {
         entries.forEach(function (e) { sec.classList.toggle('is-offscreen', !e.isIntersecting); });

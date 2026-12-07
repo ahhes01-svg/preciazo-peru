@@ -2593,8 +2593,8 @@ label[for="product-search"] { position: absolute !important; width: 1px; height:
 /* La franja de tiendas del bundle (filtros de búsqueda) no aporta en la portada: la reemplaza esta. */
 main section:has(.store-marquee-track) { display: none !important; }
 .pz-hero-stores { margin: 24px auto 0; max-width: 820px; }
-.pz-hero-stores-head { display: flex; align-items: center; justify-content: center; gap: 4px; margin-bottom: 6px; }
-.pz-hero-stores-label { margin: 0; color: var(--ap-ink-2); font-size: 0.8125rem; }
+.pz-hero-stores-row { display: flex; align-items: center; gap: 6px; }
+.pz-hero-stores-row .pz-mq-viewport { flex: 1; min-width: 0; }
 .pz-mq-toggle {
   position: relative; flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 999px;
   border: 0; background: transparent; color: var(--ap-ink-2); cursor: pointer; transition: background-color 160ms ease, color 160ms ease;
