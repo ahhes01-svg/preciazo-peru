@@ -12,7 +12,7 @@
     return e;
   }
   function build() {
-    var input = el('input', { type: 'search', id: 'pz-nav-q', name: 'q', autocomplete: 'off', enterkeyhint: 'search', maxlength: '120', placeholder: 'Buscar un producto en todas las tiendas' });
+    var input = el('input', { type: 'search', id: 'pz-nav-q', name: 'q', autocomplete: 'off', enterkeyhint: 'search', maxlength: '120', placeholder: 'Ej.: iPhone 17 Pro 256 GB' });
     var icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     icon.setAttribute('viewBox', '0 0 24 24'); icon.setAttribute('width', '18'); icon.setAttribute('height', '18'); icon.setAttribute('aria-hidden', 'true');
     icon.setAttribute('fill', 'none'); icon.setAttribute('stroke', 'currentColor'); icon.setAttribute('stroke-width', '2'); icon.setAttribute('stroke-linecap', 'round');
