@@ -1715,17 +1715,14 @@ main article [data-slot="badge"] { font-size: 0.75rem !important; }
 }
 
 /* Con una búsqueda (móvil y PC), el hero se compacta para que los resultados queden a la vista,
-   pero el eslogan y la descripción siguen arriba del buscador, en una versión más chica. */
+   pero el eslogan sigue arriba del buscador (más chico y sin la descripción). */
 html[data-busqueda] section.bg-\[var\(--brand-navy\)\] h1 {
   font-size: clamp(1.75rem, 3.4vw, 2.5rem) !important;
   line-height: 1.08 !important;
 }
 html[data-busqueda] section.bg-\[var\(--brand-navy\)\] h1 br { display: none; }
 html[data-busqueda] section.bg-\[var\(--brand-navy\)\] h1 span.pz-grad::before { content: " "; }
-html[data-busqueda] section.bg-\[var\(--brand-navy\)\] h1 + p {
-  margin-top: 8px !important;
-  font-size: clamp(0.9375rem, 1.3vw, 1.0625rem) !important;
-}
+html[data-busqueda] section.bg-\[var\(--brand-navy\)\] h1 + p { display: none !important; }
 html[data-busqueda] main section:has(.store-marquee-track) { display: none !important; }
 @media (min-width: 640px) {
   html[data-busqueda] main section.bg-\[var\(--brand-navy\)\] { padding-top: 28px !important; padding-bottom: 28px !important; }
