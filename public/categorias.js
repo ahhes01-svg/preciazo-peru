@@ -27,6 +27,7 @@
   var ctrl = null;
   var layout = null;         // {wrap, nav, main}: el menú lateral se conserva entre vistas
   var openGroups = {};       // grupos abiertos en el menú lateral
+  var syncedGroup = null;    // grupo de la categoría elegida la última vez
   var root = null;
 
   // ───────── utilidades ─────────
@@ -303,7 +304,13 @@
 
   function syncTree() {
     var current = state.cat ? state.cat.split('/')[0] : null;
-    if (current) openGroups[current] = true;
+    // Al pasar a una categoría de otro grupo, queda abierto solo ese grupo (acordeón). Si la
+    // persona abre otro grupo a mano, se respeta hasta que elija una categoría.
+    if (current && current !== syncedGroup) {
+      Object.keys(openGroups).forEach(function (k) { openGroups[k] = false; });
+      openGroups[current] = true;
+      syncedGroup = current;
+    }
     layout.nav.querySelectorAll('.pz-cat-block').forEach(function (b) {
       var btn = b.firstChild, list = b.lastChild, o = !!openGroups[b.getAttribute('data-g')];
       btn.setAttribute('aria-expanded', String(o)); list.hidden = !o;
