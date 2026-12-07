@@ -479,9 +479,8 @@
       el('h2', { class: 'pz-cat-title', text: title }),
       el('p', { class: 'pz-cat-sub-count', 'aria-live': 'polite', text: data && !loading ? int(data.total) + (data.total === 1 ? ' producto' : ' productos') : '' }),
     ]));
-    box.appendChild(catChips());
-    // El buscador va en la barra superior (public/buscador-nav.js), como en Knasta.
-    box.appendChild(toolbar());
+    // Celular y tablet: una sola fila con «Categoría» y «Filtros» (cada uno abre una hoja).
+    box.appendChild(mobileBar(found));
     var chips = activeChips();
     if (chips) box.appendChild(chips);
     if (error) { box.appendChild(errorBox(error, function () { loadList(false); })); return box; }
@@ -527,6 +526,51 @@
       ]));
     }
     return box;
+  }
+
+  function filterCount() {
+    return (state.vista === 'bajaron' || state.dmin ? 1 : 0) + state.tiendas.length + state.marcas.length + (state.pmin != null || state.pmax != null ? 1 : 0);
+  }
+  function mobileBar(found) {
+    var n = filterCount();
+    var chev = el('span', { class: 'pz-mb-chev', 'aria-hidden': 'true' });
+    return el('div', { class: 'pz-mb' }, [
+      el('button', { type: 'button', class: 'pz-mb-btn pz-mb-cat', 'aria-haspopup': 'dialog', onclick: openCategories }, [
+        el('span', { class: 'pz-mb-label', text: 'Categoría' }), el('span', { class: 'pz-mb-value', text: found.sub.nombre }), chev,
+      ]),
+      el('button', { type: 'button', class: 'pz-mb-btn pz-cat-filter-btn', 'aria-haspopup': 'dialog', onclick: openFilters }, [
+        el('span', { class: 'pz-mb-label', text: 'Filtros' }),
+        el('span', { class: 'pz-mb-value', text: n ? n + (n === 1 ? ' activo' : ' activos') : 'Ninguno' }),
+        n ? el('span', { class: 'pz-cat-badge', text: String(n) }) : el('span', { class: 'pz-mb-icon', 'aria-hidden': 'true' }),
+      ]),
+    ]);
+  }
+  // Hoja con todas las categorías, agrupadas; la actual marcada.
+  function openCategories() {
+    var dlg = el('dialog', { class: 'pz-cat-dialog', 'aria-labelledby': 'pz-cat-dlg-c' });
+    var groups = tree.map(function (g) {
+      var subs = g.sub.filter(function (s) { return subCount(s) > 0; });
+      return el('section', { class: 'pz-cs-group' }, [
+        el('h3', { class: 'pz-cs-title', text: g.nombre }),
+        el('ul', { class: 'pz-cs-list' }, subs.map(function (s) {
+          var key = g.slug + '/' + s.slug;
+          var cur = key === state.cat;
+          return el('li', {}, [el('button', { type: 'button', class: 'pz-cs-item', 'aria-current': cur ? 'true' : null, onclick: function () { dlg.close(); if (!cur) go({ cat: key }); }, ontouchstart: function () { prefetch(key); } }, [
+            el('span', { class: 'pz-cs-name', text: s.nombre }), el('span', { class: 'pz-cat-count', text: int(subCount(s)) }),
+          ])]);
+        })),
+      ]);
+    });
+    dlg.appendChild(el('div', { class: 'pz-f-form' }, [
+      el('div', { class: 'pz-f-head' }, [el('h2', { id: 'pz-cat-dlg-c', text: 'Categorías' }), el('button', { type: 'button', class: 'pz-f-close', 'aria-label': 'Cerrar', onclick: function () { dlg.close(); } })]),
+      el('div', { class: 'pz-f-body' }, groups),
+    ]));
+    dlg.addEventListener('close', function () { dlg.remove(); var b = root && root.querySelector('.pz-mb-cat'); if (b) b.focus(); });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+    document.body.appendChild(dlg);
+    dlg.showModal();
+    var curBtn = dlg.querySelector('[aria-current="true"]');
+    if (curBtn) curBtn.scrollIntoView({ block: 'center' });
   }
 
   function toolbar() {
@@ -616,6 +660,16 @@
     if (!data) return;
     var tiendas = state.tiendas.slice();
     var marcas = state.marcas.slice();
+    var offer = { vista: state.vista, dmin: state.dmin };
+    var offerOpts = DESCUENTOS.map(function (d) { return { v: 'descuento', d: d, label: d ? d + ' % o más' : 'Todos' }; }).concat([{ v: 'bajaron', d: 0, label: 'Bajaron de precio', drop: true }]);
+    var offerBox = el('div', { class: 'pz-sf-pills', role: 'radiogroup', 'aria-label': 'Descuento' });
+    var paintOffer = function () {
+      Array.prototype.forEach.call(offerBox.children, function (b, i) { var o = offerOpts[i]; b.setAttribute('aria-checked', String(offer.vista === o.v && (o.v === 'bajaron' || offer.dmin === o.d))); });
+    };
+    offerOpts.forEach(function (o) {
+      offerBox.appendChild(el('button', { type: 'button', role: 'radio', class: 'pz-sf-pill pz-f-pill' + (o.drop ? ' is-drop' : ''), onclick: function () { offer = { vista: o.v, dmin: o.d }; paintOffer(); }, text: o.label }));
+    });
+    paintOffer();
     var dlg = el('dialog', { class: 'pz-cat-dialog', 'aria-labelledby': 'pz-cat-dlg-t' });
     var check = function (list, f, name) {
       var id = 'pz-f-' + name + '-' + f.id.replace(/[^a-z0-9]/gi, '');
@@ -642,13 +696,14 @@
       var b = pmax.value === '' ? null : +pmax.value;
       if (a != null && b != null && a > b) { var t = a; a = b; b = t; }
       dlg.close();
-      go({ tiendas: tiendas, marcas: marcas, pmin: a, pmax: b });
+      go({ vista: offer.vista, dmin: offer.dmin, tiendas: tiendas, marcas: marcas, pmin: a, pmax: b });
     } }, [
       el('div', { class: 'pz-f-head' }, [
         el('h2', { id: 'pz-cat-dlg-t', text: 'Filtros' }),
         el('button', { type: 'button', class: 'pz-f-close', 'aria-label': 'Cerrar', onclick: close }),
       ]),
       el('div', { class: 'pz-f-body' }, [
+        el('fieldset', { class: 'pz-f-set' }, [el('legend', { text: 'Descuento' }), offerBox]),
         el('fieldset', { class: 'pz-f-set' }, [el('legend', { text: 'Precio' }), el('div', { class: 'pz-f-range' }, [
           el('label', { for: 'pz-f-pmin' }, ['Desde (S/)', pmin]), el('label', { for: 'pz-f-pmax' }, ['Hasta (S/)', pmax]),
         ])]),
@@ -656,7 +711,7 @@
         data.facetas.marcas.length ? el('fieldset', { class: 'pz-f-set' }, [el('legend', { text: 'Marca' }), brandSearch, brandList]) : null,
       ]),
       el('div', { class: 'pz-f-foot' }, [
-        el('button', { type: 'button', class: 'pz-cat-btn', onclick: function () { dlg.close(); go({ tiendas: [], marcas: [], pmin: null, pmax: null }); }, text: 'Limpiar' }),
+        el('button', { type: 'button', class: 'pz-cat-btn', onclick: function () { dlg.close(); go({ vista: 'descuento', dmin: 0, tiendas: [], marcas: [], pmin: null, pmax: null }); }, text: 'Limpiar' }),
         el('button', { type: 'submit', class: 'pz-cat-btn is-primary', text: 'Aplicar filtros' }),
       ]),
     ]));
