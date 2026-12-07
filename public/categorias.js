@@ -285,7 +285,7 @@
       var back = layout.wrap.querySelector('[data-k="' + key + '"]');
       if (back) { back.focus({ preventScroll: true }); if (caret != null && back.setSelectionRange) try { back.setSelectionRange(caret, caret); } catch (e) {} }
     }
-    layout.main.querySelectorAll('.pz-cat-sib[aria-current="page"]').forEach(function (cur) {
+    layout.main.querySelectorAll('.pz-cat-sib[aria-current="page"], .pz-cat-disc [aria-pressed="true"]').forEach(function (cur) {
       if (cur.parentNode.scrollWidth > cur.parentNode.clientWidth) cur.parentNode.scrollLeft = cur.offsetLeft - 16;
     });
     if (focusFrom != null) {
