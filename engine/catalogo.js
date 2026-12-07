@@ -287,4 +287,18 @@ async function status() {
   };
 }
 
-module.exports = { crawl, status, setSql, pickOffer, buildQueue, limaParts };
+// Resumen público (solo conteos): cuántos productos vigentes hay por tienda y por categoría.
+async function summary() {
+  const base = await status();
+  if (base.status === 'sin-base-de-datos') return base;
+  const byStore = await sql(`SELECT store, count(*) FROM pz_catalogo WHERE seen_at > now() - interval '36 hours' GROUP BY 1 ORDER BY 2 DESC`);
+  const byCat = await sql(`SELECT cat, count(*), count(*) FILTER (WHERE list_price > price) FROM pz_catalogo WHERE seen_at > now() - interval '36 hours' GROUP BY 1 ORDER BY 2 DESC`);
+  return {
+    ...base,
+    errores: (base.errores || []).length,
+    porTienda: Object.fromEntries(byStore.map((r) => [r[0], Number(r[1])])),
+    porCategoria: byCat.map((r) => ({ cat: r[0], productos: Number(r[1]), conDescuento: Number(r[2]) })),
+  };
+}
+
+module.exports = { crawl, status, summary, setSql, pickOffer, buildQueue, limaParts };
