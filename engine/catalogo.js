@@ -122,16 +122,23 @@ function absoluteUrl(link, host) {
 }
 
 // Un producto VTEX → la oferta más barata con stock entre sus variantes y vendedores.
+// Forma de pago al final del nombre del SKU (Claro: «… P(0c)» = contado, «P(12c)» = cuotas) y
+// campo «Pago»: solo el contado es un precio comparable (igual que engine/sources/vtex.js).
+const PAYMENT_SUFFIX = /\s*[A-Z]\((\d{1,2}c|csi)\)\s*$/i;
 function pickOffer(p, host) {
   let best = null;
   for (const sku of p.items || []) {
+    const payField = Array.isArray(sku.Pago) ? String(sku.Pago[0] || '') : '';
+    if (payField && !/contado/i.test(payField)) continue;
+    const pay = String(sku.nameComplete || '').match(PAYMENT_SUFFIX);
+    if (pay && pay[1].toLowerCase() !== '0c') continue;
     for (const s of sku.sellers || []) {
       const o = s.commertialOffer || {};
       const price = Number(o.Price);
       if (!(price >= PRICE_MIN) || !(Number(o.AvailableQuantity) > 0)) continue;
       if (!best || price < best.price) {
         const list = Number(o.ListPrice);
-        best = { price, list: Number.isFinite(list) && list > price ? list : null, sku };
+        best = { price, list: Number.isFinite(list) && list > price ? list : null, sku, contado: Boolean(pay) };
       }
     }
   }
@@ -140,9 +147,10 @@ function pickOffer(p, host) {
   if (!base) return null;
   const url = new URL(base);
   url.searchParams.set('skuId', String(best.sku.itemId));
+  if (best.contado) url.searchParams.set('cuota', '0');
   return {
     pid: String(p.productId),
-    name: String(best.sku.nameComplete || p.productName || '').trim().slice(0, 300),
+    name: String(best.sku.nameComplete || p.productName || '').replace(PAYMENT_SUFFIX, '').replace(/\s*\+\s*$/, '').trim().slice(0, 300),
     brand: p.brand ? String(p.brand).slice(0, 80) : null,
     image: best.sku.images?.[0]?.imageUrl || null,
     url: url.toString(),
@@ -163,6 +171,63 @@ async function fetchPage(host, task) {
   const total = Number(/\/(\d+)$/.exec(r.headers.get('resources') || '')?.[1]);
   const list = await r.json();
   return { total: Number.isFinite(total) ? total : null, list: Array.isArray(list) ? list : [] };
+}
+
+// ───────────── tiendas Shopify (iShop, Mac Center) ─────────────
+// Shopify publica el catálogo completo en /products.json (250 por página), con el precio de cada
+// variante y el «antes» (compare_at_price). No tiene categorías útiles, así que cada producto se
+// clasifica por su nombre con las reglas «producto»/«excluir» de config/categorias.json.
+const SHOPIFY_PAGE = 250;
+const SHOPIFY_MAX_PAGES = 40;
+const SHOPIFY_CATS = ['tecnologia/celulares', 'tecnologia/tablets', 'tecnologia/smartwatch', 'tecnologia/audifonos',
+  'tecnologia/parlantes', 'computo/laptops', 'computo/computadoras', 'computo/monitores', 'tecnologia/televisores',
+  'tecnologia/consolas', 'tecnologia/camaras', 'computo/impresoras'];
+function shopifyCategory(title, type) {
+  const f = nameFilters();
+  const text = `${title} ${type || ''}`;
+  if (/\b(teclado|mouse|trackpad|keyboard)\b/i.test(title)) return 'computo/teclados-mouse';
+  for (const cat of SHOPIFY_CATS) {
+    const r = f[cat];
+    // «AirPods Pro con estuche de carga»: lo que viene después de «con» es parte del producto.
+    if (r && r.inc && r.inc.test(text) && !(r.exc && r.exc.test(title.replace(/\s(con|with|incluye)\s.*$/i, '')))) return cat;
+  }
+  if (/\b(ssd|disco|memoria|almacenamiento|pendrive|usb flash)\b/i.test(title)) return 'computo/almacenamiento';
+  if (/\b(case|funda|mica|protector|cargador|cable|adaptador|magsafe|power ?bank|bater[ií]a|soporte|estuche|correa|vidrio|templado)\b/i.test(title)) return 'tecnologia/accesorios-celulares';
+  return 'tecnologia/otros';
+}
+function shopifyRows(p, host) {
+  const rows = [];
+  const cat = shopifyCategory(p.title || '', p.product_type);
+  for (const v of (p.variants || []).slice(0, 12)) {
+    const price = Number(v.price);
+    if (v.available === false || !(price >= PRICE_MIN)) continue;
+    const list = Number(v.compare_at_price);
+    const variant = v.title && v.title !== 'Default Title' ? v.title : '';
+    const img = (v.featured_image && v.featured_image.src) || (p.images && p.images[0] && p.images[0].src) || null;
+    rows.push({
+      pid: `${p.id}:${v.id}`, cat,
+      name: [p.title, variant].filter(Boolean).join(' - ').trim().slice(0, 300),
+      brand: p.vendor ? String(p.vendor).slice(0, 80) : null,
+      image: img && img.startsWith('//') ? `https:${img}` : img,
+      url: `https://${host}/products/${p.handle}?variant=${v.id}`,
+      price: Math.round(price * 100) / 100,
+      list_price: Number.isFinite(list) && list > price ? Math.round(list * 100) / 100 : null,
+    });
+  }
+  return rows;
+}
+async function runShopifyTask(task, day, stats) {
+  const r = await politeFetch(`https://${task.host}/products.json?limit=${SHOPIFY_PAGE}&page=${task.page}`, { timeoutMs: 25000, retries: 2 });
+  if (!r.ok) throw Object.assign(new Error(`HTTP ${r.status}`), { status: r.status });
+  const data = await r.json();
+  const list = Array.isArray(data && data.products) ? data.products : null;
+  if (!list) throw Object.assign(new Error('respuesta inesperada'), { status: 403 });
+  const rows = [];
+  for (const p of list) for (const o of shopifyRows(p, task.host)) rows.push({ store: task.store, ...o });
+  stats.products += rows.length;
+  stats.changes += await saveProducts(rows, day);
+  stats.pages++;
+  return list.length === SHOPIFY_PAGE && task.page < SHOPIFY_MAX_PAGES ? [{ ...task, page: task.page + 1 }] : [];
 }
 
 // Filtros por nombre de config/categorias.json ('producto' / 'excluir'), por categoría.
@@ -194,11 +259,16 @@ function buildQueue(mapa) {
       queue.push({ store, host: t.host, cat: c.cat, fq: c.fq, lo: PRICE_MIN, hi: PRICE_MAX, from: 0 });
     }
   }
+  const sources = require(path.join(__dirname, '..', 'config', 'sources.json'));
+  for (const s of sources.shopify || []) {
+    if (!s.off) queue.push({ kind: 'shopify', store: s.id, host: s.host, cat: '*', page: 1 });
+  }
   return queue;
 }
 
 // Procesa una tarea (una página). Devuelve tareas nuevas a encolar.
 async function runTask(task, day, stats) {
+  if (task.kind === 'shopify') return runShopifyTask(task, day, stats);
   const page = await fetchPage(task.host, task);
   // Más de 2500 productos en el rango: se divide en dos mitades de precio.
   if (task.from === 0 && page.total != null && page.total > SPLIT_OVER && task.hi - task.lo > 1) {
@@ -287,7 +357,7 @@ async function crawl({ budgetMs = 240000, now = new Date(), force = false, log =
       } catch (e) {
         state.stats.errors++;
         task.tries = (task.tries || 0) + 1;
-        state.lastErrors = [`${store} ${task.cat} ${task.from}: ${String(e.message || e).slice(0, 120)}`, ...state.lastErrors].slice(0, 10);
+        state.lastErrors = [`${store} ${task.cat} ${task.page ? 'p' + task.page : task.from}: ${String(e.message || e).slice(0, 120)}`, ...state.lastErrors].slice(0, 10);
         if (task.tries < 3) state.queue.push(task);
         if (e.status === 429) await new Promise((r) => setTimeout(r, 5000));
       }
@@ -333,7 +403,7 @@ async function summary() {
   };
 }
 
-module.exports = { crawl, status, summary, setSql, pickOffer, buildQueue, limaParts };
+module.exports = { crawl, status, summary, setSql, pickOffer, buildQueue, limaParts, shopifyCategory, shopifyRows };
 
 // ───────────── Lectura para las páginas de categoría ─────────────
 const VIGENTE = "seen_at > now() - interval '36 hours'";

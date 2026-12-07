@@ -102,9 +102,8 @@ async function countProducts(host, fq) {
 }
 
 (async () => {
-  // Claro vende sobre todo con plan o en cuotas: su precio de contado lo resuelve el buscador
-  // (engine/sources/vtex.js), así que no se recorre su catálogo.
-  const NO_CATALOGO = new Set(['claro', 'topitop', 'estilos']);
+  // Topitop es solo ropa: no encaja en ningún grupo. (Claro se recorre al contado: ver pickOffer.)
+  const NO_CATALOGO = new Set(['topitop']);
   const stores = (SOURCES.vtex || []).filter((s) => !s.off && !NO_CATALOGO.has(s.id));
   const result = { _info: 'Generado por scripts/mapear-categorias.js. Para corregir, edita config/categorias.json (o agrega a "manual") y vuelve a generarlo.', generado: new Date().toISOString(), tiendas: {} };
   const prev = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : {};
