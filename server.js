@@ -105,6 +105,15 @@ async function proxy(req, res, url) {
 
 let lastProbe = null;
 
+// Tareas programadas de Vercel: llegan con «Authorization: Bearer CRON_SECRET». En local, sin
+// CRON_SECRET, se aceptan solo desde la misma máquina.
+function cronAuthorized(req) {
+  const secret = process.env.CRON_SECRET || '';
+  const given = String(req.headers.authorization || '');
+  if (!secret) return isLocal(req);
+  return given.length === secret.length + 7 && crypto.timingSafeEqual(Buffer.from(given), Buffer.from('Bearer ' + secret));
+}
+
 // ---------- API ----------
 async function api(req, res, u) {
   const p = u.pathname;
@@ -116,18 +125,20 @@ async function api(req, res, u) {
     const qs = [...new Set(u.searchParams.getAll('q').map((q) => q.slice(0, 60).trim()).filter(Boolean))].slice(0, 12);
     if (!qs.length) return send(res, 400, { error: 'Faltan productos.' });
     const { search } = getEngine().search;
-    const pick = (r) => ({ kind: r.kind, tier: r.tier, priceVerified: true, price: r.price, storeId: r.storeId, store: r.store, imageUrl: r.imageUrl || null });
-    const items = await Promise.all(qs.map(async (q) => {
-      try {
-        const d = await Promise.race([search(q), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 20000))]);
-        const results = (d.results || []).filter((r) => r.kind === 'product' && r.tier === 'exact' && r.priceVerified && r.price > 0).map(pick);
-        return { q, results };
-      } catch { return { q, results: null }; }
-    }));
-    const complete = items.every((i) => i.results);
-    return send(res, 200, { items, generated: new Date().toISOString() }, {
-      'Cache-Control': complete ? 'public, max-age=60, s-maxage=900, stale-while-revalidate=86400' : 'public, max-age=30, s-maxage=60',
+    const data = await require('./engine/portada').get(qs, search);
+    const complete = data.items.every((i) => i.results);
+    return send(res, 200, { items: data.items, generated: data.generated }, {
+      'Cache-Control': complete ? 'public, max-age=60, s-maxage=600, stale-while-revalidate=86400' : 'public, max-age=30, s-maxage=60',
     });
+  }
+
+  // Tarea programada (cada hora): recalcula «Dónde se ahorra más hoy» y la guarda en la base.
+  if (p === '/api/cron/portada') {
+    if (!cronAuthorized(req)) return send(res, 401, { error: 'No autorizado' });
+    const { search } = getEngine().search;
+    const r = await require('./engine/portada').refresh(search);
+    console.log('[portada]', JSON.stringify(r));
+    return send(res, 200, r, { 'Cache-Control': 'no-store' });
   }
 
   if (p === '/api/search') {
@@ -222,12 +233,7 @@ async function api(req, res, u) {
   // de Vercel (vercel.json → schedules) con «Authorization: Bearer CRON_SECRET»; cada llamada
   // trabaja unos minutos y deja el resto para la siguiente. ?estado=1 solo informa el avance.
   if (p === '/api/cron/catalogo') {
-    const secret = process.env.CRON_SECRET || '';
-    const given = String(req.headers.authorization || '');
-    const ok = secret
-      ? given.length === secret.length + 7 && crypto.timingSafeEqual(Buffer.from(given), Buffer.from('Bearer ' + secret))
-      : isLocal(req);
-    if (!ok) return send(res, 401, { error: 'No autorizado' });
+    if (!cronAuthorized(req)) return send(res, 401, { error: 'No autorizado' });
     const catalogo = require('./engine/catalogo');
     try {
       if (u.searchParams.get('estado')) return send(res, 200, await catalogo.status(), { 'Cache-Control': 'no-store' });
