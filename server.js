@@ -136,7 +136,7 @@ async function api(req, res, u) {
   if (p === '/api/categorias') {
     try {
       const arbol = await require('./engine/catalogo').categoryTree();
-      return send(res, 200, { arbol }, { 'Cache-Control': 'public, max-age=300, s-maxage=900, stale-while-revalidate=86400' });
+      return send(res, 200, { arbol }, { 'Cache-Control': 'public, max-age=300, s-maxage=1800, stale-while-revalidate=86400' });
     } catch (e) { return send(res, 500, { error: String(e.message || e).slice(0, 160) }); }
   }
   if (p === '/api/categoria') {
@@ -169,6 +169,8 @@ async function api(req, res, u) {
     if (!cronAuthorized(req)) return send(res, 401, { error: 'No autorizado' });
     const { search } = getEngine().search;
     const r = await require('./engine/portada').refresh(search);
+    // De paso, el árbol de Categorías (los productos dejan de contar tras 36 h sin verse).
+    try { await require('./engine/catalogo').refreshTree(); } catch (e) { console.error('[portada] árbol', e); }
     console.log('[portada]', JSON.stringify(r));
     return send(res, 200, r, { 'Cache-Control': 'no-store' });
   }
@@ -271,6 +273,8 @@ async function api(req, res, u) {
       if (u.searchParams.get('estado')) return send(res, 200, await catalogo.status(), { 'Cache-Control': 'no-store' });
       const budgetMs = Math.min(Number(u.searchParams.get('ms')) || 240000, 270000);
       const r = await catalogo.crawl({ budgetMs, force: u.searchParams.get('forzar') === '1', log: (m) => console.log('[catalogo]', m) });
+      // Árbol de categorías con las cantidades nuevas, listo para /api/categorias.
+      try { await catalogo.refreshTree(); } catch (e) { console.error('[catalogo] árbol', e); }
       console.log('[catalogo]', JSON.stringify(r));
       return send(res, 200, r, { 'Cache-Control': 'no-store' });
     } catch (e) {

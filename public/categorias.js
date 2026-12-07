@@ -98,11 +98,31 @@
   }
 
   // ───────── datos ─────────
+  // Copia del árbol en el navegador (hasta 6 h): al volver, Categorías se muestra al instante
+  // y la versión nueva se pide por detrás.
+  var TREE_LS = 'pz-cat-arbol-v1';
+  try {
+    var saved = JSON.parse(localStorage.getItem(TREE_LS) || 'null');
+    if (saved && Date.now() - saved.t < 6 * 3600 * 1000 && Array.isArray(saved.arbol)) tree = saved.arbol;
+  } catch (e) {}
+  // Desde cualquier página, cuando el navegador está libre, se deja listo el árbol (una respuesta
+  // de pocos KB guardada en la red de Vercel): al abrir Categorías aparece sin esperar.
+  (function () {
+    var c = navigator.connection;
+    if (c && (c.saveData || /2g|3g/.test(c.effectiveType || ''))) return;
+    var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 2500); };
+    setTimeout(function () { idle(function () { if (!tree || !root) loadTree(); }); }, 2000);
+  })();
   function loadTree() {
     if (!treeLoading) {
       treeLoading = fetch('/api/categorias').then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
-        .then(function (d) { tree = d.arbol; render(); })
-        .catch(function () { treeLoading = null; error = 'No se pudieron cargar las categorías.'; render(); });
+        .then(function (d) {
+          try { localStorage.setItem(TREE_LS, JSON.stringify({ t: Date.now(), arbol: d.arbol })); } catch (e) {}
+          var changed = JSON.stringify(d.arbol) !== JSON.stringify(tree);
+          tree = d.arbol;
+          if (changed) { layout = null; render(); }
+        })
+        .catch(function () { treeLoading = null; if (!tree) { error = 'No se pudieron cargar las categorías.'; render(); } });
     }
     return treeLoading;
   }
@@ -550,7 +570,7 @@
     // estaba); si se llegó con un enlace (?cat=… o ?seccion=categorias) solo se ordena la dirección.
     var q = new URLSearchParams(location.search);
     writeUrl(!q.get('cat') && q.get('seccion') !== 'categorias');
-    if (!tree) loadTree();
+    loadTree();   // con copia guardada se dibuja al instante; esto solo la renueva
     if (state.cat) loadList(false); else render();
   }
 

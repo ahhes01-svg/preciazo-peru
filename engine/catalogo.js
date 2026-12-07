@@ -342,7 +342,7 @@ function cardImage(url, proxiedImage) {
 }
 
 // Árbol de Preciazo con la cantidad de productos vigentes de cada subcategoría.
-async function categoryTree() {
+async function computeTree() {
   const tree = require(path.join(__dirname, '..', 'config', 'categorias.json'));
   let counts = {};
   const offers = {};
@@ -470,5 +470,29 @@ async function categoryListing({ cat, orden = 'descuento', dmin = 0, tiendas = [
   };
 }
 
+// El árbol con sus cantidades cuesta ~3 s (recorre todo el catálogo), así que se guarda ya
+// calculado en pz_crawl y se recalcula en las tareas programadas (recorrido y portada).
+// Al pedirlo: se lee la copia (milisegundos); solo si falta o tiene más de 6 h se calcula ahí.
+const TREE_KEY = 'categorias:arbol';
+const TREE_MAX_MS = 6 * 60 * 60 * 1000;
+async function refreshTree() {
+  const arbol = await computeTree();
+  if (connectionString() || sqlImpl !== neonSql) {
+    await sql(`INSERT INTO pz_crawl (key, data, updated_at) VALUES ($1, $2::jsonb, now())
+               ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`, [TREE_KEY, JSON.stringify(arbol)]);
+  }
+  return arbol;
+}
+async function categoryTree() {
+  if (connectionString() || sqlImpl !== neonSql) {
+    try {
+      await ensureSchema();
+      const rows = await sql(`SELECT data::text, extract(epoch from now() - updated_at) * 1000 FROM pz_crawl WHERE key = $1`, [TREE_KEY]);
+      if (rows.length && Number(rows[0][1]) < TREE_MAX_MS) return JSON.parse(rows[0][0]);
+    } catch (e) { /* sin copia: se calcula */ }
+  }
+  return refreshTree();
+}
 module.exports.categoryTree = categoryTree;
+module.exports.refreshTree = refreshTree;
 module.exports.categoryListing = categoryListing;
