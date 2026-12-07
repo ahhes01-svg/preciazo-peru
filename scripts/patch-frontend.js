@@ -182,6 +182,9 @@ const PATCHES = [
   ['logo y nombre enlazan al inicio',
     '(0,G.jsxs)(`div`,{className:`flex min-w-0 items-center gap-2.5`,',
     '(0,G.jsxs)(`a`,{href:`/`,"aria-label":`Preciazo, ir al inicio`,className:`flex min-w-0 items-center gap-2.5`,'],
+  ['tarjeta de resultado sin la línea «Consulta: fecha» (se sobreentiende que es de ahora)',
+    'r&&(0,G.jsxs)(`p`,{className:`text-[10px] leading-4 text-slate-400 sm:text-xs`,children:[`Consulta: `,Mm(r)]}),',
+    ''],
 ];
 
 let applied = 0;
