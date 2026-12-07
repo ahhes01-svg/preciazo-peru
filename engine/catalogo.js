@@ -240,7 +240,15 @@ async function crawl({ budgetMs = 240000, now = new Date(), force = false, log =
   await ensureSchema();
   const { day, hour } = limaParts(now);
   let state = await loadState();
-  if (state && !state.finished && state.owner && state.owner !== owner && state.heartbeat && Date.now() - Date.parse(state.heartbeat) < 10 * 60000) {
+  const beatAge = state && state.heartbeat ? Date.now() - Date.parse(state.heartbeat) : Infinity;
+  // GitHub es el recorrido principal; Vercel es solo respaldo: no entra si GitHub trabajó en
+  // los últimos 30 min (o ya terminó el de hoy). Cada tramo de Vercel dura ~4 min, así que si su
+  // latido tiene más de 5 min, GitHub toma la cola sin esperar más.
+  if (owner === 'vercel' && state && state.owner === 'github' && state.run === day && (state.finished || beatAge < 30 * 60000)) {
+    return { status: 'respaldo-innecesario', run: state.run, pendientes: state.queue.length };
+  }
+  const lockMs = state && state.owner === 'vercel' ? 5 * 60000 : 10 * 60000;
+  if (state && !state.finished && state.owner && state.owner !== owner && beatAge < lockMs) {
     return { status: 'ocupado', por: state.owner, run: state.run, pendientes: state.queue.length };
   }
   const fresh = !state || (state.run !== day && (hour >= START_HOUR || force));

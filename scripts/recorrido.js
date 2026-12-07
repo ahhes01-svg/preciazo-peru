@@ -28,7 +28,7 @@ const t = () => new Date().toISOString().slice(11, 19);
     r = await catalogo.crawl({ budgetMs: Math.min(TRAMO, left - 60000), owner: 'github', force, log: (m) => console.log(t(), m) });
     force = false;
     console.log(t(), JSON.stringify({ estado: r.status, pendientes: r.pendientes, productos: r.stats && r.stats.products, errores: r.errores }));
-    if (r.status === 'ocupado') { await sleep(60000); continue; }
+    if (r.status === 'ocupado') { await sleep(30000); continue; }
     if (r.status !== 'en-curso') break;
   }
   console.log(t(), 'calculando ofertas y categorías…');
