@@ -3,6 +3,7 @@
 (function () {
   'use strict';
   var form = null;
+  var narrow = window.matchMedia('(max-width: 767px)');
 
   function el(tag, attrs, children) {
     var e = document.createElement(tag);
@@ -42,9 +43,14 @@
     if (!bar || !hydrated(header)) return false;
     var show = section() !== 'comparar';
     if (show && !form) form = build();
-    if (show && form && !header.contains(form)) {
-      var logo = bar.querySelector('a[href="/"]');
-      if (logo && logo.nextSibling) bar.insertBefore(form, logo.nextSibling); else bar.appendChild(form);
+    if (show && form) {
+      // Computadora y tablet: dentro de la barra, junto al logo. Celular: fila propia bajo la barra.
+      if (narrow.matches) {
+        if (form.parentNode !== header || form.previousElementSibling !== bar) header.insertBefore(form, bar.nextSibling);
+      } else if (form.parentNode !== bar) {
+        var logo = bar.querySelector('a[href="/"]');
+        if (logo && logo.nextSibling) bar.insertBefore(form, logo.nextSibling); else bar.appendChild(form);
+      }
     }
     if (!show && form && form.parentNode) form.parentNode.removeChild(form);
     document.documentElement.toggleAttribute('data-navq', show);
@@ -56,6 +62,7 @@
       var nav = document.getElementById('main-navigation');
       if (nav) new MutationObserver(sync).observe(nav, { subtree: true, attributes: true, attributeFilter: ['aria-current'] });
       window.addEventListener('popstate', function () { setTimeout(sync, 0); });
+      if (narrow.addEventListener) narrow.addEventListener('change', sync);
       return;
     }
     if (++tries < 300) setTimeout(wait, 50);

@@ -2726,8 +2726,7 @@ html.dark .pz-mq-logo { background: #fff; }
 @media (pointer: fine) { .pz-navq input { font-size: 0.875rem; } }
 /* Celular: no entra en la barra; va en una segunda fila a todo el ancho. */
 @media (max-width: 767px) {
-  header:has(.pz-navq) > div:first-child { flex-wrap: wrap; height: auto; min-height: 68px; row-gap: 0; padding-bottom: 10px; }
-  .pz-navq { order: 10; flex-basis: 100%; max-width: none; margin: 0; }
+  .pz-navq { max-width: none; margin: 0 12px 10px; }
   .pz-navq input { height: 44px; }
   .pz-navq-go { height: 36px; }
 }
