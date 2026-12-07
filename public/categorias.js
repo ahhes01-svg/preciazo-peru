@@ -75,7 +75,7 @@
     return {
       // Siempre hay una subcategoría elegida; sin ninguna en la dirección se abre Celulares.
       cat: /^[a-z0-9-]+\/[a-z0-9-]+$/.test(q.get('cat') || '') ? q.get('cat') : DEFAULT_CAT,
-      vista: q.get('vista') === 'bajaron' ? 'bajaron' : 'descuento',
+      vista: 'descuento',   // «Bajaron de precio» se quitó; la sección es solo de descuentos
       orden: ORDENES.some(function (o) { return o.id === q.get('orden'); }) ? q.get('orden') : 'descuento',
       dmin: DESCUENTOS.indexOf(num('dmin')) >= 0 ? num('dmin') : 0,
       tiendas: list('tiendas'), marcas: list('marcas'),
@@ -116,7 +116,7 @@
   // ───────── datos ─────────
   // Copia del árbol en el navegador (hasta 6 h): al volver, Categorías se muestra al instante
   // y la versión nueva se pide por detrás.
-  var TREE_LS = 'pz-cat-arbol-v1';
+  var TREE_LS = 'pz-cat-arbol-v2';
   try {
     var saved = JSON.parse(localStorage.getItem(TREE_LS) || 'null');
     if (saved && Date.now() - saved.t < 6 * 3600 * 1000 && Array.isArray(saved.arbol)) tree = saved.arbol;
@@ -322,7 +322,8 @@
 
   function sidebar() {
     var nav = el('nav', { class: 'pz-cat-tree', 'aria-label': 'Categorías' });
-    tree.forEach(function (g) {
+    // Grupos sin productos todavía (el recorrido aún no llega) no se muestran.
+    tree.filter(function (g) { return g.sub.some(function (x) { return subCount(x) > 0; }); }).forEach(function (g) {
       var open = !!openGroups[g.slug];
       var id = 'pz-cat-g-' + g.slug;
       var total = g.sub.reduce(function (a, s) { return a + subCount(s); }, 0);
@@ -370,7 +371,6 @@
   // precio» (frente al recorrido anterior). Se usa en la columna lateral y, en celular, sobre la lista.
   function offerOptions(cls, prefix) {
     var opts = DESCUENTOS.map(function (d) { return { k: 'd' + d, label: d ? d + ' % o más' : 'Todos', on: state.vista !== 'bajaron' && state.dmin === d, go: { vista: 'descuento', dmin: d, orden: 'descuento' } }; });
-    opts.push({ k: 'bajaron', label: 'Bajaron de precio', on: state.vista === 'bajaron', go: { vista: 'bajaron', dmin: 0, orden: 'descuento' }, drop: true });
     return opts.map(function (o) {
       return el('button', { type: 'button', class: cls + (o.drop ? ' is-drop' : ''), 'data-k': prefix + o.k, 'aria-pressed': String(o.on), onclick: function () { if (!o.on) go(o.go); }, text: o.label });
     });
@@ -517,7 +517,7 @@
     box.appendChild(grid);
     box.appendChild(el('p', { class: 'pz-cat-note', text: state.vista === 'bajaron'
       ? 'La bajada es frente al precio que vimos en el recorrido anterior de esa tienda (se revisa cada madrugada).'
-      : 'El descuento es el que cada tienda declara frente a su precio «antes». Para ver bajadas que medimos nosotros, usa «Bajaron de precio».' }));
+      : 'El descuento es el que cada tienda declara frente a su precio «antes».' }));
     if (data.items.length < data.total) {
       var next = Math.min(STEP, data.total - data.items.length);
       box.appendChild(el('div', { class: 'pz-mas' }, [
@@ -548,7 +548,7 @@
   // Hoja con todas las categorías, agrupadas; la actual marcada.
   function openCategories() {
     var dlg = el('dialog', { class: 'pz-cat-dialog', 'aria-labelledby': 'pz-cat-dlg-c' });
-    var groups = tree.map(function (g) {
+    var groups = tree.filter(function (g) { return g.sub.some(function (x) { return subCount(x) > 0; }); }).map(function (g) {
       var subs = g.sub.filter(function (s) { return subCount(s) > 0; });
       return el('section', { class: 'pz-cs-group' }, [
         el('h3', { class: 'pz-cs-title', text: g.nombre }),
@@ -667,7 +667,7 @@
     var tiendas = state.tiendas.slice();
     var marcas = state.marcas.slice();
     var offer = { vista: state.vista, dmin: state.dmin };
-    var offerOpts = DESCUENTOS.map(function (d) { return { v: 'descuento', d: d, label: d ? d + ' % o más' : 'Todos' }; }).concat([{ v: 'bajaron', d: 0, label: 'Bajaron de precio', drop: true }]);
+    var offerOpts = DESCUENTOS.map(function (d) { return { v: 'descuento', d: d, label: d ? d + ' % o más' : 'Todos' }; });
     var offerBox = el('div', { class: 'pz-sf-pills', role: 'radiogroup', 'aria-label': 'Descuento' });
     var paintOffer = function () {
       Array.prototype.forEach.call(offerBox.children, function (b, i) { var o = offerOpts[i]; b.setAttribute('aria-checked', String(offer.vista === o.v && (o.v === 'bajaron' || offer.dmin === o.d))); });

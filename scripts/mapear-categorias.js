@@ -56,7 +56,7 @@ for (const c of TREE.categorias) {
   for (const s of c.sub) {
     subs.push({
       key: `${c.slug}/${s.slug}`,
-      match: s.match.map((m) => new RegExp(m)),
+      match: (s.match || []).map((m) => new RegExp(m)),
       not: (s.not || []).map((m) => new RegExp(m)),
       under: s.under ? s.under.map((u) => new RegExp(u)) : null,
     });
@@ -113,8 +113,20 @@ async function countProducts(host, fq) {
 
   for (const s of stores) {
     let tree;
-    try { tree = await loadTree(s.host); } catch (e) { console.error('✗', s.id, e.message); continue; }
-    let rows = mapTree(tree);
+    let rows;
+    try { tree = await loadTree(s.host); } catch (e) { console.error('✗', s.id, e.message); }
+    if (tree) rows = mapTree(tree);
+    else {
+      // Sin árbol (la tienda no respondió): se conserva la correspondencia anterior, pasando las
+      // subcategorías fusionadas a su nueva clave (alias) y quitando las que ya no existen.
+      const alias = {};
+      const keys = new Set(subs.map((x) => x.key));
+      for (const c of TREE.categorias) for (const x of c.sub) for (const a of x.alias || []) alias[`${c.slug}/${a}`] = `${c.slug}/${x.slug}`;
+      rows = ((prev.tiendas || {})[s.id] || { categorias: [] }).categorias
+        .map((r) => ({ ...r, cat: alias[r.cat] || r.cat }))
+        .filter((r) => keys.has(r.cat));
+      console.error('  ', s.id, 'conserva', rows.length, 'categorías de la versión anterior');
+    }
     const quitar = new Set((result.manual.quitar[s.id] || []).map(String));
     rows = rows.filter((r) => !quitar.has(String(r.id)));
     for (const extra of result.manual.agregar[s.id] || []) rows.push(extra);

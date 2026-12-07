@@ -166,6 +166,13 @@ async function fetchPage(host, task) {
 
 // Filtros por nombre de config/categorias.json ('producto' / 'excluir'), por categoría.
 let filters = null;
+// «grupo/otros» si el grupo tiene esa subcategoría.
+function otrosOf(cat) {
+  const tree = require(path.join(__dirname, '..', 'config', 'categorias.json'));
+  const g = String(cat).split('/')[0];
+  const grp = tree.categorias.find((x) => x.slug === g);
+  return grp && grp.sub.some((x) => x.slug === 'otros') && cat !== `${g}/otros` ? `${g}/otros` : null;
+}
 function nameFilters() {
   if (!filters) {
     filters = {};
@@ -204,9 +211,15 @@ async function runTask(task, day, stats) {
   for (const p of page.list) {
     const o = pickOffer(p, task.host);
     if (!o || seen.has(o.pid)) continue;
-    if (filter && ((filter.inc && !filter.inc.test(o.name)) || (filter.exc && filter.exc.test(o.name)))) continue;
+    let cat = task.cat;
+    // Lo que no encaja en su subcategoría (fundas en Celulares, repuestos…) va a «Otros» del grupo.
+    if (filter && ((filter.inc && !filter.inc.test(o.name)) || (filter.exc && filter.exc.test(o.name)))) {
+      const otros = otrosOf(task.cat);
+      if (!otros) continue;
+      cat = otros;
+    }
     seen.add(o.pid);
-    rows.push({ store: task.store, cat: task.cat, ...o });
+    rows.push({ store: task.store, cat, ...o });
   }
   stats.products += rows.length;
   stats.changes += await saveProducts(rows, day);
@@ -327,7 +340,8 @@ function nameRules(cat) {
   const sub = tree.categorias.find((x) => x.slug === c)?.sub.find((x) => x.slug === s);
   if (!sub) return { inc: null, exc: null };
   // Exclusión común a las categorías de equipos («Soporte para TV», «Repuesto…», «Accesorios para…»).
-  const g = tree.excluirGlobal && !(tree.excluirGlobal.excepto || []).includes(cat) ? tree.excluirGlobal.regex : null;
+  const eg = tree.excluirGlobal;
+  const g = eg && !(eg.excepto || []).includes(cat) && (!eg.grupos || eg.grupos.includes(c)) ? eg.regex : null;
   const exc = [sub.excluir, g].filter(Boolean).map((r) => `(${r})`).join('|');
   return { inc: sub.producto ? pgRegex(sub.producto) : null, exc: exc ? pgRegex(exc) : null };
 }
@@ -351,25 +365,11 @@ async function computeTree() {
   const offers = {};
   const discounted = {};
   if (connectionString() || sqlImpl !== neonSql) {
-    await ensureSchema();
-    // Un solo recorrido de la tabla: una suma por subcategoría, con sus filtros por nombre.
-    const params = [];
-    const cols = [];
-    for (const c of tree.categorias) for (const s of c.sub) {
-      const key = `${c.slug}/${s.slug}`;
-      const r = nameRules(key);
-      params.push(key);
-      let cond = `cat = $${params.length}`;
-      if (r.inc) { params.push(r.inc); cond += ` AND name ~* $${params.length}`; }
-      if (r.exc) { params.push(r.exc); cond += ` AND NOT name ~* $${params.length}`; }
-      cols.push(`count(DISTINCT lower(name) || '|' || price) FILTER (WHERE ${cond})`);
-      cols.push(`count(DISTINCT lower(name) || '|' || price) FILTER (WHERE ${cond} AND list_price > price)`);
-      // Ofertas fuertes: 30 % o más frente al precio «antes» que declara la tienda.
-      cols.push(`count(DISTINCT lower(name) || '|' || price) FILTER (WHERE ${cond} AND list_price > price AND (list_price - price) / list_price >= 0.3)`);
-    }
-    const row = (await sql(`SELECT ${cols.join(', ')} FROM pz_catalogo WHERE ${VIGENTE}`, params))[0] || [];
-    let i = 0;
-    for (const c of tree.categorias) for (const s of c.sub) { counts[`${c.slug}/${s.slug}`] = Number(row[i++] || 0); discounted[`${c.slug}/${s.slug}`] = Number(row[i++] || 0); offers[`${c.slug}/${s.slug}`] = Number(row[i++] || 0); }
+    // Las cantidades salen de pz_ofertas (ya con subcategoría, «Otros» y sin repetidos): una
+    // consulta rápida en vez de recorrer todo el catálogo con las reglas de cada subcategoría.
+    await ensureOfertas();
+    const rows = await sql(`SELECT sub, count(*) FILTER (WHERE desc_pct > 0), count(*) FILTER (WHERE desc_pct >= 0.3) FROM pz_ofertas GROUP BY sub`);
+    for (const r of rows) { discounted[r[0]] = Number(r[1] || 0); offers[r[0]] = Number(r[2] || 0); counts[r[0]] = discounted[r[0]]; }
   }
   return tree.categorias.map((c) => ({
     slug: c.slug,
@@ -407,13 +407,23 @@ async function refreshOfertas() {
   const tree = require(path.join(__dirname, '..', 'config', 'categorias.json'));
   const params = [];
   const cases = [];
+  const arrLit = (list) => `{${list.map((t) => `"${t}"`).join(',')}}`;
   for (const c of tree.categorias) for (const sc of c.sub) {
     const k = `${c.slug}/${sc.slug}`;
     const r = nameRules(k);
-    params.push(k); let cond = `cat = $${params.length}`;
+    // Subcategorías fusionadas (alias): lo guardado con la clave anterior cuenta en la nueva.
+    params.push(arrLit([k].concat((sc.alias || []).map((a) => `${c.slug}/${a}`)))); let cond = `cat = ANY($${params.length}::text[])`;
     if (r.inc) { params.push(r.inc); cond += ` AND name ~* $${params.length}`; }
     if (r.exc) { params.push(r.exc); cond += ` AND NOT name ~* $${params.length}`; }
-    cases.push(`WHEN ${cond} THEN $${params.indexOf(k) + 1}`);
+    params.push(k);
+    cases.push(`WHEN ${cond} THEN $${params.length}`);
+  }
+  // Lo del grupo que no encaja en ninguna subcategoría va a «Otros».
+  for (const c of tree.categorias) {
+    if (!c.sub.some((x) => x.slug === 'otros')) continue;
+    params.push(c.slug + '/%'); const like = params.length;
+    params.push(`${c.slug}/otros`);
+    cases.push(`WHEN cat LIKE $${like} THEN $${params.length}`);
   }
   const r = await sql(`WITH src AS (
       SELECT CASE ${cases.join(' ')} END AS sub, store, pid, name, brand, image, url, price, list_price, prev_price, changed_at,
@@ -433,7 +443,7 @@ async function refreshOfertas() {
       SELECT sub, store, pid, name, brand, image, url, price, list_price, prev_price, changed_at, otras, desc_pct, drop_pct FROM grp WHERE rn = 1
       RETURNING 1
     ) SELECT count(*) FROM ins`, params);
-  await sql(`INSERT INTO pz_crawl (key, data, updated_at) VALUES ('ofertas:listas', $1::jsonb, now())
+  await sql(`INSERT INTO pz_crawl (key, data, updated_at) VALUES ('ofertas:listas:v2', $1::jsonb, now())
              ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`, [JSON.stringify({ n: Number(r[0][0]) })]);
   return Number(r[0][0]);
 }
@@ -442,7 +452,7 @@ async function ofertasReady() {
   // Si la tabla nunca se armó (o tiene más de 6 h), se arma ahora (unos segundos, una vez).
   if (Date.now() - ofertasChecked < 60000) return;
   await ensureOfertas();
-  const rows = await sql(`SELECT extract(epoch from now() - updated_at) * 1000 FROM pz_crawl WHERE key = 'ofertas:listas'`);
+  const rows = await sql(`SELECT extract(epoch from now() - updated_at) * 1000 FROM pz_crawl WHERE key = 'ofertas:listas:v2'`);
   if (!rows.length || Number(rows[0][0]) > TREE_MAX_MS) await refreshOfertas();
   ofertasChecked = Date.now();
 }
@@ -554,7 +564,7 @@ async function categoryListing({ cat = '', vista = 'descuento', orden = 'descuen
 // El árbol con sus cantidades cuesta ~3 s (recorre todo el catálogo), así que se guarda ya
 // calculado en pz_crawl y se recalcula en las tareas programadas (recorrido y portada).
 // Al pedirlo: se lee la copia (milisegundos); solo si falta o tiene más de 6 h se calcula ahí.
-const TREE_KEY = 'categorias:arbol:v2';
+const TREE_KEY = 'categorias:arbol:v3';
 const TREE_MAX_MS = 6 * 60 * 60 * 1000;
 async function refreshTree() {
   try { await refreshOfertas(); } catch (e) { console.error('[ofertas]', e); }
