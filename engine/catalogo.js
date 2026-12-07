@@ -379,6 +379,11 @@ async function categoryListing({ cat, orden = 'descuento', dmin = 0, tiendas = [
   const DESC = 'CASE WHEN list_price > price THEN (list_price - price) / list_price ELSE 0 END';
   const rules = nameRules(cat);
   const words = String(q || '').toLowerCase().split(/\s+/).map((w) => w.replace(/["\\{},]/g, '')).filter((w) => w.length >= 2).slice(0, 6);
+  const wordPatterns = (list) => `{${list.map((w) => {
+    const e = w.replace(/[.*+?^$()[\]|]/g, '\\$&');
+    const p = '\\m' + e + (/[0-9]$/.test(w) ? '(?![0-9])' : '');
+    return `"${p.replace(/\\/g, '\\\\')}"`;
+  }).join(',')}}`;
   const arr = (list, lower) => `{${list.map((t) => `"${(lower ? t.toLowerCase() : t).replace(/["\\{},]/g, '')}"`).join(',')}}`;
   // Cada filtro: texto SQL con «?» y su valor. build() arma WHERE y parámetros para cada consulta
   // (cada una usa solo los filtros que le tocan, así los números $1, $2… siempre coinciden).
@@ -393,7 +398,9 @@ async function categoryListing({ cat, orden = 'descuento', dmin = 0, tiendas = [
     inc: rules.inc ? ['name ~* ?', rules.inc] : null,
     exc: rules.exc ? ['NOT name ~* ?', rules.exc] : null,
     // Buscar dentro de la categoría: cada palabra debe aparecer en el nombre o la marca.
-    q: words.length ? ["(name || ' ' || coalesce(brand, '')) ILIKE ALL(?::text[])", arr(words.map((w) => `%${w.replace(/[%_\\]/g, '')}%`))] : null,
+    // Cada palabra debe empezar una palabra del nombre o la marca, y los números deben ser el número
+    // completo: «17» encuentra «iPhone 17» y «17"», no «CEL000017», «A17» ni «170».
+    q: words.length ? ["(name || ' ' || coalesce(brand, '')) ~* ALL(?::text[])", wordPatterns(words)] : null,
   };
   const build = (keys) => {
     const params = [];
