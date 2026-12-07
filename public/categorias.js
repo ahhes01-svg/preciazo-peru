@@ -245,6 +245,8 @@
       var back = layout.main.querySelector('[data-k="' + key + '"]');
       if (back) { back.focus({ preventScroll: true }); if (caret != null && back.setSelectionRange) try { back.setSelectionRange(caret, caret); } catch (e) {} }
     }
+    var cur = layout.main.querySelector('.pz-cat-sib[aria-current="page"]');
+    if (cur && cur.parentNode.scrollWidth > cur.parentNode.clientWidth) cur.parentNode.scrollLeft = cur.offsetLeft - 16;
     if (focusFrom != null) {
       var cards = root.querySelectorAll('.pz-cp');
       var first = cards[focusFrom] && cards[focusFrom].querySelector('a');
@@ -294,6 +296,8 @@
 
   function overview() {
     var box = el('div', { class: 'pz-cat-over' });
+    // Leyenda única para la píldora verde de cada recuadro.
+    box.appendChild(el('p', { class: 'pz-cat-legend', 'aria-hidden': 'true' }, [el('span', { class: 'pz-ct-deals' }, ['Ofertas']), 'productos con 30 % o más de descuento según la tienda']));
     tree.forEach(function (g) {
       var subs = g.sub.filter(function (s) { return s.productos > 0; });
       if (!subs.length) return;
@@ -312,7 +316,7 @@
               el('span', { class: 'pz-ct-n', text: int(s.productos) + ' productos' }),
             ]),
             // Cuántas ofertas fuertes hay: el dato que diferencia una categoría de otra.
-            s.ofertas ? el('span', { class: 'pz-ct-deals', title: 'Productos con 30 % o más de descuento' }, [el('strong', { text: int(s.ofertas) }), ' con −30 % o más']) : null,
+            s.ofertas ? el('span', { class: 'pz-ct-deals' }, [el('strong', { text: int(s.ofertas) }), s.ofertas === 1 ? ' oferta' : ' ofertas', el('span', { class: 'pz-sr', text: ' con 30 % o más de descuento' })]) : null,
           ])]);
         })),
       ]));

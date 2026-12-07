@@ -2388,7 +2388,8 @@ html.dark .pz-sospechoso { background: rgba(255, 159, 10, 0.16); color: #ffb340;
 
 /* ───────── Sección «Categorías» (public/categorias.js) ───────── */
 .pz-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.pz-catl { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start; }
+.pz-catl { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+.pz-cat-main { min-width: 0; }
 @media (min-width: 1024px) { .pz-catl { grid-template-columns: 232px minmax(0, 1fr); } }
 
 /* Árbol (como el menú de categorías de Knasta): grupos que se abren y cierran. */
@@ -2691,3 +2692,14 @@ html.dark .pz-mq-logo { background: #fff; }
 
 /* Tarjeta de producto: ahorro en soles bajo el precio. */
 .pz-cp-save { margin: 2px 0 0; color: var(--ap-green); font-size: 0.8125rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+
+/* Vista general: columnas según el ancho disponible (el menú lateral ocupa 232 px). */
+.pz-cat-over .pz-cat-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 720px) { .pz-cat-over .pz-cat-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .pz-cat-over .pz-cat-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { .pz-cat-over .pz-cat-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1680px) { .pz-cat-over .pz-cat-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.pz-ct-name { overflow-wrap: anywhere; }
+.pz-ct-deals { white-space: nowrap; }
+.pz-cat-legend { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; color: var(--ap-ink-2); font-size: 0.8125rem; }
+.pz-cat-legend .pz-ct-deals { grid-column: auto; }
