@@ -276,7 +276,7 @@
     var key = act && layout.wrap.contains(act) && act !== document.body ? act.getAttribute('data-k') : null;
     var caret = key && act.selectionStart != null ? act.selectionStart : null;
     layout.main.replaceChildren(listing(found));
-    layout.filters.replaceChildren(sideFilters());
+    layout.filters.replaceChildren.apply(layout.filters, sideFilters());
     placeThumb();
     if (key) {
       var back = layout.wrap.querySelector('[data-k="' + key + '"]');
