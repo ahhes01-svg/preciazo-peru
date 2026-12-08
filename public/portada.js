@@ -117,14 +117,14 @@
   // Con la sesión iniciada, el texto bajo «Encuentra tu preciazo.» se cambia por un mensaje sobre
   // Preciazo que nombra a la persona. Se elige uno al azar en cada visita, sin repetir el anterior.
   var GREETINGS = [
-    'Hola, {n}. Cada noche revisamos los precios de las tiendas del Perú para que tú no tengas que hacerlo.',
-    '{n}, el mismo producto puede costar cientos de soles menos en otra tienda. Búscalo aquí antes de comprar.',
-    'Qué bueno verte, {n}. En Descuentos está lo que hoy cuesta menos en las tiendas del Perú.',
-    '{n}, monitorea lo que quieres comprar y te avisamos cuando baje de precio.',
-    'Hola, {n}. Un «precio antes» no siempre es real: por eso comparamos tienda por tienda.',
-    '{n}, ¿qué vas a comprar hoy? Lo buscamos en todas las tiendas y te decimos dónde está más barato.',
-    'Hola de nuevo, {n}. Tus productos monitoreados siguen vigilados aunque no estés.',
-    '{n}, antes del próximo Cyber monitorea lo que quieres: así sabrás si la oferta es de verdad.',
+    '¡Hola, {n}! ¿Qué se te antoja hoy? Vamos por tu preciazo.',
+    '¡Qué gusto verte, {n}! Hoy pinta para ser un buen día de ahorro.',
+    '{n}, tu billetera ya te está dando las gracias. ¿Qué buscamos?',
+    '¡De vuelta por aquí, {n}! Tú dinos qué quieres y nosotros buscamos el mejor precio.',
+    '¡Hola, {n}! Ese gustito que tienes en mente quizá está más barato de lo que crees.',
+    '{n}, ¿regalo, antojo o necesidad? Para todo hay un preciazo.',
+    '¡Hey, {n}! Ahorrar se siente bonito. ¿Empezamos?',
+    '{n}, comprar bien también es un arte, y hoy vienes con ventaja.',
   ];
   var greetingText = null;
   function firstName(user) {
