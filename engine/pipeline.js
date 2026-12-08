@@ -96,7 +96,26 @@ function processItem(raw, intent) {
     // marca desconocida ("PW Lumina MagSafe iPhone 14 Pro Max", marca Patchworks): es un accesorio
     // que menciona el equipo, no un equipo alternativo.
     const otherMaker = otherMakerFor(intent, item, tokens);
-    if (otherMaker) {
+    const consoleQ = consoleQuery(intent);
+    // Lo que ni siquiera nombra una consola («Redmi Note 17 Pro Max 5G») no tiene que ver.
+    if (consoleQ && !CONSOLE_FAMILY.test(tokens.join(' '))) return null;
+    if (consoleQ && !isConsoleTitle(tokens)) {
+      // Se busca la consola («ps5», «xbox series x»): juegos, mandos, cargadores, audífonos y demás
+      // que la mencionan van con los accesorios, no entre las consolas. Para verlos se busca el
+      // juego o el accesorio por su nombre («god of war ps5», «mando ps5»).
+      kind = 'accessory';
+      compatibility = tier === 'exact' ? 'confirmed' : 'unconfirmed';
+      tier = tier === 'exact' ? 'exact' : 'variant';
+      matchScore = tier === 'exact' ? 0.9 : 0.45;
+      reasons = [];
+      unknownSpecs = [];
+    } else if (consoleQ && tier === 'alternative' && editionOnly(reasons, consoleQ)) {
+      // «PS5 Slim», «PS5 Digital», «PS5 Standard» son ediciones de la misma consola: compiten por
+      // precio con la búsqueda «ps5». La «PS5 Pro» sí es otro modelo (sigue como alternativa).
+      tier = 'exact';
+      matchScore = 1;
+      reasons = [];
+    } else if (otherMaker) {
       // Se decide por el modelo que menciona el título, no por el nivel que dio la marca.
       // Accesorio para otro modelo (funda de iPhone 14 buscando iPhone 15): no sirve, se descarta.
       const m = findModelMention(shape.main, { ...target, brands: [] });
@@ -197,6 +216,38 @@ function conditionFrom(title) {
   if (/\b(reacondicionad[oa]s?|refurbished|refurbish|renovad[oa] por|certified pre owned|open box|caja abierta|reempacad[oa]s?|repackaged|exhibicion|grade [abc]|grado [abc]|grade a plus|grado a plus|like new)\b/.test(t)) return 'refurbished';
   if (/\b(usad[oa]s?|seminuev[oa]s?|semi nuev[oa]s?|segunda mano|pre owned)\b/.test(t)) return 'used';
   return 'new';
+}
+
+// ───────── consolas ─────────
+// Palabras con las que se nombra una consola; una búsqueda hecha solo de estas («ps5», «consola
+// playstation 5 slim», «xbox series x 1tb») busca la consola. Si trae algo más («god of war ps5»,
+// «mando ps5») busca otra cosa y se trata como siempre.
+const CONSOLE_FAMILY = /\b(ps [45]|playstation( [45])?|play station( [45])?|xbox( (series|one))?|nintendo|switch)\b/;
+const CONSOLE_WORDS = new Set(['consola', 'consolas', 'console', 'videoconsola', 'ps', 'playstation', 'play', 'station', 'sony',
+  'xbox', 'series', 'x', 's', 'one', 'microsoft', 'nintendo', 'switch', 'lite', 'oled', '2', '4', '5',
+  'slim', 'digital', 'pro', 'standard', 'estandar', 'edicion', 'lectora', 'lector', 'disco', 'discos', 'de', 'con', 'la', 'el', 'nueva', 'nuevo']);
+const EDITION_WORDS = new Set(['slim', 'digital', 'standard', 'estandar', 'oled', 'lite']);
+function consoleQuery(intent) {
+  const q = normalizeText(intent.query);
+  if (!q.length || !CONSOLE_FAMILY.test(q.join(' '))) return null;
+  if (!q.every((t) => CONSOLE_WORDS.has(t) || /^\d+(gb|tb)$/.test(t))) return null;
+  return { mods: q.filter((t) => EDITION_WORDS.has(t) || t === 'pro') };
+}
+// El título es la consola: lo dice («Consola …», «… Console») sin ser algo «para» la consola, o trae
+// su almacenamiento (825GB, 1TB) sin ser un disco, una memoria o un juego.
+function isConsoleTitle(tokens) {
+  const t = tokens.join(' ');
+  const forIt = /\b(para|compatible|compatibles|soporte|base|funda|estuche|skin|cargador|estacion)\b.*\bconsol(a|as|e)\b/.test(t);
+  if (/\b(video)?consol(a|e)\b/.test(t) && !forIt) return true;
+  return /\b\d+(gb|tb)\b/.test(t) && !/\b(juegos?|videojuegos?|mandos?|control|controles|dualsense|ssd|disco duro|memoria|tarjeta|microsd|audifonos?|headset|cargador)\b/.test(t);
+}
+// La diferencia con lo buscado es solo la edición (slim, digital, standard…), no el modelo (pro).
+function editionOnly(reasons, consoleQ) {
+  const r = (reasons || []).join(' ');
+  const m = /Otro modelo: (.+)$/.exec(r);
+  if (!m) return false;
+  const mods = normalizeText(m[1].replace(/^sin “|”$/g, ''));
+  return mods.length > 0 && mods.every((x) => EDITION_WORDS.has(x)) && !consoleQ.mods.length;
 }
 
 function otherMakerFor(intent, item, tokens) {
