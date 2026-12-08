@@ -269,7 +269,8 @@ section.bg-\[var\(--brand-navy\)\] p {
   letter-spacing: 0;
 }
 /* Subtítulo: el párrafo que sigue al titular. */
-section.bg-\[var\(--brand-navy\)\] h1 + p {
+section.bg-\[var\(--brand-navy\)\] h1 + p,
+section.bg-\[var\(--brand-navy\)\] p.pz-saludo {
   margin-inline: auto;
   max-width: 46ch;
   font-size: clamp(1.0625rem, 1.6vw, 1.3125rem);
@@ -609,7 +610,8 @@ section.bg-\[var\(--brand-navy\)\] h1 {
   line-height: 1.04 !important;
   letter-spacing: -0.04em !important;
 }
-section.bg-\[var\(--brand-navy\)\] h1 + p {
+section.bg-\[var\(--brand-navy\)\] h1 + p,
+section.bg-\[var\(--brand-navy\)\] p.pz-saludo {
   margin-top: 18px !important;
   max-width: 50ch !important;
   text-wrap: balance;
@@ -1231,7 +1233,8 @@ html.dark .pz-cat-icon {
 
 /* Celular */
 @media (max-width: 639px) {
-  section.bg-\[var\(--brand-navy\)\] h1 + p {
+  section.bg-\[var\(--brand-navy\)\] h1 + p,
+  section.bg-\[var\(--brand-navy\)\] p.pz-saludo {
     font-size: 1rem !important;
     max-width: 32ch !important;
   }
@@ -2958,3 +2961,10 @@ html.dark .pz-mq-logo { background: #fff; }
   .pz-catl > .pz-cat-side { order: 2; }
   .pz-catl > .pz-cat-main { order: 1; }
 }
+
+/* Saludo con sesión iniciada: reemplaza el texto bajo el título de la portada (public/portada.js). */
+main section p[data-pz-oculto] { display: none !important; }
+.pz-saludo { animation: pz-saludo-in 420ms cubic-bezier(.2, .8, .2, 1) both; text-wrap: balance; }
+html[data-busqueda] .pz-saludo { display: none !important; }
+@keyframes pz-saludo-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .pz-saludo { animation: none; } }

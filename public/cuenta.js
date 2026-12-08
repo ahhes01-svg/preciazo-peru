@@ -247,6 +247,9 @@
     fetch('/api/auth/me', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
       state = { enabled: !!d.enabled, user: d.user || null, loaded: true };
       render();
+      // Otras partes de la página (el saludo de la portada) usan la sesión sin volver a pedirla.
+      window.__pzUsuario = state.user;
+      try { window.dispatchEvent(new CustomEvent('pz:usuario', { detail: state.user })); } catch (e) {}
     }).catch(function () {});
 
     mount();

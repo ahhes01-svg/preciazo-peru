@@ -110,7 +110,57 @@
     var p = document.getElementById('pz-portada');
     var hero = heroSection();
     if (p && hero && hero.parentNode && hero.nextSibling !== p) hero.parentNode.insertBefore(p, hero.nextSibling);
+    placeGreeting(hero);
   }
+
+  // ───────── saludo con sesión iniciada ─────────
+  // Con la sesión iniciada, el texto bajo «Encuentra tu preciazo.» se cambia por un mensaje sobre
+  // Preciazo que nombra a la persona. Se elige uno al azar en cada visita, sin repetir el anterior.
+  var GREETINGS = [
+    '¡Hola, {n}! ¿Qué se te antoja hoy? Vamos por tu preciazo.',
+    '¡Qué gusto verte, {n}! Hoy pinta para ser un buen día de ahorro.',
+    '{n}, tu billetera ya te está dando las gracias. ¿Qué buscamos?',
+    '¡De vuelta por aquí, {n}! Tú dinos qué quieres y nosotros buscamos el mejor precio.',
+    '¡Hola, {n}! Ese gustito que tienes en mente quizá está más barato de lo que crees.',
+    '{n}, ¿regalo, antojo o necesidad? Para todo hay un preciazo.',
+    '¡Hey, {n}! Ahorrar se siente bonito. ¿Empezamos?',
+    '{n}, comprar bien también es un arte, y hoy vienes con ventaja.',
+  ];
+  var greetingText = null;
+  function firstName(user) {
+    var n = String((user && user.name) || '').trim().split(/\s+/)[0];
+    if (!n) n = String((user && user.email) || '').split('@')[0].split(/[._\d-]/)[0];
+    if (!n) return '';
+    return n.charAt(0).toLocaleUpperCase('es-PE') + n.slice(1).toLocaleLowerCase('es-PE');
+  }
+  function pickGreeting(name) {
+    var last = -1;
+    try { last = Number(localStorage.getItem('pz-saludo')); } catch (e) {}
+    var i = Math.floor(Math.random() * GREETINGS.length);
+    if (i === last) i = (i + 1) % GREETINGS.length;
+    try { localStorage.setItem('pz-saludo', String(i)); } catch (e) {}
+    return GREETINGS[i].replace('{n}', name);
+  }
+  function placeGreeting(hero) {
+    var user = window.__pzUsuario;
+    var name = user ? firstName(user) : '';
+    var h1 = hero && hero.querySelector('h1');
+    var sub = h1 && h1.nextElementSibling && h1.nextElementSibling.tagName === 'P' && !h1.nextElementSibling.classList.contains('pz-saludo') ? h1.nextElementSibling : null;
+    var cur = hero && hero.querySelector('.pz-saludo');
+    if (!name || !sub) {
+      if (cur) cur.remove();
+      if (sub) sub.removeAttribute('data-pz-oculto');
+      return;
+    }
+    if (!greetingText) greetingText = pickGreeting(name);
+    // El texto original queda en su lugar (lo maneja React), solo oculto.
+    sub.setAttribute('data-pz-oculto', '1');
+    if (cur && cur.previousElementSibling === sub) return;
+    if (cur) cur.remove();
+    var p = el('p', { class: 'pz-saludo ' + sub.className, text: greetingText });
+    sub.parentNode.insertBefore(p, sub.nextSibling);
+  }
+  window.addEventListener('pz:usuario', function () { placeGreeting(heroSection()); });
   function sync() {
     placePortada();
     var q = hasQuery();
