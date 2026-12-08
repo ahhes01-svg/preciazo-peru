@@ -18,7 +18,7 @@ const t = () => new Date().toISOString().slice(11, 19);
 // Resumen en Markdown para el aviso de GitHub (.github/workflows/recorrido.yml). La primera
 // línea es «ok» o «fallas»: hay fallas si una tienda no trajo productos, si más de la mitad de sus
 // consultas fallaron, si el recorrido no terminó o si no se pudo leer el árbol de categorías.
-function resumen(st) {
+function resumen(st, espacio) {
   const fs = require('fs');
   const mapa = require('../config/categorias-tiendas.json');
   const sources = require('../config/sources.json');
@@ -35,10 +35,13 @@ function resumen(st) {
   });
   if (!st.finished) problemas.push('recorrido sin terminar');
   if (conservadas.length) problemas.push('categorías');
+  const lleno = espacio && espacio.total >= espacio.aviso;
+  if (lleno) problemas.push('espacio');
   return [problemas.length ? 'fallas' : 'ok', '',
     `Recorrido del ${st.run}: ${st.finished ? 'terminado' : `sin terminar (${st.pendientes} tareas pendientes)`}, ${st.vigentes} productos vigentes.`, '',
     '| Tienda | Productos | Páginas | Errores | Estado |', '|---|---|---|---|---|', ...filas, '',
     conservadas.length ? `No se pudo leer el árbol de categorías de: ${conservadas.join(', ')} (se usó el de la vez anterior).` : '',
+    espacio ? `${lleno ? '⚠️ ' : ''}Base de datos: ${espacio.total} MB de ${espacio.limite} MB (catálogo ${espacio.catalogo} MB, historial ${espacio.historial} MB, ofertas ${espacio.ofertas} MB).${lleno ? ` Pasó el aviso de ${espacio.aviso} MB: hay que liberar espacio antes de llegar al límite del plan gratuito.` : ''}` : '',
   ].join('\n') + '\n';
 }
 
@@ -59,8 +62,10 @@ function resumen(st) {
     if (r.status !== 'en-curso') break;
   }
   console.log(t(), 'calculando ofertas y categorías…');
-  await catalogo.refreshTree();
+  await catalogo.refreshTree({ force: true });
   const st = await catalogo.status();
   console.log(t(), 'listo:', JSON.stringify({ run: st.run, terminado: st.finished, vigentes: st.vigentes, pendientes: st.pendientes }));
-  if (process.env.RESUMEN_FILE) require('fs').writeFileSync(process.env.RESUMEN_FILE, resumen(st));
+  let espacio = null;
+  try { espacio = await catalogo.dbSize(); console.log(t(), 'espacio:', JSON.stringify(espacio)); } catch (e) { console.log(t(), 'espacio: no se pudo medir', e.message); }
+  if (process.env.RESUMEN_FILE) require('fs').writeFileSync(process.env.RESUMEN_FILE, resumen(st, espacio));
 })().catch((e) => { console.error(e); process.exit(1); });
