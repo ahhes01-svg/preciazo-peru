@@ -59,7 +59,7 @@ function resumen(st) {
     if (r.status !== 'en-curso') break;
   }
   console.log(t(), 'calculando ofertas y categorías…');
-  await catalogo.refreshTree();
+  await catalogo.refreshTree({ force: true });
   const st = await catalogo.status();
   console.log(t(), 'listo:', JSON.stringify({ run: st.run, terminado: st.finished, vigentes: st.vigentes, pendientes: st.pendientes }));
   if (process.env.RESUMEN_FILE) require('fs').writeFileSync(process.env.RESUMEN_FILE, resumen(st));

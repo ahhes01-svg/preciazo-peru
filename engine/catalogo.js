@@ -482,6 +482,14 @@ async function computeTree() {
 // página lee unas decenas de miles de filas en vez de recorrer todo el catálogo.
 // Rebajas de más de 90 % casi siempre son errores de la tienda (precio de S/ 1, «antes» inflado).
 const MAX_DESC = 0.9;
+// En productos caros (S/ 1,000 o más), una rebaja de más de 70 % es casi siempre un «antes» de
+// relleno (una laptop de S/ 3,089 «antes S/ 15,000»).
+const MAX_DESC_CARO = 0.7;
+const CARO = 1000;
+// «Antes» inflado frente a otras tiendas: si el mismo modelo (mismo código, p. ej. «RI-795DI» o
+// «55A400M», y misma marca) se vende en otra tienda con un «antes» o un precio mucho menor, el
+// «antes» de esta tienda no es creíble y su rebaja no se muestra.
+const INFLADO = 1.3;
 // Destacados para «Todas las categorías».
 const DEST_MIN = 300;
 // Las subcategorías que la gente más busca (celulares, consolas, TV, parlantes, laptops…).
@@ -521,9 +529,31 @@ async function refreshOfertas() {
     params.push(`${c.slug}/otros`);
     cases.push(`WHEN cat LIKE $${like} THEN $${params.length}`);
   }
-  const r = await sql(`WITH src AS (
+  // Códigos de modelo: palabras con letras y al menos dos cifras, de 5+ caracteres, que no sean
+  // medidas (256gb, 5000mah, 120hz) y que aparezcan en pocos productos (un procesador como
+  // «i7-13620h» sale en decenas de laptops distintas y no sirve para identificar un modelo).
+  const r = await sql(`WITH tok AS (
+      SELECT DISTINCT store, pid, lower(coalesce(brand, '')) AS b, coalesce(list_price, price) AS ref,
+             replace(m[1], '-', '') AS t
+      FROM pz_catalogo, regexp_matches(lower(name), '([a-z0-9]+(?:-[a-z0-9]+)*)', 'g') AS m
+      WHERE ${VIGENTE}
+    ), tk AS (
+      SELECT * FROM tok WHERE length(t) >= 5 AND t ~ '[a-z]' AND t ~ '[0-9][^0-9]*[0-9]'
+        AND t !~ '^[0-9]+(gb|tb|mb|mah|hz|w|mp|mm|cm|kg|lts?|pulg|pulgadas|btu|rpm|cc|ml|wats?|watts)$'
+    ), raro AS (
+      SELECT t FROM tk GROUP BY t HAVING count(*) <= 8 AND count(DISTINCT store) >= 2
+    ), inflado AS (
+      SELECT a.store, a.pid FROM tk a JOIN raro USING (t)
+        JOIN tk o ON o.t = a.t AND o.b = a.b AND o.store <> a.store
+        JOIN pz_catalogo c ON c.store = a.store AND c.pid = a.pid
+      WHERE c.list_price > c.price
+      GROUP BY a.store, a.pid, c.list_price HAVING c.list_price > ${INFLADO} * max(o.ref)
+    ), src AS (
       SELECT CASE ${cases.join(' ')} END AS sub, store, pid, name, brand, image, url, price, list_price, prev_price, changed_at,
-             CASE WHEN list_price > price THEN (list_price - price) / list_price ELSE 0 END AS desc_pct,
+             CASE WHEN list_price > price
+                   AND NOT (price >= ${CARO} AND (list_price - price) / list_price > ${MAX_DESC_CARO})
+                   AND NOT EXISTS (SELECT 1 FROM inflado i WHERE i.store = pz_catalogo.store AND i.pid = pz_catalogo.pid)
+                  THEN (list_price - price) / list_price ELSE 0 END AS desc_pct,
              CASE WHEN prev_price > price AND changed_at > now() - interval '${DROP_HOURS} hours' THEN (prev_price - price) / prev_price ELSE 0 END AS drop_pct
       FROM pz_catalogo WHERE ${VIGENTE}
     ), ok AS (
@@ -536,7 +566,9 @@ async function refreshOfertas() {
       FROM base b WINDOW w AS (PARTITION BY sub, lower(name), price)
     ), del AS (DELETE FROM pz_ofertas), ins AS (
       INSERT INTO pz_ofertas (sub, store, pid, name, brand, image, url, price, list_price, prev_price, changed_at, otras, desc_pct, drop_pct)
-      SELECT sub, store, pid, name, brand, image, url, price, list_price, prev_price, changed_at, otras, desc_pct, drop_pct FROM grp WHERE rn = 1
+      SELECT sub, store, pid, name, brand, image, url, price,
+             CASE WHEN desc_pct > 0 THEN list_price END,   -- «antes» no creíble: no se muestra
+             prev_price, changed_at, otras, desc_pct, drop_pct FROM grp WHERE rn = 1
       RETURNING 1
     ) SELECT count(*) FROM ins`, params);
   await sql(`INSERT INTO pz_crawl (key, data, updated_at) VALUES ('ofertas:listas:v2', $1::jsonb, now())
@@ -662,7 +694,25 @@ async function categoryListing({ cat = '', vista = 'descuento', orden = 'descuen
 // Al pedirlo: se lee la copia (milisegundos); solo si falta o tiene más de 6 h se calcula ahí.
 const TREE_KEY = 'categorias:arbol:v3';
 const TREE_MAX_MS = 6 * 60 * 60 * 1000;
-async function refreshTree() {
+// Las ofertas solo cambian cuando avanza el recorrido. La tarea horaria y los tramos de respaldo
+// de Vercel llaman aquí seguido: si el recorrido no avanzó desde el último cálculo (y este tiene
+// menos de 6 h), no se recalcula nada, para no gastar horas de cómputo de la base.
+async function upToDate() {
+  const rows = await sql(`SELECT
+      (SELECT updated_at FROM pz_crawl WHERE key = $1) <= o.updated_at AND o.updated_at > now() - interval '6 hours'
+      AND EXISTS (SELECT 1 FROM pz_crawl WHERE key = $2)
+    FROM pz_crawl o WHERE o.key = 'ofertas:listas:v2'`, [STATE_KEY, TREE_KEY]);
+  return rows.length > 0 && rows[0][0] === true;
+}
+async function refreshTree({ force = false } = {}) {
+  if (!force && (connectionString() || sqlImpl !== neonSql)) {
+    try {
+      if (await upToDate()) {
+        await sql(`UPDATE pz_crawl SET updated_at = now() WHERE key = $1`, [TREE_KEY]);
+        return null;
+      }
+    } catch (e) { /* sin datos para comparar: se recalcula */ }
+  }
   try { await refreshOfertas(); } catch (e) { console.error('[ofertas]', e); }
   const arbol = await computeTree();
   if (connectionString() || sqlImpl !== neonSql) {
