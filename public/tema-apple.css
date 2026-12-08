@@ -538,14 +538,6 @@ main [class*="border-emerald-"]:not(article) {
   outline: 3px solid rgba(0, 113, 227, 0.55);
   outline-offset: 2px;
 }
-@media (prefers-reduced-transparency: reduce) {
-  header.sticky,
-  aside {
-    background: var(--ap-surface) !important;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
 @media (prefers-contrast: more) {
   :root {
     --ap-ink-2: #3a3a3c;
@@ -554,13 +546,6 @@ main [class*="border-emerald-"]:not(article) {
   }
   main article.rounded-xl {
     border: 1px solid var(--ap-line) !important;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  button:not(:disabled):active,
-  a.inline-flex:active,
-  [role="button"]:active {
-    transform: none;
   }
 }
 
@@ -1292,29 +1277,6 @@ html.dark .pz-cat-icon {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .pz-live-dot {
-    animation: none;
-  }
-  .pz-live-bar > span,
-  .pz-live-media img,
-  .pz-cat-icon,
-  .pz-tile .pz-tile-media img {
-    transition: none !important;
-  }
-  .pz-cat:hover .pz-cat-icon,
-  .pz-tile:hover .pz-tile-media img,
-  .pz-live-media.is-loading img {
-    transform: none !important;
-  }
-  .pz-chip:active,
-  .pz-cat:active,
-  .pz-arrow:active:not(:disabled),
-  .pz-live-cta:active,
-  .pz-tile:active {
-    transform: none;
-  }
-}
 html.dark .pz-tile-badge {
   background: #1f7a35;
 }
@@ -1531,10 +1493,6 @@ html.pz-con-cuenta header .pz-tema { display: none; }
 }
 .pz-toast.is-in { opacity: 1; transform: translate(-50%, 0); }
 html.dark .pz-toast { background: #f5f5f7; color: #1d1d1f; }
-@media (prefers-reduced-motion: reduce) {
-  .pz-menu { animation: none; }
-  .pz-toast { transition: opacity 200ms ease; transform: translate(-50%, 0); }
-}
 /* En celular la cabecera es angosta: la etiqueta de tiendas activas cede su lugar. */
 @media (max-width: 479px) {
   header .ml-auto { gap: 6px; }
@@ -1797,14 +1755,6 @@ main article.group.w-full:hover { translate: none !important; }
   animation-timing-function: ease;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  @keyframes pz-card-in { from { opacity: 0; } }
-  @keyframes pz-row-in { from { opacity: 0; } }
-  /* ux.css reduce toda animación a 0,01 ms; estos fundidos sí se conservan (sin desplazamiento). */
-  main article.group.w-full { animation-duration: 200ms !important; animation-delay: 0ms !important; }
-  .pz-live-row:not(.is-placeholder) { animation-duration: 200ms !important; animation-delay: 0ms !important; }
-  .pz-live-dot::after { animation: none; }
-}
 
 /* Texto de ejemplo del buscador: gris secundario (5:1) en lugar de #86868b (3,6:1). */
 input::placeholder { color: var(--ap-ink-2); opacity: 1; }
@@ -1820,11 +1770,6 @@ main article.rounded-xl.group[class*="border-emerald"]:hover {
 }
 html.dark main article.rounded-xl.group:hover {
   box-shadow: 0 0 0 1px var(--ap-line), 0 12px 28px -14px rgba(0, 0, 0, 0.8) !important;
-}
-@media (prefers-reduced-motion: reduce) {
-  /* La franja de logos deja de desplazarse; se puede recorrer a mano. */
-  .store-marquee-track { animation: none !important; }
-  :has(> .store-marquee-track) { overflow-x: auto !important; }
 }
 
 /* Al llevar la vista a los resultados, el título queda debajo de la cabecera fija. */
@@ -1847,9 +1792,6 @@ html.dark main article.rounded-xl.group:hover {
   transform: scaleX(0);
   transform-origin: left center;
   transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-@media (prefers-reduced-motion: reduce) {
-  .pz-progreso > span { transition: none; }
 }
 /* Foto de la tarjeta mientras carga: recuadro gris claro y fundido al llegar (resultados.js). */
 main article .pz-img-cargando { opacity: 0; }
@@ -2197,13 +2139,6 @@ html.dark .pz-deal-num { background: #f5f5f7; color: #1d1d1f; }
   .pz-deal-price strong { font-size: 0.9375rem; }
   .pz-ladder-row { grid-template-columns: minmax(70px, 6.5rem) minmax(30px, 1fr) 4.75rem; gap: 8px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .is-skeleton { animation: none !important; }
-  .pz-deals.is-in .pz-deal-hero,
-  .pz-deals.is-in .pz-deal { animation: pz-fade 200ms ease backwards !important; }
-  .pz-deals.is-in .pz-ladder-bar > span { animation: none !important; }
-  .pz-deal:hover .pz-deal-media img { transform: none; }
-}
 @keyframes pz-fade { from { opacity: 0; } }
 
 /* Buscador: al escribir no aparece un recuadro dentro de la cápsula. El foco lo muestra la cápsula
@@ -2265,9 +2200,6 @@ main article h3.line-clamp-2 {
 .pz-login-later:focus-visible { outline: 3px solid rgba(0, 113, 227, 0.5); outline-offset: 2px; }
 @keyframes pz-scrim-in { from { opacity: 0; } }
 @keyframes pz-login-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
-@media (prefers-reduced-motion: reduce) {
-  .pz-login-scrim, .pz-login-card { animation-duration: 1ms !important; }
-}
 
 /* Móvil: en la cabecera va solo el nombre «precia↘o» (su z ya es el logo); el cuadro del ícono
    se oculta para dar aire. Se mantiene en tablet y escritorio. */
@@ -2344,7 +2276,6 @@ main article h3.line-clamp-2 {
 .pz-mas-btn:hover { border-color: var(--ap-ink-2); }
 .pz-mas-btn:active { transform: scale(0.98); }
 .pz-mas-btn:focus-visible { outline: 2px solid var(--ap-blue); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { .pz-mas-btn { transition: none; } .pz-mas-btn:active { transform: none; } }
 
 /* Botón «Cerrar» de diálogos y paneles: área táctil de 44 px (el ícono sigue de 16 px). */
 [data-slot="sheet-content"] > button.absolute.right-4,
@@ -2508,10 +2439,9 @@ html.dark .pz-cp-off { color: #000; }
 .pz-cp.is-skeleton .pz-cp-media { background: var(--ap-fill); }
 .pz-sk-line { display: block; height: 12px; margin: 6px 0; border-radius: 6px; background: var(--ap-fill); }
 .pz-sk-line.is-short { width: 55%; }
-@media (prefers-reduced-motion: no-preference) {
   .pz-cp.is-skeleton .pz-cp-media, .pz-sk-line { animation: pz-sk 1.2s ease-in-out infinite alternate; }
   @keyframes pz-sk { from { opacity: 1; } to { opacity: .55; } }
-}
+
 .pz-cat-note { margin: 16px 0 0; color: var(--ap-ink-2); font-size: 0.8125rem; }
 .pz-cat-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 32px 0; color: var(--ap-ink-2); }
 .pz-cat-empty p { margin: 0; }
@@ -2543,12 +2473,11 @@ html.dark .pz-cp-off { color: #000; }
 .pz-f-check span:nth-child(2) { flex: 1; }
 .pz-f-check input { width: 20px; height: 20px; accent-color: var(--ap-blue); }
 .pz-f-foot { display: grid; grid-template-columns: auto 1fr; gap: 10px; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--ap-line); }
-@media (prefers-reduced-motion: no-preference) {
   .pz-cat-dialog[open] { animation: pz-sheet-up 220ms cubic-bezier(.2,.8,.2,1); }
   @media (min-width: 768px) { .pz-cat-dialog[open] { animation-name: pz-sheet-left; } }
   @keyframes pz-sheet-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
   @keyframes pz-sheet-left { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
-}
+
 .pz-cp-also { margin: 2px 0 0; color: var(--ap-ink-2); font-size: 0.75rem; line-height: 1.4; }
 .pz-cp-also a { color: var(--ap-blue-text); font-weight: 600; text-decoration: none; }
 .pz-cp-also a:hover { text-decoration: underline; }
@@ -2562,10 +2491,9 @@ html { scrollbar-gutter: stable; }
 .pz-cat-list.is-loading .pz-cat-grid { opacity: 0.45; pointer-events: none; transition: opacity 120ms ease; }
 .pz-cat-progress { position: absolute; left: 0; right: 0; top: -1px; height: 3px; overflow: hidden; border-radius: 3px; }
 .pz-cat-progress::before { content: ""; position: absolute; inset: 0; width: 40%; background: var(--ap-blue); border-radius: 3px; }
-@media (prefers-reduced-motion: no-preference) {
   .pz-cat-progress::before { animation: pz-cat-progress 900ms ease-in-out infinite; }
   @keyframes pz-cat-progress { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
-}
+
 
 /* Buscar dentro de la categoría */
 .pz-cat-find { position: relative; flex: 1 1 240px; max-width: 420px; }
@@ -2625,22 +2553,14 @@ main section:has(.store-marquee-track) { display: none !important; }
 .pz-mq-logo img { width: 20px; height: 20px; object-fit: contain; }
 .pz-mq-logo.is-text { background: var(--ap-fill); color: var(--ap-ink); font-size: 0.625rem; font-weight: 700; letter-spacing: 0.02em; }
 .pz-mq-name { color: var(--ap-ink); font-size: 0.8125rem; font-weight: 600; }
-@media (prefers-reduced-motion: no-preference) {
   .pz-mq-track { animation: pz-mq-move 60s linear infinite; }
   @keyframes pz-mq-move { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
   .pz-mq.is-paused .pz-mq-track,
   .pz-mq.is-offscreen .pz-mq-track,
   .pz-mq-viewport:hover .pz-mq-track { animation-play-state: paused; }
   @media (max-width: 640px) { .pz-mq-track { animation-duration: 48s; } }
-}
+
 /* Sin movimiento: todas las tiendas quietas, centradas, sin copia ni botón. */
-@media (prefers-reduced-motion: reduce) {
-  .pz-mq-toggle { display: none; }
-  .pz-mq-viewport { -webkit-mask-image: none; mask-image: none; }
-  .pz-mq-track { width: auto; }
-  .pz-mq-list { flex-wrap: wrap; justify-content: center; padding: 0; }
-  .pz-mq-list[aria-hidden="true"] { display: none; }
-}
 html.dark .pz-mq-logo { background: #fff; }
 
 /* ───────── Categorías: vista general con ícono y ofertas fuertes por subcategoría ───────── */
@@ -2818,7 +2738,6 @@ html.dark .pz-mq-logo { background: #fff; }
 .pz-cat-view[aria-pressed="true"] { background: transparent; box-shadow: none; }
 
 /* ───────── Movimiento de Descuentos (respuesta a lo que hace la persona) ───────── */
-@media (prefers-reduced-motion: no-preference) {
   /* Tarjetas nuevas: suben y aparecen en cascada corta (máx. 12 escalones de 28 ms). */
   .pz-cp.pz-in { animation: pz-card-in 340ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(var(--i, 0) * 28ms); }
   @keyframes pz-card-in { from { opacity: 0; transform: translate3d(0, 10px, 0); } }
@@ -2831,10 +2750,7 @@ html.dark .pz-mq-logo { background: #fff; }
   /* Al presionar controles pequeños (nunca contenedores). */
   .pz-sf-pill:active, .pz-cat-chip:active, .pz-cat-view:active, .pz-cat-sib:active, .pz-sf-go:active { transform: scale(0.96); }
   .pz-cat-chip, .pz-cat-sib { transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 100ms ease-out; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .pz-cat-views-thumb, .pz-sf-box::after, .pz-sf-radio::after { transition: none; }
-}
+
 
 /* «Bajaron de precio»: va con las opciones de descuento, en azul (bajada medida por nosotros). */
 .pz-sf-pill.is-drop::before, .pz-cat-chip.is-drop::before { content: "↓ "; }
@@ -2868,9 +2784,8 @@ html.dark .pz-mq-logo { background: #fff; }
 .pz-sf-box::after { left: 4px; top: 0; width: 5px; height: 9px; }
 .pz-sf-num, .pz-sf-go { min-height: 30px; }
 .pz-sf-more { padding: 2px 0; font-size: 0.75rem; }
-@media (prefers-reduced-motion: no-preference) {
   .pz-sf-det[open] .pz-sf-det-body { animation: pz-sub-in 200ms ease-out; }
-}
+
 /* Menú de categorías algo más compacto. */
 .pz-cat-side .pz-cat-group { min-height: 34px; font-size: 0.8125rem; }
 .pz-cat-side .pz-cat-sub { min-height: 30px; padding: 3px 10px; font-size: 0.78125rem; }
@@ -2901,7 +2816,7 @@ html.dark .pz-mq-logo { background: #fff; }
   linear-gradient(var(--ap-ink-2), var(--ap-ink-2)) 0 1px / 100% 2px no-repeat,
   linear-gradient(var(--ap-ink-2), var(--ap-ink-2)) 3px 6px / 12px 2px no-repeat,
   linear-gradient(var(--ap-ink-2), var(--ap-ink-2)) 6px 11px / 6px 2px no-repeat; }
-@media (prefers-reduced-motion: no-preference) { .pz-mb-btn:active { transform: scale(0.98); } }
+ .pz-mb-btn:active { transform: scale(0.98); } 
 /* Ya no se usan en celular: filas de grupos/subcategorías y barra de descuentos sobre la lista. */
 .pz-cat-main .pz-cat-chiprows, .pz-cat-main .pz-cat-tools { display: none; }
 
@@ -2951,9 +2866,6 @@ html.dark .pz-mq-logo { background: #fff; }
   html[data-seccion="conectores"] #main-navigation:has(:focus-visible) nav button > span { opacity: 1; transition-delay: 80ms; }
   html[data-seccion="conectores"] #main-navigation > :not(nav) { display: none; }
 }
-@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
-  html[data-seccion="conectores"] #main-navigation, html[data-seccion="conectores"] #main-navigation nav button > span { transition: none; }
-}
 
 /* Descuentos: categorías y filtros a la derecha (lado contrario al menú principal). */
 @media (min-width: 1024px) {
@@ -2967,4 +2879,3 @@ main section p[data-pz-oculto] { display: none !important; }
 .pz-saludo { animation: pz-saludo-in 420ms cubic-bezier(.2, .8, .2, 1) both; text-wrap: balance; }
 html[data-busqueda] .pz-saludo { display: none !important; }
 @keyframes pz-saludo-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .pz-saludo { animation: none; } }

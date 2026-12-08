@@ -1,6 +1,23 @@
 // Errores del navegador → registro del servidor (/api/client-error), para diagnosticar fallos que
 // solo pasan en algunos dispositivos. Máximo 6 por página; sin datos personales (solo la ruta).
 // Si la página llega a la pantalla de error («This page couldn't load»), se recarga una vez sola.
+// Las animaciones del sitio se ven igual para todos, aunque el sistema tenga activado «reducir
+// movimiento» (Windows: «Efectos de animación»; iPhone: «Reducir movimiento»). Toda consulta a
+// prefers-reduced-motion desde JavaScript responde como si no estuviera activado.
+(function () {
+  try {
+    var mm = window.matchMedia;
+    if (!mm) return;
+    window.matchMedia = function (q) {
+      q = String(q)
+        .replace(/prefers-reduced-motion\s*:\s*reduce/g, 'max-width: 0px')
+        .replace(/\(\s*prefers-reduced-motion\s*\)/g, '(max-width: 0px)')
+        .replace(/prefers-reduced-motion\s*:\s*no-preference/g, 'min-width: 0px');
+      return mm.call(window, q);
+    };
+  } catch (e) {}
+})();
+
 (function () {
   'use strict';
   // Este archivo carga primero (en <head>, sin defer): con una búsqueda en la dirección, la marca

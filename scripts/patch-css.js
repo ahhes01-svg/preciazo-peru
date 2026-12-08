@@ -72,9 +72,19 @@ for (;;) {
   blocks++;
 }
 
+// Las animaciones se ven igual aunque el sistema tenga activado «reducir movimiento» (decisión
+// del sitio): se quitan los bloques @media (prefers-reduced-motion:reduce){…} del CSS compilado.
+const RM = '@media (prefers-reduced-motion:reduce){';
+let motion = 0;
+for (let at = result.indexOf(RM); at >= 0; at = result.indexOf(RM, at)) {
+  const close = closing(result, at + RM.length - 1);
+  result = result.slice(0, at) + result.slice(close + 1);
+  motion++;
+}
+
 if (!blocks) {
   console.error('✗ No se encontraron bloques @media (prefers-color-scheme:dark). No se modificó nada.');
   process.exit(1);
 }
 fs.writeFileSync(TARGET, result);
-console.log(`✓ ${blocks} bloques de modo oscuro ahora siguen la clase "dark" de la página (${path.relative(process.cwd(), TARGET)}; original en ${path.basename(ORIGINAL)})`);
+console.log(`✓ ${motion} bloques de «reducir movimiento» quitados; ${blocks} bloques de modo oscuro ahora siguen la clase "dark" de la página (${path.relative(process.cwd(), TARGET)}; original en ${path.basename(ORIGINAL)})`);
