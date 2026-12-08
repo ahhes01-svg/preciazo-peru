@@ -10,10 +10,10 @@
 <link rel="apple-touch-icon" href="/marca/apple-touch-icon.png">
 <link rel="preload" href="/fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>
-  // Mismo tema que el resto del sitio (claro, oscuro o el del sistema).
+  // Mismo tema que el resto del sitio: oscuro solo si se eligió con el botón (por defecto, claro).
   try {
     var t = localStorage.getItem('theme');
-    if (t === 'dark' || ((!t || t === 'system') && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+    if (t === 'dark') document.documentElement.classList.add('dark');
   } catch (e) {}
 </script>
 <style>
