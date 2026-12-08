@@ -232,6 +232,15 @@ for (const [name, from, to, times = 1] of PATCHES) {
 }
 // Enlaces a tiendas: siempre en otra pestaña (algunos navegadores integrados ignoran target=_blank).
 src += `\n;try{document.addEventListener('click',function(ev){var a=ev.target&&ev.target.closest&&ev.target.closest('a[href^="http"]');if(!a||a.origin===location.origin||ev.button!==0||ev.defaultPrevented)return;ev.preventDefault();window.open(a.href,'_blank','noopener')},false)}catch(e){}\n`;
+// Animaciones iguales para todos, aunque el sistema tenga «reducir movimiento»: se quita la regla
+// de los avisos (sonner) que las apaga. Las consultas desde JS las resuelve public/errores.js.
+{
+  const SONNER_RM = '@media (prefers-reduced-motion){.sonner-loading-bar,[data-sonner-toast],[data-sonner-toast]>*{transition:none!important;animation:none!important}}';
+  const n = src.split(SONNER_RM).length - 1;
+  if (n !== 1) { console.error(`✗ Parche "avisos con animación": se esperaba 1 coincidencia y hay ${n}. No se modificó nada.`); process.exit(1); }
+  src = src.replace(SONNER_RM, '');
+  applied++;
+}
 fs.writeFileSync(TARGET, src);
 // La política también como página pública (/privacidad), con el mismo texto.
 require('./privacidad-html');
