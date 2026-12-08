@@ -21,6 +21,15 @@ const SPLIT_OVER = 1000;         // y falla seguido en páginas profundas: con m
 const PRICE_MIN = 1;             // S/ 0 = agotado o sin precio
 const PRICE_MAX = 200000;
 const START_HOUR = 1;            // hora de Lima a partir de la cual empieza el recorrido del día
+// Recorrido de destacados: de cada categoría de cada tienda se leen solo los más vendidos y los de
+// mayor rebaja (lo que la gente busca y lo que sobresale), no el catálogo entero. Así la base
+// queda en decenas de miles de productos en vez de cientos de miles.
+const TOP_VENTAS = Number(process.env.RECORRIDO_TOP_VENTAS) || 100;
+const TOP_DESCUENTO = Number(process.env.RECORRIDO_TOP_DESCUENTO) || 50;
+// Productos que no aparecen en ninguna tienda hace 30 días se borran (con su historial).
+const LIMPIAR_DIAS = 30;
+// Aviso de espacio: el plan gratuito de Neon tiene 1 GB.
+const AVISO_MB = 700;
 const STATE_KEY = 'catalogo';
 
 let sqlImpl = neonSql;
@@ -117,6 +126,12 @@ async function saveProducts(rows, day) {
 }
 
 // ───────────── lectura de la tienda ─────────────
+// Enlace de imagen sin parámetros (?v=639…: versión de caché de la tienda) ni protocolo
+// repetido: la misma imagen ocupa la mitad.
+function shortImage(url) {
+  if (!url) return null;
+  return String(url).replace(/^http:\/\//, 'https://').replace(/[?#].*$/, '').slice(0, 300);
+}
 function absoluteUrl(link, host) {
   try { return new URL(link, `https://${host}`).toString(); } catch { return null; }
 }
@@ -152,7 +167,7 @@ function pickOffer(p, host) {
     pid: String(p.productId),
     name: String(best.sku.nameComplete || p.productName || '').replace(PAYMENT_SUFFIX, '').replace(/\s*\+\s*$/, '').trim().slice(0, 300),
     brand: p.brand ? String(p.brand).slice(0, 80) : null,
-    image: best.sku.images?.[0]?.imageUrl || null,
+    image: shortImage(best.sku.images?.[0]?.imageUrl),
     url: url.toString(),
     price: Math.round(best.price * 100) / 100,
     list_price: best.list != null ? Math.round(best.list * 100) / 100 : null,
@@ -162,7 +177,7 @@ function pickOffer(p, host) {
 // fq de rango de precio: VTEX rechaza «+» en la URL, así que se arma a mano con %20.
 function searchUrl(host, task, from) {
   const fq = [encodeURIComponent(task.fq), `P:%5B${task.lo}%20TO%20${task.hi}%5D`];
-  return `https://${host}/api/catalog_system/pub/products/search?fq=${fq[0]}&fq=${fq[1]}&_from=${from}&_to=${from + PAGE - 1}&O=OrderByPriceASC`;
+  return `https://${host}/api/catalog_system/pub/products/search?fq=${fq[0]}&fq=${fq[1]}&_from=${from}&_to=${from + PAGE - 1}&O=${task.orden || 'OrderByPriceASC'}`;
 }
 
 async function fetchPage(host, task) {
@@ -208,7 +223,7 @@ function shopifyRows(p, host) {
       pid: `${p.id}:${v.id}`, cat,
       name: [p.title, variant].filter(Boolean).join(' - ').trim().slice(0, 300),
       brand: p.vendor ? String(p.vendor).slice(0, 80) : null,
-      image: img && img.startsWith('//') ? `https:${img}` : img,
+      image: shortImage(img && img.startsWith('//') ? `https:${img}` : img),
       url: `https://${host}/products/${p.handle}?variant=${v.id}`,
       price: Math.round(price * 100) / 100,
       list_price: Number.isFinite(list) && list > price ? Math.round(list * 100) / 100 : null,
@@ -256,7 +271,9 @@ function buildQueue(mapa) {
   for (const [store, t] of Object.entries(mapa.tiendas || {})) {
     for (const c of t.categorias || []) {
       if (c.productos === 0) continue;
-      queue.push({ store, host: t.host, cat: c.cat, fq: c.fq, lo: PRICE_MIN, hi: PRICE_MAX, from: 0 });
+      const base = { store, host: t.host, cat: c.cat, fq: c.fq, lo: PRICE_MIN, hi: PRICE_MAX, from: 0 };
+      queue.push({ ...base, orden: 'OrderByTopSaleDESC', hasta: TOP_VENTAS });
+      queue.push({ ...base, orden: 'OrderByBestDiscountDESC', hasta: TOP_DESCUENTO });
     }
   }
   const sources = require(path.join(__dirname, '..', 'config', 'sources.json'));
@@ -271,7 +288,7 @@ async function runTask(task, day, stats) {
   if (task.kind === 'shopify') return runShopifyTask(task, day, stats);
   const page = await fetchPage(task.host, task);
   // Más de 2500 productos en el rango: se divide en dos mitades de precio.
-  if (task.from === 0 && page.total != null && page.total > SPLIT_OVER && task.hi - task.lo > 1) {
+  if (!task.hasta && task.from === 0 && page.total != null && page.total > SPLIT_OVER && task.hi - task.lo > 1) {
     const mid = Math.floor((task.lo + task.hi) / 2);
     stats.splits++;
     return [{ ...task, hi: mid, from: 0 }, { ...task, lo: mid + 1, from: 0 }];
@@ -296,7 +313,7 @@ async function runTask(task, day, stats) {
   stats.changes += await saveProducts(rows, day);
   stats.pages++;
   const next = task.from + PAGE;
-  const more = page.list.length === PAGE && next < MAX_OFFSET && (page.total == null || next < page.total);
+  const more = page.list.length === PAGE && next < Math.min(task.hasta || MAX_OFFSET, MAX_OFFSET) && (page.total == null || next < page.total);
   return more ? [{ ...task, from: next }] : [];
 }
 
@@ -464,7 +481,7 @@ async function computeTree() {
     // Las cantidades salen de pz_ofertas (ya con subcategoría, «Otros» y sin repetidos): una
     // consulta rápida en vez de recorrer todo el catálogo con las reglas de cada subcategoría.
     await ensureOfertas();
-    const rows = await sql(`SELECT sub, count(*) FILTER (WHERE desc_pct > 0), count(*) FILTER (WHERE desc_pct >= 0.3) FROM pz_ofertas GROUP BY sub`);
+    const rows = await sql(`SELECT sub, count(*) FILTER (WHERE desc_pct > 0), count(*) FILTER (WHERE desc_pct >= 0.3) FROM pz_ofertas_v GROUP BY sub`);
     for (const r of rows) { discounted[r[0]] = Number(r[1] || 0); offers[r[0]] = Number(r[2] || 0); counts[r[0]] = discounted[r[0]]; }
   }
   return tree.categorias.map((c) => ({
@@ -496,14 +513,23 @@ const DEST_MIN = 300;
 const DEST_SUBS = ['celulares', 'tablets', 'smartwatch', 'audifonos', 'parlantes', 'barras-de-sonido', 'televisores', 'consolas', 'camaras', 'laptops', 'monitores', 'refrigeradoras', 'lavadoras', 'freidoras-de-aire', 'aspiradoras'];
 const DEST_BRANDS = '\\m(apple|iphone|ipad|macbook|airpods|samsung|galaxy|sony|playstation|ps5|nintendo|xbox|lg|xiaomi|redmi|poco|jbl|bose|beats|marshall|sonos|lenovo|hp|asus|acer|dell|msi|huawei|honor|motorola|oppo|realme|vivo|tcl|hisense|philips|oster|bosch|electrolux|mabe|whirlpool|indurama|ninja|dyson|canon|nikon|gopro|dji|logitech|garmin|amazfit|epson|razer|hyperx)\\M';
 const DROP_HOURS = 72;
+// pz_ofertas_ref guarda solo la referencia de cada oferta (tienda + producto), su subcategoría y
+// sus porcentajes; el nombre, la marca, la imagen, el enlace y los precios se leen del catálogo
+// (pz_catalogo) a través de la vista pz_ofertas_v. Antes era una copia completa del catálogo.
 async function ensureOfertas() {
   await ensureSchema();
-  await sql(`CREATE TABLE IF NOT EXISTS pz_ofertas (
-    sub text NOT NULL, store text NOT NULL, pid text NOT NULL, name text NOT NULL, brand text, image text,
-    url text NOT NULL, price numeric(12,2) NOT NULL, list_price numeric(12,2), prev_price numeric(12,2),
-    changed_at timestamptz, otras text, desc_pct numeric, drop_pct numeric
+  // La copia anterior (tabla pz_ofertas) se borra, salvo desde una vista previa de Vercel: comparte
+  // la base con producción y la versión publicada todavía la usa.
+  if (process.env.VERCEL_ENV !== 'preview') await sql('DROP TABLE IF EXISTS pz_ofertas');
+  await sql(`CREATE TABLE IF NOT EXISTS pz_ofertas_ref (
+    sub text NOT NULL, store text NOT NULL, pid text NOT NULL, otras text, desc_pct real NOT NULL, drop_pct real NOT NULL
   )`);
-  await sql('CREATE INDEX IF NOT EXISTS pz_ofertas_sub ON pz_ofertas (sub, desc_pct DESC)');
+  await sql('CREATE INDEX IF NOT EXISTS pz_ofertas_ref_sub ON pz_ofertas_ref (sub, desc_pct DESC)');
+  await sql(`CREATE OR REPLACE VIEW pz_ofertas_v AS
+    SELECT o.sub, c.store, c.pid, c.name, c.brand, c.image, c.url, c.price,
+           CASE WHEN o.desc_pct > 0 THEN c.list_price END AS list_price, c.prev_price, c.changed_at,
+           o.otras, o.desc_pct, o.drop_pct
+    FROM pz_ofertas_ref o JOIN pz_catalogo c ON c.store = o.store AND c.pid = o.pid`);
 }
 async function refreshOfertas() {
   if (!connectionString() && sqlImpl === neonSql) return 0;
@@ -564,14 +590,13 @@ async function refreshOfertas() {
       SELECT b.*, string_agg(store || '|' || url, E'\n') OVER w AS otras,
              row_number() OVER (PARTITION BY sub, lower(name), price ORDER BY store, pid) AS rn
       FROM base b WINDOW w AS (PARTITION BY sub, lower(name), price)
-    ), del AS (DELETE FROM pz_ofertas), ins AS (
-      INSERT INTO pz_ofertas (sub, store, pid, name, brand, image, url, price, list_price, prev_price, changed_at, otras, desc_pct, drop_pct)
-      SELECT sub, store, pid, name, brand, image, url, price,
-             CASE WHEN desc_pct > 0 THEN list_price END,   -- «antes» no creíble: no se muestra
-             prev_price, changed_at, otras, desc_pct, drop_pct FROM grp WHERE rn = 1
+    ), del AS (DELETE FROM pz_ofertas_ref), ins AS (
+      -- Solo la referencia; «antes» no creíble (desc_pct = 0) no se muestra en la vista.
+      INSERT INTO pz_ofertas_ref (sub, store, pid, otras, desc_pct, drop_pct)
+      SELECT sub, store, pid, CASE WHEN otras LIKE '%' || E'\n' || '%' THEN otras END, desc_pct, drop_pct FROM grp WHERE rn = 1
       RETURNING 1
     ) SELECT count(*) FROM ins`, params);
-  await sql(`INSERT INTO pz_crawl (key, data, updated_at) VALUES ('ofertas:listas:v2', $1::jsonb, now())
+  await sql(`INSERT INTO pz_crawl (key, data, updated_at) VALUES ('ofertas:listas:v3', $1::jsonb, now())
              ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`, [JSON.stringify({ n: Number(r[0][0]) })]);
   return Number(r[0][0]);
 }
@@ -580,7 +605,7 @@ async function ofertasReady() {
   // Si la tabla nunca se armó (o tiene más de 6 h), se arma ahora (unos segundos, una vez).
   if (Date.now() - ofertasChecked < 60000) return;
   await ensureOfertas();
-  const rows = await sql(`SELECT extract(epoch from now() - updated_at) * 1000 FROM pz_crawl WHERE key = 'ofertas:listas:v2'`);
+  const rows = await sql(`SELECT extract(epoch from now() - updated_at) * 1000 FROM pz_crawl WHERE key = 'ofertas:listas:v3'`);
   if (!rows.length || Number(rows[0][0]) > TREE_MAX_MS) await refreshOfertas();
   ofertasChecked = Date.now();
 }
@@ -653,14 +678,14 @@ async function categoryListing({ cat = '', vista = 'descuento', orden = 'descuen
     destacados && orden === 'descuento'
       // Ronda por subcategoría: el mejor de cada una, luego el segundo de cada una, etc.
       ? sql(`SELECT store, pid, name, brand, image, url, price, list_price, otras, prev_price, changed_at FROM (
-               SELECT *, row_number() OVER (PARTITION BY sub ORDER BY ${PCT} DESC, price DESC, store, pid) AS r FROM pz_ofertas WHERE ${all.where}
+               SELECT *, row_number() OVER (PARTITION BY sub ORDER BY ${PCT} DESC, price DESC, store, pid) AS r FROM pz_ofertas_v WHERE ${all.where}
              ) t ORDER BY r, ${PCT} DESC, store, pid LIMIT ${limit} OFFSET ${offset}`, all.params)
-      : sql(`SELECT store, pid, name, brand, image, url, price, list_price, otras, prev_price, changed_at FROM pz_ofertas
+      : sql(`SELECT store, pid, name, brand, image, url, price, list_price, otras, prev_price, changed_at FROM pz_ofertas_v
          WHERE ${all.where} ORDER BY ${order}, store, pid LIMIT ${limit} OFFSET ${offset}`, all.params),
-    sql(`SELECT count(*) FROM pz_ofertas WHERE ${all.where}`, all.params),
-    sql(`SELECT store, count(*) FROM pz_ofertas WHERE ${forStores.where} GROUP BY 1 ORDER BY 2 DESC`, forStores.params),
-    sql(`SELECT lower(brand), min(brand), count(*) FROM pz_ofertas WHERE ${forBrands.where} AND brand IS NOT NULL AND brand <> '' GROUP BY 1 ORDER BY 3 DESC LIMIT 40`, forBrands.params),
-    sql(`SELECT min(price), max(price) FROM pz_ofertas WHERE ${forRange.where}`, forRange.params),
+    sql(`SELECT count(*) FROM pz_ofertas_v WHERE ${all.where}`, all.params),
+    sql(`SELECT store, count(*) FROM pz_ofertas_v WHERE ${forStores.where} GROUP BY 1 ORDER BY 2 DESC`, forStores.params),
+    sql(`SELECT lower(brand), min(brand), count(*) FROM pz_ofertas_v WHERE ${forBrands.where} AND brand IS NOT NULL AND brand <> '' GROUP BY 1 ORDER BY 3 DESC LIMIT 40`, forBrands.params),
+    sql(`SELECT min(price), max(price) FROM pz_ofertas_v WHERE ${forRange.where}`, forRange.params),
   ]);
   const items = rows.map((r) => {
     const price = Number(r[6]);
@@ -701,9 +726,30 @@ async function upToDate() {
   const rows = await sql(`SELECT
       (SELECT updated_at FROM pz_crawl WHERE key = $1) <= o.updated_at AND o.updated_at > now() - interval '6 hours'
       AND EXISTS (SELECT 1 FROM pz_crawl WHERE key = $2)
-    FROM pz_crawl o WHERE o.key = 'ofertas:listas:v2'`, [STATE_KEY, TREE_KEY]);
+    FROM pz_crawl o WHERE o.key = 'ofertas:listas:v3'`, [STATE_KEY, TREE_KEY]);
   return rows.length > 0 && rows[0][0] === true;
 }
+// Borra lo que ninguna tienda muestra hace LIMPIAR_DIAS días (producto e historial).
+async function limpiar() {
+  if (!connectionString() && sqlImpl === neonSql) return 0;
+  const r = await sql(`WITH viejos AS (
+      DELETE FROM pz_catalogo WHERE seen_at < now() - interval '${LIMPIAR_DIAS} days' RETURNING store, pid
+    ), hist AS (
+      DELETE FROM pz_precios p USING viejos v WHERE p.store = v.store AND p.pid = v.pid RETURNING 1
+    ) SELECT (SELECT count(*) FROM viejos), (SELECT count(*) FROM hist)`);
+  return Number(r[0][0]);
+}
+
+// Tamaño de la base y de sus tablas principales, en MB (para el aviso de espacio).
+async function dbSize() {
+  const r = await sql(`SELECT pg_database_size(current_database()),
+      coalesce(pg_total_relation_size(to_regclass('pz_catalogo')), 0),
+      coalesce(pg_total_relation_size(to_regclass('pz_precios')), 0),
+      coalesce(pg_total_relation_size(to_regclass('pz_ofertas_ref')), 0) + coalesce(pg_total_relation_size(to_regclass('pz_ofertas')), 0)`);
+  const mb = (x) => Math.round(Number(x) / 1048576);
+  return { total: mb(r[0][0]), catalogo: mb(r[0][1]), historial: mb(r[0][2]), ofertas: mb(r[0][3]), limite: 1024, aviso: AVISO_MB };
+}
+
 async function refreshTree({ force = false } = {}) {
   if (!force && (connectionString() || sqlImpl !== neonSql)) {
     try {
@@ -713,6 +759,7 @@ async function refreshTree({ force = false } = {}) {
       }
     } catch (e) { /* sin datos para comparar: se recalcula */ }
   }
+  try { await limpiar(); } catch (e) { console.error('[limpieza]', e); }
   try { await refreshOfertas(); } catch (e) { console.error('[ofertas]', e); }
   const arbol = await computeTree();
   if (connectionString() || sqlImpl !== neonSql) {
@@ -733,5 +780,7 @@ async function categoryTree() {
 }
 module.exports.categoryTree = categoryTree;
 module.exports.refreshTree = refreshTree;
+module.exports.dbSize = dbSize;
+module.exports.limpiar = limpiar;
 module.exports.refreshOfertas = refreshOfertas;
 module.exports.categoryListing = categoryListing;
