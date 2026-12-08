@@ -457,5 +457,30 @@ ok(describeOperator({ title: 'iPhone 17 + Portabilidad + Postpago + Max Ilimitad
   ok(out[0] && /[?&]skuId=1(&|$)/.test(out[0].url) && /[?&]cuota=0(&|$)/.test(out[0].url), 'el enlace abre la variante exacta al contado (skuId y cuota=0)', out[0] && out[0].url);
 }
 
+// --- Consolas: «ps5» muestra solo consolas; juegos y mandos van con los accesorios
+{
+  const items = [
+    { title: 'Consola PS5 Digital Slim 825GB + Astro Bot', price: 2699, store: 'A', brand: 'Sony' },
+    { title: 'Consola PS5 Standard 1TB Astro Bot + Gran Turismo 7', price: 3099, store: 'B', brand: 'Sony' },
+    { title: 'Consola PlayStation 5 Pro 2TB Edición Digital', price: 4799, store: 'C', brand: 'Sony' },
+    { title: 'Juego PS5 Sony Gran Theft Auto Vfive', price: 109, store: 'D', brand: 'Sony', category: '/Tecnología/Zona Gamer/Videojuegos/' },
+    { title: 'God of War Ragnarok Playstation 5', price: 129, store: 'E', brand: 'Sony' },
+    { title: 'PS5 Mando inalámbrico Dualsense White', price: 259, store: 'F', brand: 'Sony' },
+    { title: 'Celular Xiaomi Redmi Note 17 Pro Max 5G 256GB', price: 2029, store: 'G', brand: 'Xiaomi' },
+  ];
+  const by = (r, re) => r.filter((x) => re.test(x.title));
+  let r = processItems(items, parseIntent('ps5'));
+  ok(by(r, /^Consola PS5/).every((x) => x.kind === 'product' && x.tier === 'exact'), 'ps5: Slim, Digital y Standard son la consola buscada', JSON.stringify(r.map((x) => [x.title.slice(0, 20), x.kind, x.tier])));
+  ok(by(r, /Pro 2TB/).every((x) => x.kind === 'product' && x.tier === 'alternative'), 'ps5: la PS5 Pro es otro modelo');
+  ok(by(r, /Gran Theft|God of War|Mando/).every((x) => x.kind === 'accessory'), 'ps5: juegos y mandos van con los accesorios');
+  ok(!by(r, /Redmi/).length, 'ps5: un celular «5G» no aparece');
+  r = processItems(items, parseIntent('god of war ps5'));
+  ok(by(r, /God of War/).every((x) => x.kind === 'product'), '«god of war ps5» busca el juego');
+  r = processItems(items, parseIntent('mando ps5'));
+  ok(by(r, /Mando/).every((x) => x.kind === 'product'), '«mando ps5» busca el mando');
+  r = processItems(items, parseIntent('ps5 pro'));
+  ok(by(r, /Pro 2TB/).every((x) => x.tier === 'exact') && by(r, /Slim/).every((x) => x.tier !== 'exact'), '«ps5 pro»: la Pro es exacta y la Slim no');
+}
+
 console.log(`\n${pass} pruebas correctas, ${fail} con error`);
 process.exit(fail ? 1 : 0);
