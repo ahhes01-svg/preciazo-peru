@@ -324,6 +324,7 @@ async function api(req, res, u) {
       if (req.method === 'GET') return send(res, 200, await monitor.list(owner), { 'Cache-Control': 'no-store' });
       if (req.method === 'POST') return send(res, 201, await monitor.add(owner, await readBody(req)));
       if (req.method === 'DELETE') return send(res, 200, await monitor.remove(owner, u.searchParams.get('id') || ''));
+      if (req.method === 'PATCH') return send(res, 200, await monitor.update(owner, u.searchParams.get('id') || '', await readBody(req)));
       return send(res, 405, { error: 'Método no permitido' });
     } catch (e) {
       if (!e.status) console.error('[monitor]', e);

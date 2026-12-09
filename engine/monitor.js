@@ -93,9 +93,33 @@ function isHttpUrl(u) {
 }
 
 // ───────────── operaciones ─────────────
+// Mínimo histórico: el precio más bajo del historial (o el actual si aún no hay historial).
+function withMin(p) {
+  const prices = (p.history || []).map((h) => Number(h.price)).filter((x) => Number.isFinite(x) && x > 0);
+  if (p.currentPrice != null) prices.push(Number(p.currentPrice));
+  return { ...p, historicalMin: prices.length ? Math.min(...prices) : null };
+}
+
 async function list(owner) {
   const db = await load(owner);
-  return { products: db.products, alerts: db.alerts };
+  return { products: db.products.map(withMin), alerts: db.alerts };
+}
+
+// Cambia el precio objetivo de un producto (null lo quita). Si el precio ya está en el objetivo,
+// el aviso sale en ese momento.
+async function update(owner, id, b) {
+  const db = await load(owner);
+  const p = db.products.find((x) => x.id === id);
+  if (!p) { const e = new Error('Ese producto ya no está en tu lista.'); e.status = 404; throw e; }
+  if ('targetPrice' in (b || {})) {
+    const t = num(b.targetPrice);
+    if (t != null && (t <= 0 || t > 1000000)) { const e = new Error('Escribe un precio objetivo mayor que cero.'); e.status = 400; throw e; }
+    p.targetPrice = t;
+    p.targetReached = false;
+    maybeAlert(db, p);
+  }
+  await save(owner, db);
+  return { product: withMin(p) };
 }
 
 async function add(owner, b) {
@@ -326,4 +350,4 @@ async function status() {
   return out;
 }
 
-module.exports = { list, add, remove, refresh, refreshAll, backend, canonical, status, merge, drop };
+module.exports = { list, add, update, remove, refresh, refreshAll, backend, canonical, status, merge, drop };
