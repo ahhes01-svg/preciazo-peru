@@ -513,9 +513,66 @@ const INFLADO = 1.3;
 const DEST_MIN = 300;
 // En subcategorías, desde este precio un producto cuenta como llamativo (no de pocos soles).
 const LLAMATIVO_MIN = 100;
+// Producto principal de cada subcategoría (por slug): va primero en su lista.
+const PRINCIPAL = {
+  'celulares': '\\m(celular|smartphone|iphone|galaxy [asz]|redmi|moto [eg]|xiaomi|honor|oppo|realme|vivo)',
+  'tablets': '\\m(tablet|ipad|galaxy tab)',
+  'smartwatch': '\\m(smartwatch|reloj inteligente|watch|smart ?band)',
+  'audifonos': '\\m(aud[ií]fonos?|airpods|buds|earbuds)',
+  'parlantes': '\\m(parlante|barra de sonido|soundbar|torre de sonido)',
+  'televisores': '\\m(tv|televisor|smart ?tv|proyector)',
+  'consolas': '\\mconsola',
+  'camaras': '\\m(c[aá]mara|dron|drone|gopro)',
+  'laptops': '\\m(laptop|notebook|macbook)',
+  'computadoras': '\\m(pc|computadora|all ?in ?one|desktop|imac|mini ?pc)',
+  'monitores': '\\mmonitor',
+  'componentes': '\\m(tarjeta de video|procesador|placa madre|memoria ram|fuente de poder|case)',
+  'almacenamiento': '\\m(ssd|disco|memoria usb|micro ?sd|usb)',
+  'teclados-mouse': '\\m(teclado|mouse|combo)',
+  'impresoras': '\\m(impresora|multifuncional)',
+  'redes': '\\m(router|mesh|repetidor|switch|access point)',
+  'sillas-gamer': '\\m(silla|escritorio)',
+  'refrigeradoras': '\\m(refrigeradora|congeladora|frigobar)',
+  'lavadoras': '\\m(lavadora|lavaseca|secadora)',
+  'cocinas': '\\m(cocina|horno|encimera)',
+  'microondas': '\\mmicroondas',
+  'freidoras-de-aire': '\\m(freidora|air ?fryer)',
+  'licuadoras': '\\m(licuadora|batidora|procesador)',
+  'cafeteras': '\\m(cafetera|espresso)',
+  'aspiradoras': '\\m(aspiradora|robot)',
+  'climatizacion': '\\m(aire acondicionado|terma|ventilador|calefactor|purificador)',
+  'colchones': '\\m(colch[oó]n|cama|box)',
+  'sofas': '\\m(sof[aá]|sill[oó]n|seccional)',
+  'muebles': '\\m(mesa|ropero|escritorio|rack|c[oó]moda|estante|comedor|centro de entretenimiento)',
+  'iluminacion': '\\m(l[aá]mpara|luminaria|panel led|reflector|foco)',
+  'cortinas': '\\m(cortina|alfombra|persiana)',
+  'ropa-de-cama': '\\m(edred[oó]n|s[aá]bana|cubrecama|plum[oó]n|toalla|almohada)',
+  'menaje': '\\m(olla|sart[eé]n|bater[ií]a|vajilla|juego de)',
+  'organizacion': '\\m(organizador|zapatera|repisa|caja)',
+  'herramientas-electricas': '\\m(taladro|amoladora|sierra|atornillador|lijadora|rotomartillo)',
+  'herramientas-manuales': '\\m(juego|set|caja de herramientas|llave)',
+  'pinturas': '\\mpintura',
+  'bano': '\\m(grifer[ií]a|inodoro|lavatorio|ducha|mezcladora)',
+  'jardineria': '\\m(cortac[eé]sped|podadora|manguera|motoguada[nñ]a)',
+  'hidrolavadoras': '\\m(hidrolavadora|compresora)',
+  'seguridad': '\\m(cerradura|c[aá]mara|caja fuerte)',
+  'construccion': '\\m(piso|porcelanato|cer[aá]mico|cemento)',
+  'perfumes': '\\m(perfume|eau de|edp|edt|parfum)',
+  'equipos-cuidado': '\\m(secadora|plancha|afeitadora|rizador|alisadora)',
+  'afeitado': '\\m(afeitadora|depiladora|rasuradora)',
+  'bucal': '\\m(cepillo el[eé]ctrico|irrigador)',
+  'bebe': '\\m(pa[nñ]al|coche|silla de auto|cuna)',
+};
+// Marca agrupada para alternar: «Sony», «PlayStation» y «Play Station» cuentan como una.
+const MARCA_GRUPO = `CASE WHEN (coalesce(brand, '') || ' ' || name) ~* '\\m(sony|playstation|play station|ps5)' THEN 'sony'
+  WHEN (coalesce(brand, '') || ' ' || name) ~* '\\m(microsoft|xbox)' THEN 'xbox'
+  WHEN (coalesce(brand, '') || ' ' || name) ~* '\\m(apple|iphone|ipad|macbook|airpods)' THEN 'apple'
+  WHEN (coalesce(brand, '') || ' ' || name) ~* '\\m(samsung|galaxy)' THEN 'samsung'
+  WHEN (coalesce(brand, '') || ' ' || name) ~* '\\m(xiaomi|redmi|poco)' THEN 'xiaomi'
+  ELSE lower(coalesce(brand, '')) END`;
 // Las subcategorías que la gente más busca (celulares, consolas, TV, parlantes, laptops…).
 const DEST_SUBS = ['celulares', 'tablets', 'smartwatch', 'audifonos', 'parlantes', 'barras-de-sonido', 'televisores', 'consolas', 'camaras', 'laptops', 'monitores', 'refrigeradoras', 'lavadoras', 'freidoras-de-aire', 'aspiradoras'];
-const DEST_BRANDS = '\\m(apple|iphone|ipad|macbook|airpods|samsung|galaxy|sony|playstation|ps5|nintendo|xbox|lg|xiaomi|redmi|poco|jbl|bose|beats|marshall|sonos|lenovo|hp|asus|acer|dell|msi|huawei|honor|motorola|oppo|realme|vivo|tcl|hisense|philips|oster|bosch|electrolux|mabe|whirlpool|indurama|ninja|dyson|canon|nikon|gopro|dji|logitech|garmin|amazfit|epson|razer|hyperx|sennheiser|skullcandy|soundcore|anker|edifier|baseus|audio-technica|jabra|kingston|sandisk|western digital|seagate|tp-link|fujifilm|braun|remington|donofrio)\\M';
+const DEST_BRANDS = '\\m(apple|iphone|ipad|macbook|airpods|samsung|galaxy|sony|playstation|ps5|nintendo|xbox|lg|xiaomi|redmi|poco|jbl|bose|beats|marshall|sonos|lenovo|hp|asus|acer|dell|msi|huawei|honor|motorola|oppo|realme|vivo|tcl|hisense|philips|oster|bosch|electrolux|mabe|whirlpool|indurama|ninja|dyson|canon|nikon|gopro|dji|logitech|garmin|amazfit|epson|razer|hyperx|sennheiser|skullcandy|soundcore|anker|edifier|baseus|audio-technica|jabra|kingston|sandisk|western digital|seagate|tp-link|fujifilm|braun|remington|donofrio|brother|corsair|redragon|teros|makita|dewalt|stanley|black.?decker|truper|karcher|kärcher|stihl|sherwin|vencedor|rosen|paraiso|drimer|el cisne|tramontina|imaco|record|thomas|recco|rowenta|t-fal|tefal|sole|klimatic|rotoplas|vainsa|trebol|celima|maybelline|nivea|dove|neutrogena|cerave|la roche|vichy|carolina herrera|paco rabanne|calvin klein|lanc[oô]me|dior|chanel|versace|hugo boss|gillette|oral-b|colgate|huggies|pampers|babysec|wahl)\\M';
 const DROP_HOURS = 72;
 // pz_ofertas_ref guarda solo la referencia de cada oferta (tienda + producto), su subcategoría y
 // sus porcentajes; el nombre, la marca, la imagen, el enlace y los precios se leen del catálogo
@@ -682,14 +739,19 @@ async function categoryListing({ cat = '', vista = 'descuento', orden = 'descuen
   const forStores = build(['cat', 'dest', 'vista', 'q', 'dmin', 'pmin', 'pmax', 'marcas']);
   const forBrands = build(['cat', 'dest', 'vista', 'q', 'dmin', 'pmin', 'pmax', 'tiendas']);
   const forRange = build(['cat', 'dest', 'vista', 'q']);
-  // En una subcategoría, por defecto van primero los productos llamativos (marcas conocidas y no de
-  // pocos soles), cada grupo ordenado por descuento: así no abren la lista audífonos de S/ 1.
+  // En una subcategoría, por defecto van primero los productos llamativos: el producto principal
+  // de la subcategoría (consolas en «Consolas y videojuegos», laptops en «Laptops»…) de marcas
+  // conocidas, alternando marcas (PS5, Xbox, Nintendo…); luego el resto de marcas conocidas desde
+  // S/ 100, luego otras marcas y al final lo de pocos soles. Cada grupo, por descuento.
   const params = all.params.slice();
   let order = orden === 'precio-asc' ? 'price ASC' : orden === 'precio-desc' ? 'price DESC' : `${PCT} DESC, price ASC`;
+  let tier = null;
   if (!destacados && orden === 'descuento') {
     params.push(DEST_BRANDS);
     const marca = `(coalesce(brand, '') || ' ' || name) ~* $${params.length}`;
-    order = `CASE WHEN ${marca} AND price >= ${LLAMATIVO_MIN} THEN 0 WHEN ${marca} THEN 1 WHEN price >= ${LLAMATIVO_MIN} THEN 2 ELSE 3 END, ${PCT} DESC, price DESC`;
+    let principal = 'false';
+    if (cs && PRINCIPAL[cs]) { params.push(PRINCIPAL[cs]); principal = `name ~* $${params.length}`; }
+    tier = `CASE WHEN ${principal} AND ${marca} AND price >= ${LLAMATIVO_MIN} THEN 0 WHEN ${marca} AND price >= ${LLAMATIVO_MIN} THEN 1 WHEN ${marca} THEN 2 WHEN price >= ${LLAMATIVO_MIN} THEN 3 ELSE 4 END`;
   }
   const limit = Math.min(Math.max(Number(n) || 25, 1), 60);
   const offset = Math.min(Math.max(Number(desde) || 0, 0), 5000);
@@ -699,8 +761,14 @@ async function categoryListing({ cat = '', vista = 'descuento', orden = 'descuen
       ? sql(`SELECT store, pid, name, brand, image, url, price, list_price, otras, prev_price, changed_at FROM (
                SELECT *, row_number() OVER (PARTITION BY sub ORDER BY ${PCT} DESC, price DESC, store, pid) AS r FROM pz_ofertas_v WHERE ${all.where}
              ) t ORDER BY r, ${PCT} DESC, store, pid LIMIT ${limit} OFFSET ${offset}`, all.params)
-      : sql(`SELECT store, pid, name, brand, image, url, price, list_price, otras, prev_price, changed_at FROM pz_ofertas_v
-         WHERE ${all.where} ORDER BY ${order}, store, pid LIMIT ${limit} OFFSET ${offset}`, params),
+      : tier
+        // Por grupo; en el primero, una de cada marca por turno (row_number por marca).
+        ? sql(`SELECT store, pid, name, brand, image, url, price, list_price, otras, prev_price, changed_at FROM (
+                 SELECT *, ${tier} AS g FROM pz_ofertas_v WHERE ${all.where}
+               ) t ORDER BY g, CASE WHEN g = 0 THEN row_number() OVER (PARTITION BY g, ${MARCA_GRUPO} ORDER BY ${PCT} DESC, price DESC, store, pid) ELSE 0 END,
+                 ${PCT} DESC, price DESC, store, pid LIMIT ${limit} OFFSET ${offset}`, params)
+        : sql(`SELECT store, pid, name, brand, image, url, price, list_price, otras, prev_price, changed_at FROM pz_ofertas_v
+           WHERE ${all.where} ORDER BY ${order}, store, pid LIMIT ${limit} OFFSET ${offset}`, all.params),
     sql(`SELECT count(*) FROM pz_ofertas_v WHERE ${all.where}`, all.params),
     sql(`SELECT store, count(*) FROM pz_ofertas_v WHERE ${forStores.where} GROUP BY 1 ORDER BY 2 DESC`, forStores.params),
     sql(`SELECT lower(brand), min(brand), count(*) FROM pz_ofertas_v WHERE ${forBrands.where} AND brand IS NOT NULL AND brand <> '' GROUP BY 1 ORDER BY 3 DESC LIMIT 40`, forBrands.params),
