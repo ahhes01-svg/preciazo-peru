@@ -250,6 +250,23 @@ const PATCHES = [
   ['Monitoreados: mínimo solo si es menor',
     '(0,G.jsx)(Qm,{label:`Mínimo histórico`,value:jm(e.historicalMin,e.currency)})',
     'e.historicalMin!=null&&e.currentPrice!=null&&e.historicalMin<e.currentPrice?(0,G.jsx)(Qm,{label:`Mínimo histórico`,value:jm(e.historicalMin,e.currency)}):(0,G.jsx)(`div`,{className:`pz-mon-hueco`})'],
+  ['Cupones: estado vigente',
+    'confirmed:{label:`Verificado ahora`', 'confirmed:{label:`Vigente`'],
+  ['Cupones: subtítulo',
+    'text:`Comprueba si el beneficio continúa publicado en su fuente oficial.`',
+    'text:`Códigos publicados por las tiendas y los bancos en sus términos oficiales. Revisa las condiciones antes de pagar.`'],
+  // El número de cupones cambia según la fecha (los vencidos se ocultan): sin número en el menú,
+  // así coincide siempre con el HTML inicial.
+  ['Cupones: sin número en el menú',
+    '{id:`cupones`,label:`Cupones`,icon:Le,count:up.length}', '{id:`cupones`,label:`Cupones`,icon:Le}'],
+  ['Cupones: fecha de vencimiento en la tarjeta',
+    'children:[`Verificado: `,new Intl.DateTimeFormat(`es-PE`,{dateStyle:`medium`,timeZone:`America/Lima`}).format(new Date(`${e.verifiedAt}T12:00:00-05:00`))]',
+    'children:[e.validUntil?`Vence: `:`Verificado: `,new Intl.DateTimeFormat(`es-PE`,{dateStyle:`medium`,timeZone:`America/Lima`}).format(new Date(`${e.validUntil||e.verifiedAt}T12:00:00-05:00`))]'],
+  ['Cupones: aviso',
+    'children:`“Verificado” significa que la fuente oficial todavía muestra el beneficio; no garantiza que tu cuenta o producto sea elegible.`',
+    'children:`«Vigente» significa que la tienda o el banco lo publica para estas fechas; puede agotarse antes y no garantiza que tu cuenta o producto califique.`'],
+  ['Cupones: botón actualizar',
+    '(0,G.jsx)(xe,{className:`size-4`}),` Verificar ahora`]', '(0,G.jsx)(xe,{className:`size-4`}),` Actualizar`]'],
 ];
 
 let applied = 0;
@@ -307,6 +324,18 @@ for (const [name, from, to, times = 1] of PATCHES) {
   const replacement = '(0,G.jsx)(Rf,{children:' + lit('Última actualización: ' + pol.actualizada + '.') + '})]}),' +
     '(0,G.jsxs)(`div`,{className:`space-y-5 text-sm leading-6 text-slate-600`,children:[' + sections.join(',') + ']})';
   src = src.slice(0, start) + replacement + src.slice(end + endMark.length);
+  applied++;
+}
+// Cupones: la lista sale de public/cupones.js (generado desde config/cupones.json), ya sin los
+// vencidos, en lugar de la lista fija del bundle.
+{
+  const start = src.indexOf('up=[{id:`meli-coupon-25`');
+  const end = src.indexOf('}],dp=[', start);
+  if (start < 0 || end < 0) {
+    console.error('✗ Parche "cupones": no se encontró la lista original. No se modificó nada.');
+    process.exit(1);
+  }
+  src = src.slice(0, start) + 'up=(window.__pzCupones||[])' + src.slice(end + 2);
   applied++;
 }
 // Enlaces a tiendas: siempre en otra pestaña (algunos navegadores integrados ignoran target=_blank).

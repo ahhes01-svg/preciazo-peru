@@ -333,7 +333,19 @@ async function api(req, res, u) {
   }
 
   if (p === '/api/connectors' && !ORIGIN) return send(res, 200, getEngine().search.sources.connectors(), { 'X-Source': 'local' });
-  if (p === '/api/connectors' || p === '/api/coupons') {
+  // Cupones (config/cupones.json): cada uno se revisó en los términos oficiales de la tienda o el
+  // banco el día indicado en verifiedAt; aquí solo se marca si sigue dentro de su vigencia.
+  if (p === '/api/coupons') {
+    const { cupones, actualizado } = JSON.parse(fs.readFileSync(path.join(__dirname, 'config', 'cupones.json'), 'utf8'));
+    const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima' }).format(new Date());
+    const verifications = cupones.map((c) => ({
+      id: c.id,
+      status: (!c.validFrom || c.validFrom <= hoy) && (!c.validUntil || c.validUntil >= hoy) ? 'confirmed' : 'not_found',
+      checkedAt: `${c.verifiedAt || actualizado}T12:00:00-05:00`,
+    }));
+    return send(res, 200, { verifications, checkedAt: `${actualizado}T12:00:00-05:00` }, { 'Cache-Control': 'public, max-age=300, s-maxage=3600' });
+  }
+  if (p === '/api/connectors') {
     if (await proxy(req, res, u.pathname)) return;
     const snap = readSnap(p.slice(5) + '.json');
     return snap ? send(res, 200, snap, { 'X-Source': 'snapshot' }) : send(res, 503, { error: 'No disponible sin conexión.' });

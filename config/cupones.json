@@ -1,0 +1,294 @@
+{
+  "actualizado": "2026-12-09",
+  "cupones": [
+    {
+      "id": "promart-tecno10",
+      "store": "Promart",
+      "title": "10% extra en Tecnología",
+      "description": "Cupón de Promart para tecnología (no incluye televisores).",
+      "code": "TECNO10",
+      "kind": "coupon",
+      "benefit": "10% adicional",
+      "conditions": "Compra mínima S/99; descuento máximo S/50. Solo productos vendidos y despachados por Promart en promart.pe; no aplica a productos con etiqueta de liquidación ni en tiendas físicas. Máximo 1 cupón por cliente.",
+      "sourceUrl": "https://www.promart.pe/terminos-y-condiciones-promocionales/#tecno10-diciembre-2026",
+      "validFrom": "2026-12-01",
+      "validUntil": "2026-12-31",
+      "verifiedAt": "2026-12-09",
+      "verificationMarkers": [
+        "tecno10"
+      ]
+    },
+    {
+      "id": "promart-chef10",
+      "store": "Promart",
+      "title": "10% extra en Cocina",
+      "description": "Menaje, utensilios, muebles y organizadores de cocina, lavaderos y grifería de cocina.",
+      "code": "CHEF10",
+      "kind": "coupon",
+      "benefit": "10% adicional",
+      "conditions": "Compra mínima S/199; descuento máximo S/50. Solo productos vendidos y despachados por Promart en promart.pe; no aplica a productos con etiqueta de liquidación ni en tiendas físicas. Máximo 1 cupón por cliente.",
+      "sourceUrl": "https://www.promart.pe/terminos-y-condiciones-promocionales/#chef10-diciembre-2026",
+      "validFrom": "2026-12-01",
+      "validUntil": "2026-12-31",
+      "verifiedAt": "2026-12-09",
+      "verificationMarkers": [
+        "chef10"
+      ]
+    },
+    {
+      "id": "promart-ilu10",
+      "store": "Promart",
+      "title": "10% extra en Iluminación",
+      "description": "Cupón de Promart para toda la categoría de iluminación.",
+      "code": "ILU10",
+      "kind": "coupon",
+      "benefit": "10% adicional",
+      "conditions": "Compra mínima S/99; descuento máximo S/50. Solo productos vendidos y despachados por Promart en promart.pe; no aplica a productos con etiqueta de liquidación ni en tiendas físicas. Máximo 1 cupón por cliente.",
+      "sourceUrl": "https://www.promart.pe/terminos-y-condiciones-promocionales/#ilu10-diciembre-2026",
+      "validFrom": "2026-12-01",
+      "validUntil": "2026-12-31",
+      "verifiedAt": "2026-12-09",
+      "verificationMarkers": [
+        "ilu10"
+      ]
+    },
+    {
+      "id": "promart-power10",
+      "store": "Promart",
+      "title": "10% extra en Electricidad",
+      "description": "Cupón de Promart para la categoría de electricidad (no incluye cables).",
+      "code": "POWER10",
+      "kind": "coupon",
+      "benefit": "10% adicional",
+      "conditions": "Compra mínima S/99; descuento máximo S/50. Solo productos vendidos y despachados por Promart en promart.pe; no aplica a productos con etiqueta de liquidación ni en tiendas físicas. Máximo 1 cupón por cliente.",
+      "sourceUrl": "https://www.promart.pe/terminos-y-condiciones-promocionales/#power10-diciembre-2026",
+      "validFrom": "2026-12-01",
+      "validUntil": "2026-12-31",
+      "verifiedAt": "2026-12-09",
+      "verificationMarkers": [
+        "power10"
+      ]
+    },
+    {
+      "id": "promart-pinta10",
+      "store": "Promart",
+      "title": "10% extra en Pinturas y acabados",
+      "description": "Cupón de Promart para pinturas y acabados. Solo envíos en Lima.",
+      "code": "PINTA10",
+      "kind": "coupon",
+      "benefit": "10% adicional",
+      "conditions": "Compra mínima S/119; descuento máximo S/50. Solo Lima. Solo productos vendidos y despachados por Promart en promart.pe; no aplica a productos con etiqueta de liquidación ni en tiendas físicas. Máximo 1 cupón por cliente.",
+      "sourceUrl": "https://www.promart.pe/terminos-y-condiciones-promocionales/#pinta10-diciembre-2026",
+      "validFrom": "2026-12-01",
+      "validUntil": "2026-12-31",
+      "verifiedAt": "2026-12-09",
+      "verificationMarkers": [
+        "pinta10"
+      ]
+    },
+    {
+      "id": "promart-sip50",
+      "store": "Promart",
+      "title": "S/50 en toda la web con tarjeta Sip",
+      "description": "Días Sip: S/50 de descuento en casi toda la web; en línea blanca, desde S/999.",
+      "code": "SIP50",
+      "kind": "card",
+      "benefit": "S/50 OFF",
+      "conditions": "Compra mínima S/429 (S/999 en línea blanca). Pagando con tarjeta Sip de crédito o débito. Excluye cemento, climatización, limpieza y fierros. Del 7 al 13 de diciembre. Solo productos vendidos y despachados por Promart en promart.pe; no aplica a productos con etiqueta de liquidación ni en tiendas físicas. Máximo 1 cupón por cliente.",
+      "sourceUrl": "https://www.promart.pe/terminos-y-condiciones-promocionales/#cuponsip50-diciembre-2026",
+      "validFrom": "2026-12-07",
+      "validUntil": "2026-12-13",
+      "verifiedAt": "2026-12-09",
+      "verificationMarkers": [
+        "sip50"
+      ]
+    },
+    {
+      "id": "promart-regalazo50",
+      "store": "Promart",
+      "title": "S/50 en toda la web con tarjeta Sip",
+      "description": "Cupón navideño de Promart para casi toda la web.",
+      "code": "REGALAZO50",
+      "kind": "card",
+      "benefit": "S/50 OFF",
+      "conditions": "Compra mínima S/399, pagando con tarjeta Sip. Excluye línea blanca, Navidad, climatización, cemento, fierros, cables y limpieza. Solo productos vendidos y despachados por Promart en promart.pe; no aplica a productos con etiqueta de liquidación ni en tiendas físicas. Máximo 1 cupón por cliente.",
+      "sourceUrl": "https://www.promart.pe/terminos-y-condiciones-promocionales/#regalazo50-diciembre-2026",
+      "validFrom": "2026-12-07",
+      "validUntil": "2026-12-31",
+      "verifiedAt": "2026-12-09",
+      "verificationMarkers": [
+        "regalazo50"
+      ]
+    },
+    {
+      "id": "promart-santa40",
+      "store": "Promart",
+      "title": "S/40 en toda la web con tarjeta Sip",
+      "description": "Cupón navideño de Promart para casi toda la web.",
+      "code": "SANTA40",
+      "kind": "card",
+      "benefit": "S/40 OFF",
+      "conditions": "Compra mínima S/399, pagando con tarjeta Sip. Excluye línea blanca, Navidad, climatización, cemento, fierros, cables y limpieza. Solo productos vendidos y despachados por Promart en promart.pe; no aplica a productos con etiqueta de liquidación ni en tiendas físicas. Máximo 1 cupón por cliente.",
+      "sourceUrl": "https://www.promart.pe/terminos-y-condiciones-promocionales/#santa40-diciembre-2026",
+      "validFrom": "2026-12-07",
+      "validUntil": "2026-12-31",
+      "verifiedAt": "2026-12-09",
+      "verificationMarkers": [
+        "santa40"
+      ]
+    },
+    {
+      "id": "promart-rodolfo30",
+      "store": "Promart",
+      "title": "S/30 en toda la web con tarjeta Sip",
+      "description": "Cupón navideño de Promart para casi toda la web.",
+      "code": "RODOLFO30",
+      "kind": "card",
+      "benefit": "S/30 OFF",
+      "conditions": "Compra mínima S/249, pagando con tarjeta Sip. Excluye línea blanca, Navidad, climatización, cemento, fierros, cables y limpieza. Solo productos vendidos y despachados por Promart en promart.pe; no aplica a productos con etiqueta de liquidación ni en tiendas físicas. Máximo 1 cupón por cliente.",
+      "sourceUrl": "https://www.promart.pe/terminos-y-condiciones-promocionales/#rodolfo30-diciembre-2026",
+      "validFrom": "2026-12-07",
+      "validUntil": "2026-12-31",
+      "verifiedAt": "2026-12-09",
+      "verificationMarkers": [
+        "rodolfo30"
+      ]
+    },
+    {
+      "id": "promart-elfo20",
+      "store": "Promart",
+      "title": "S/20 en toda la web con tarjeta Sip",
+      "description": "Cupón navideño de Promart para casi toda la web.",
+      "code": "ELFO20",
+      "kind": "card",
+      "benefit": "S/20 OFF",
+      "conditions": "Compra mínima S/249, pagando con tarjeta Sip. Excluye línea blanca, Navidad, climatización, cemento, fierros, cables y limpieza. Solo productos vendidos y despachados por Promart en promart.pe; no aplica a productos con etiqueta de liquidación ni en tiendas físicas. Máximo 1 cupón por cliente.",
+      "sourceUrl": "https://www.promart.pe/terminos-y-condiciones-promocionales/#elfo20-diciembre-2026",
+      "validFrom": "2026-12-07",
+      "validUntil": "2026-12-31",
+      "verifiedAt": "2026-12-09",
+      "verificationMarkers": [
+        "elfo20"
+      ]
+    },
+    {
+      "id": "promart-pisos70",
+      "store": "Promart",
+      "title": "S/70 en pisos y revestimientos",
+      "description": "Para pisos y revestimientos, pagando con tarjeta de crédito Sip.",
+      "code": "PISOS70",
+      "kind": "card",
+      "benefit": "S/70 OFF",
+      "conditions": "Compra mínima S/699 en pisos y revestimientos, pagando con tarjeta de crédito Sip. Válido hasta el 31 de enero de 2027. Solo productos vendidos y despachados por Promart en promart.pe; no aplica a productos con etiqueta de liquidación ni en tiendas físicas. Máximo 1 cupón por cliente.",
+      "sourceUrl": "https://www.promart.pe/terminos-y-condiciones-promocionales/#pisos70-diciembre-2026",
+      "validFrom": "2026-12-01",
+      "validUntil": "2027-01-31",
+      "verifiedAt": "2026-12-09",
+      "verificationMarkers": [
+        "pisos70"
+      ]
+    },
+    {
+      "id": "curacao-bbvaxmas",
+      "store": "La Curacao",
+      "title": "15% con BBVA (hasta S/200)",
+      "description": "Descuento navideño en la web de La Curacao pagando con BBVA.",
+      "code": "BBVAXMAS",
+      "kind": "card",
+      "benefit": "15% hasta S/200",
+      "conditions": "Compra mínima S/599, con tarjeta de crédito o débito BBVA. 1 uso por cliente; stock limitado de cupones. No aplica al delivery. Del 5 al 20 de diciembre.",
+      "sourceUrl": "https://www.lacuracao.pe/terminos-y-condiciones",
+      "validFrom": "2026-12-05",
+      "validUntil": "2026-12-20",
+      "verifiedAt": "2026-12-09",
+      "verificationMarkers": [
+        "bbvaxmas"
+      ]
+    },
+    {
+      "id": "curacao-bcp200",
+      "store": "La Curacao",
+      "title": "S/200 con Visa BCP en cuotas",
+      "description": "Descuento en la web de La Curacao pagando con Visa BCP de 2 a 12 cuotas sin intereses.",
+      "code": "BCP200",
+      "kind": "card",
+      "benefit": "S/200 OFF",
+      "conditions": "Compra mínima S/1,999 con tarjeta de crédito Visa BCP, eligiendo de 2 a 12 cuotas sin intereses. Hasta agotar stock.",
+      "sourceUrl": "https://www.lacuracao.pe/terminos-y-condiciones",
+      "validFrom": "2026-12-01",
+      "validUntil": "2026-12-31",
+      "verifiedAt": "2026-12-09",
+      "verificationMarkers": [
+        "bcp200"
+      ]
+    },
+    {
+      "id": "curacao-scb250",
+      "store": "La Curacao",
+      "title": "15% con Tarjeta Única o Santander (hasta S/250)",
+      "description": "Descuento en la web de La Curacao con tarjeta Visa Santander Consumer o Tarjeta Única.",
+      "code": "SCB250",
+      "kind": "card",
+      "benefit": "15% hasta S/250",
+      "conditions": "Compra mínima S/699. Un uso por tarjeta; fondo promocional limitado. Del 1 al 20 de diciembre.",
+      "sourceUrl": "https://www.lacuracao.pe/terminos-y-condiciones",
+      "validFrom": "2026-12-01",
+      "validUntil": "2026-12-20",
+      "verifiedAt": "2026-12-09",
+      "verificationMarkers": [
+        "scb250"
+      ]
+    },
+    {
+      "id": "curacao-power120",
+      "store": "La Curacao",
+      "title": "S/120 con Powerpay",
+      "description": "Descuento en la web de La Curacao financiando con Powerpay.",
+      "code": "POWER120",
+      "kind": "card",
+      "benefit": "S/120 OFF",
+      "conditions": "Compra mínima S/999, pagando con Powerpay (crédito previa evaluación). Fondo promocional limitado.",
+      "sourceUrl": "https://www.lacuracao.pe/terminos-y-condiciones",
+      "validFrom": "2026-12-01",
+      "validUntil": "2026-12-31",
+      "verifiedAt": "2026-12-09",
+      "verificationMarkers": [
+        "power120"
+      ]
+    },
+    {
+      "id": "efe-bcpefe",
+      "store": "Efe",
+      "title": "S/150 con tarjeta BCP",
+      "description": "Descuento online en Efe con tarjetas de crédito Visa o American Express BCP, en 3, 6, 9 o 12 cuotas.",
+      "code": "BCPEFE",
+      "kind": "card",
+      "benefit": "S/150 OFF",
+      "conditions": "Compra mínima S/1,499. 150 cupones. Solo compras online.",
+      "sourceUrl": "https://www.viabcp.com/blog-bcp/mejores-regalos-navidad-tarjetas-bcp",
+      "validFrom": "2026-12-01",
+      "validUntil": "2026-12-31",
+      "verifiedAt": "2026-12-09",
+      "verificationMarkers": [
+        "bcpefe"
+      ]
+    },
+    {
+      "id": "ishop-iphone18-bcp",
+      "store": "iShop",
+      "title": "S/200 en el iPhone 18 Pro Max con BCP",
+      "description": "Descuento en el iPhone 18 Pro Max pagando con tarjeta de crédito Visa o American Express BCP.",
+      "code": "200iPhone18ProMaxBCP",
+      "kind": "card",
+      "benefit": "S/200 OFF",
+      "conditions": "Solo iPhone 18 Pro Max. Visa BCP de 2 a 12 cuotas; American Express BCP de 2 a 24 cuotas. Tienda física y online.",
+      "sourceUrl": "https://www.viabcp.com/blog-bcp/mejores-regalos-navidad-tarjetas-bcp",
+      "validFrom": "2026-12-01",
+      "validUntil": "2026-12-31",
+      "verifiedAt": "2026-12-09",
+      "verificationMarkers": [
+        "200iphone18promaxbcp"
+      ]
+    }
+  ]
+}
