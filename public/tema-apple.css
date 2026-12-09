@@ -3020,3 +3020,22 @@ html.dark .pz-obj-caja { background: #1c1c1e; color: #f5f5f7; }
 }
 /* gráfica del historial: tamaño moderado en pantallas anchas */
 [id$="-content-monitoreo"] svg[viewBox="0 0 640 170"] { max-height: 200px; }
+
+/* Monitoreados: tienda con su nombre y logo, y aviso de «más barato en otra tienda». */
+.pz-mon-tienda { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: #6e6e73; white-space: nowrap; }
+.pz-mon-tienda-logo { width: 16px; height: 16px; object-fit: contain; border-radius: 4px; background: #fff; flex: none; }
+html.dark .pz-mon-tienda { color: #a1a1a6; }
+.pz-mon-mejor {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; max-width: 100%;
+  padding: 7px 12px; border-radius: 10px; font-size: 13px; line-height: 1.35; text-decoration: none;
+  background: #e8f6ee; color: #0f5132; border: 1px solid #bfe5cf;
+  transition: background-color .18s ease, border-color .18s ease;
+}
+.pz-mon-mejor strong { font-weight: 700; }
+.pz-mon-mejor:hover { background: #d9f0e3; border-color: #9fd8b8; }
+.pz-mon-mejor:focus-visible { outline: 2px solid var(--ap-blue, #0071e3); outline-offset: 2px; }
+.pz-mon-mejor-ir { margin-left: auto; padding-left: 4px; font-weight: 600; color: #0a7a3e; white-space: nowrap; }
+html.dark .pz-mon-mejor { background: rgba(48, 209, 88, .12); color: #b8f0cc; border-color: rgba(48, 209, 88, .3); }
+html.dark .pz-mon-mejor:hover { background: rgba(48, 209, 88, .2); }
+html.dark .pz-mon-mejor-ir { color: #7ee2a0; }
+@media (prefers-reduced-motion: reduce) { .pz-mon-mejor { transition: none; } }
