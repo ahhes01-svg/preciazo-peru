@@ -23,7 +23,7 @@
     { q: 'macbook air m4', name: 'MacBook Air M4', detail: 'Apple' },
   ];
   // Distintos de los productos de «Dónde se ahorra más hoy», para no repetir.
-  var POPULAR = ['PS5', 'iPhone 17', 'Parlante JBL', 'Laptop Victus', 'Panetón', 'Airfryer'];
+  var POPULAR = ['PS5', 'GTA 6', 'iPhone 17', 'Parlante JBL', 'Laptop Victus 16GB RAM', 'Panetón', 'Airfryer'];
 
   // Íconos de línea propios (24×24, trazo 1.6), uno por categoría.
   var ICONS = {
