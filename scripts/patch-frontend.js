@@ -189,6 +189,16 @@ const PATCHES = [
   ['precio atípico: etiqueta «Precio sospechoso» en ámbar',
     '!e.priceVerified&&e.kind===`product`?`Precio no incluido en la comparación`',
     'e.priceOutlier?(0,G.jsx)(`span`,{className:`pz-sospechoso`,children:`Precio sospechoso`}):!e.priceVerified&&e.kind===`product`?`Precio no incluido en la comparación`'],
+  // «Alertas» se une a «Monitoreados» (public/alertas.js): sin botón propio en el menú; el número
+  // del menú pasa a Monitoreados y cuenta solo los avisos nuevos desde la última visita.
+  ['Alertas dentro de Monitoreados: menú',
+    '{id:`monitoreo`,label:`Monitoreados`,icon:x,count:S.length},{id:`alertas`,label:`Alertas`,icon:T,count:w.filter(e=>!e.seen).length},',
+    '{id:`monitoreo`,label:`Monitoreados`,icon:x,count:__pzAlertas.badge(w)||void 0},'],
+  ['Alertas dentro de Monitoreados: tarjeta «En precio objetivo»',
+    'note:`alertas activadas`,onClick:()=>t(`alertas`)}', 'note:`alertas activadas`,onClick:()=>t(`monitoreo`)}'],
+  ['Alertas dentro de Monitoreados: aviso en la tarjeta del producto',
+    '(0,G.jsx)(`span`,{className:`text-xs text-slate-400`,children:e.store})',
+    '(0,G.jsx)(`span`,{className:`text-xs text-slate-400`,children:e.store}),__pzAlertas.etiqueta(e.id)&&(0,G.jsx)(`span`,{className:`pz-alerta-tag`,children:__pzAlertas.etiqueta(e.id)})'],
 ];
 
 let applied = 0;
@@ -199,6 +209,24 @@ for (const [name, from, to, times = 1] of PATCHES) {
     process.exit(1);
   }
   src = src.split(from).join(to);
+  applied++;
+}
+// Alertas dentro de Monitoreados: la sección «Alertas» desaparece. Los avisos nuevos se ven
+// como etiqueta en cada producto y como número en el menú; al abrir Monitoreados se marcan
+// como vistos (un elemento oculto llama a __pzAlertas.marcar; Radix solo dibuja el contenido de
+// la pestaña activa).
+{
+  const start = src.indexOf('(0,G.jsxs)(cp,{value:`alertas`,children:[');
+  const endMark = 'Los nuevos mínimos también aparecerán aquí.`})]}),';
+  const end = src.indexOf(endMark, start);
+  const anchor = '(0,G.jsxs)(`div`,{className:`mb-5 grid gap-3 sm:grid-cols-3`';
+  if (start < 0 || end < start || src.split(anchor).length !== 2) {
+    console.error('✗ Parche "Alertas dentro de Monitoreados": no se encontró la sección de alertas. No se modificó nada.');
+    process.exit(1);
+  }
+  src = src.slice(0, start) + src.slice(end + endMark.length);
+  // nuevas(w) arma las etiquetas de cada producto antes de dibujar la lista.
+  src = src.replace(anchor, '(__pzAlertas.nuevas(w),(0,G.jsx)(`span`,{hidden:!0,ref:__pzAlertas.marcar})),' + anchor);
   applied++;
 }
 // Política de privacidad: el texto vive en scripts/politica-privacidad.js y reemplaza el bloque
