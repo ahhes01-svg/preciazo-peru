@@ -511,9 +511,11 @@ const CARO = 1000;
 const INFLADO = 1.3;
 // Destacados para «Todas las categorías».
 const DEST_MIN = 300;
+// En subcategorías, desde este precio un producto cuenta como llamativo (no de pocos soles).
+const LLAMATIVO_MIN = 100;
 // Las subcategorías que la gente más busca (celulares, consolas, TV, parlantes, laptops…).
 const DEST_SUBS = ['celulares', 'tablets', 'smartwatch', 'audifonos', 'parlantes', 'barras-de-sonido', 'televisores', 'consolas', 'camaras', 'laptops', 'monitores', 'refrigeradoras', 'lavadoras', 'freidoras-de-aire', 'aspiradoras'];
-const DEST_BRANDS = '\\m(apple|iphone|ipad|macbook|airpods|samsung|galaxy|sony|playstation|ps5|nintendo|xbox|lg|xiaomi|redmi|poco|jbl|bose|beats|marshall|sonos|lenovo|hp|asus|acer|dell|msi|huawei|honor|motorola|oppo|realme|vivo|tcl|hisense|philips|oster|bosch|electrolux|mabe|whirlpool|indurama|ninja|dyson|canon|nikon|gopro|dji|logitech|garmin|amazfit|epson|razer|hyperx)\\M';
+const DEST_BRANDS = '\\m(apple|iphone|ipad|macbook|airpods|samsung|galaxy|sony|playstation|ps5|nintendo|xbox|lg|xiaomi|redmi|poco|jbl|bose|beats|marshall|sonos|lenovo|hp|asus|acer|dell|msi|huawei|honor|motorola|oppo|realme|vivo|tcl|hisense|philips|oster|bosch|electrolux|mabe|whirlpool|indurama|ninja|dyson|canon|nikon|gopro|dji|logitech|garmin|amazfit|epson|razer|hyperx|sennheiser|skullcandy|soundcore|anker|edifier|baseus|audio-technica|jabra|kingston|sandisk|western digital|seagate|tp-link|fujifilm|braun|remington|donofrio)\\M';
 const DROP_HOURS = 72;
 // pz_ofertas_ref guarda solo la referencia de cada oferta (tienda + producto), su subcategoría y
 // sus porcentajes; el nombre, la marca, la imagen, el enlace y los precios se leen del catálogo
@@ -680,7 +682,15 @@ async function categoryListing({ cat = '', vista = 'descuento', orden = 'descuen
   const forStores = build(['cat', 'dest', 'vista', 'q', 'dmin', 'pmin', 'pmax', 'marcas']);
   const forBrands = build(['cat', 'dest', 'vista', 'q', 'dmin', 'pmin', 'pmax', 'tiendas']);
   const forRange = build(['cat', 'dest', 'vista', 'q']);
-  const order = orden === 'precio-asc' ? 'price ASC' : orden === 'precio-desc' ? 'price DESC' : `${PCT} DESC, price ASC`;
+  // En una subcategoría, por defecto van primero los productos llamativos (marcas conocidas y no de
+  // pocos soles), cada grupo ordenado por descuento: así no abren la lista audífonos de S/ 1.
+  const params = all.params.slice();
+  let order = orden === 'precio-asc' ? 'price ASC' : orden === 'precio-desc' ? 'price DESC' : `${PCT} DESC, price ASC`;
+  if (!destacados && orden === 'descuento') {
+    params.push(DEST_BRANDS);
+    const marca = `(coalesce(brand, '') || ' ' || name) ~* $${params.length}`;
+    order = `CASE WHEN ${marca} AND price >= ${LLAMATIVO_MIN} THEN 0 WHEN ${marca} THEN 1 WHEN price >= ${LLAMATIVO_MIN} THEN 2 ELSE 3 END, ${PCT} DESC, price DESC`;
+  }
   const limit = Math.min(Math.max(Number(n) || 25, 1), 60);
   const offset = Math.min(Math.max(Number(desde) || 0, 0), 5000);
   const [rows, total, stores, brands, range] = await Promise.all([
@@ -690,7 +700,7 @@ async function categoryListing({ cat = '', vista = 'descuento', orden = 'descuen
                SELECT *, row_number() OVER (PARTITION BY sub ORDER BY ${PCT} DESC, price DESC, store, pid) AS r FROM pz_ofertas_v WHERE ${all.where}
              ) t ORDER BY r, ${PCT} DESC, store, pid LIMIT ${limit} OFFSET ${offset}`, all.params)
       : sql(`SELECT store, pid, name, brand, image, url, price, list_price, otras, prev_price, changed_at FROM pz_ofertas_v
-         WHERE ${all.where} ORDER BY ${order}, store, pid LIMIT ${limit} OFFSET ${offset}`, all.params),
+         WHERE ${all.where} ORDER BY ${order}, store, pid LIMIT ${limit} OFFSET ${offset}`, params),
     sql(`SELECT count(*) FROM pz_ofertas_v WHERE ${all.where}`, all.params),
     sql(`SELECT store, count(*) FROM pz_ofertas_v WHERE ${forStores.where} GROUP BY 1 ORDER BY 2 DESC`, forStores.params),
     sql(`SELECT lower(brand), min(brand), count(*) FROM pz_ofertas_v WHERE ${forBrands.where} AND brand IS NOT NULL AND brand <> '' GROUP BY 1 ORDER BY 3 DESC LIMIT 40`, forBrands.params),
