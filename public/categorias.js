@@ -5,7 +5,7 @@
 //   precio» (bajó frente al recorrido anterior, medido por nosotros).
 // - Las categorías filtran: todo, un grupo (Tecnología…) o una subcategoría (Celulares…).
 // - Filtros de tienda, marca y precio; de 25 en 25. Todo va en la dirección
-//   (?seccion=descuentos&vista=…&cat=…), así un enlace abre la misma vista.
+//   (/descuentos/<categoría>/<subcategoría>?orden=…), así un enlace abre la misma vista.
 (function () {
   'use strict';
 
@@ -64,17 +64,21 @@
   }
   function subCount(s) { return s.descuentos != null ? s.descuentos : s.productos; }
 
-  // ───────── dirección (?seccion=descuentos&cat=…) ─────────
+  // ───────── dirección (/descuentos/<categoría>/<subcategoría>?orden=…&dmin=…) ─────────
+  // rutas.js abre la sección según la dirección; aquí se lee y escribe la categoría y los filtros.
   var PARAMS = ['cat', 'vista', 'orden', 'dmin', 'tiendas', 'marcas', 'pmin', 'pmax', 'buscar', 'seccion'];
-  // ?seccion=categorias es el nombre anterior de la sección: sigue abriendo Descuentos.
-  function isSection(q) { return !!q.get('cat') || q.get('seccion') === 'descuentos' || q.get('seccion') === 'categorias'; }
+  function enRuta() { return /^\/descuentos(\/|$)/.test(location.pathname); }
+  function catDeRuta() {
+    var m = location.pathname.match(/^\/descuentos\/([a-z0-9-]+\/[a-z0-9-]+)\/?$/);
+    return m ? m[1] : null;
+  }
   function readUrl() {
     var q = new URLSearchParams(location.search);
     var list = function (k) { return (q.get(k) || '').split(',').filter(Boolean); };
     var num = function (k) { var v = q.get(k); return v != null && v !== '' && isFinite(+v) ? +v : null; };
     return {
       // Siempre hay una subcategoría elegida; sin ninguna en la dirección se abre Celulares.
-      cat: /^[a-z0-9-]+\/[a-z0-9-]+$/.test(q.get('cat') || '') ? q.get('cat') : DEFAULT_CAT,
+      cat: catDeRuta() || (/^[a-z0-9-]+\/[a-z0-9-]+$/.test(q.get('cat') || '') ? q.get('cat') : DEFAULT_CAT),
       vista: 'descuento',   // «Bajaron de precio» se quitó; la sección es solo de descuentos
       orden: ORDENES.some(function (o) { return o.id === q.get('orden'); }) ? q.get('orden') : 'descuento',
       dmin: DESCUENTOS.indexOf(num('dmin')) >= 0 ? num('dmin') : 0,
@@ -87,9 +91,7 @@
   function writeUrl(push) {
     var q = new URLSearchParams(location.search);
     PARAMS.concat(['q']).forEach(function (k) { q.delete(k); });
-    q.set('seccion', 'descuentos');
     if (state.vista === 'bajaron') q.set('vista', 'bajaron');
-    if (state.cat) q.set('cat', state.cat);
     {
       if (state.orden !== 'descuento') q.set('orden', state.orden);
       if (state.dmin) q.set('dmin', String(state.dmin));
@@ -100,7 +102,8 @@
       if (state.q) q.set('buscar', state.q);
     }
     var s = q.toString().replace(/%2F/g, '/').replace(/%2C/g, ',');
-    var url = location.pathname + (s ? '?' + s : '') + location.hash;
+    var ruta = '/descuentos' + (state.cat ? '/' + state.cat : '');
+    var url = ruta + (s ? '?' + s : '') + location.hash;
     if (url === location.pathname + location.search + location.hash) return;
     // Cambiar de categoría crea un paso en el historial («atrás» vuelve a la anterior);
     // los filtros solo reemplazan la dirección actual.
@@ -110,7 +113,7 @@
     var q = new URLSearchParams(location.search);
     var had = false;
     PARAMS.forEach(function (k) { if (q.has(k)) { had = true; q.delete(k); } });
-    if (had) { var s = q.toString(); history.replaceState(history.state, '', location.pathname + (s ? '?' + s : '') + location.hash); }
+    if (had && !enRuta()) { var s = q.toString(); history.replaceState(history.state, '', location.pathname + (s ? '?' + s : '') + location.hash); }
   }
 
   // ───────── datos ─────────
@@ -341,7 +344,7 @@
       g.sub.filter(function (s) { return subCount(s) > 0; }).forEach(function (s) {
         var key = g.slug + '/' + s.slug;
         list.appendChild(el('li', {}, [el('a', {
-          href: '?cat=' + key, class: 'pz-cat-sub', 'data-c': key,
+          href: '/descuentos/' + key, class: 'pz-cat-sub', 'data-c': key,
           onclick: function (e) { e.preventDefault(); go({ cat: key }); },
           onpointerenter: function () { prefetch(key); }, onfocus: function () { prefetch(key); },
         }, [el('span', { text: s.nombre }), el('span', { class: 'pz-cat-count', text: int(subCount(s)) })])]));
@@ -356,7 +359,7 @@
   function catChips() {
     var g = state.cat ? state.cat.split('/')[0] : '';
     var chip = function (key, label, current) {
-      return el('a', { href: '?cat=' + key, class: 'pz-cat-sib', 'aria-current': current ? 'page' : null,
+      return el('a', { href: '/descuentos/' + key, class: 'pz-cat-sib', 'aria-current': current ? 'page' : null,
         onclick: function (e) { e.preventDefault(); if (state.cat !== key) go({ cat: key }); }, ontouchstart: function () { prefetch(key); }, text: label });
     };
     // Grupo (abre su primera subcategoría) y, debajo, las subcategorías del grupo.
@@ -475,6 +478,7 @@
   function listing(found) {
     var box = el('div', { class: 'pz-cat-list' });
     var title = found.sub ? found.sub.nombre : found.grupo.nombre;
+    if (enRuta()) document.title = 'Ofertas en ' + title + ' | Preciazo';
     box.appendChild(el('div', { class: 'pz-cat-head' }, [
       el('h2', { class: 'pz-cat-title', text: title }),
       el('p', { class: 'pz-cat-sub-count', 'aria-live': 'polite', text: data && !loading ? int(data.total) + (data.total === 1 ? ' producto' : ' productos') : '' }),
@@ -738,35 +742,16 @@
     root = node;
     state = readUrl();
     // Al abrir la sección desde el menú se crea un paso en el historial («atrás» vuelve a donde
-    // estaba); si se llegó con un enlace (?cat=… o ?seccion=categorias) solo se ordena la dirección.
-    var q = new URLSearchParams(location.search);
-    writeUrl(!isSection(q));
+    // estaba); si se llegó con un enlace (/descuentos/…) solo se ordena la dirección.
+    writeUrl(!enRuta());
     loadTree();   // con copia guardada se dibuja al instante; esto solo la renueva
     loadList(false);
   }
 
-  // Un enlace con ?seccion=descuentos (o ?cat=…) abre la sección al cargar la página.
-  function openFromUrl() {
-    var q = new URLSearchParams(location.search);
-    if (!isSection(q)) return true;
-    var btn = document.querySelector('[data-nav="conectores"]');
-    // Hasta que React toma la página, el botón no responde al clic.
-    if (!btn || !Object.keys(btn).some(function (k) { return k.indexOf('__reactProps') === 0; })) return false;
-    if (!document.getElementById('pz-categorias')) btn.click();
-    return true;
-  }
-  var tries = 0;
-  var opener = setInterval(function () { if (openFromUrl() || ++tries > 300) clearInterval(opener); }, 100);
-
   // «Atrás» / «adelante» del navegador dentro de la sección.
-  window.addEventListener('popstate', function () {
-    if (!root) return;
-    var q = new URLSearchParams(location.search);
-    if (!isSection(q)) {
-      var cmp = document.querySelector('[data-nav="comparar"]');
-      if (cmp) cmp.click();
-      return;
-    }
+  window.addEventListener('pz-popstate', function () {
+    // Fuera de /descuentos, rutas.js cambia de pestaña.
+    if (!root || !enRuta() || !document.body.contains(root)) return;
     state = readUrl();
     loadList(false);
   });

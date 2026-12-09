@@ -18,6 +18,22 @@
       "destination": "/api/index"
     },
     {
+      "source": "/descuentos",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/descuentos/:grupo/:sub",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/monitoreados",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/cupones",
+      "destination": "/index.html"
+    },
+    {
       "source": "/producto",
       "destination": "/producto.html"
     },

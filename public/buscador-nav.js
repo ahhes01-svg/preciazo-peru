@@ -63,7 +63,7 @@
     if (sync()) {
       var nav = document.getElementById('main-navigation');
       if (nav) new MutationObserver(sync).observe(nav, { subtree: true, attributes: true, attributeFilter: ['aria-current'] });
-      window.addEventListener('popstate', function () { setTimeout(sync, 0); });
+      window.addEventListener('pz-popstate', function () { setTimeout(sync, 0); });
       if (narrow.addEventListener) narrow.addEventListener('change', sync);
       return;
     }

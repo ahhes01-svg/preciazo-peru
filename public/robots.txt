@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /api/
+Disallow: /monitoreados
+
+Sitemap: https://preciazo-peru.vercel.app/sitemap.xml
