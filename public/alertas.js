@@ -131,6 +131,18 @@
   }
   window.__pzObjetivo = { abrir: abrir, cerrar: cerrar };
 
+  // «Revisado hace 2 h»: más corto y claro que la fecha completa (que queda en el title).
+  window.__pzHace = function (iso) {
+    var t = Date.parse(iso); if (isNaN(t)) return '';
+    var min = Math.round((Date.now() - t) / 60000);
+    if (min < 2) return 'Revisado recién';
+    if (min < 60) return 'Revisado hace ' + min + ' min';
+    var h = Math.round(min / 60);
+    if (h < 24) return 'Revisado hace ' + h + ' h';
+    var d = Math.round(h / 24);
+    return d === 1 ? 'Revisado ayer' : 'Revisado hace ' + d + ' días';
+  };
+
   // Confirmación al dejar de monitorear: misma ventana que el objetivo, con el nombre del producto.
   // Devuelve una promesa: true si confirma, false si cancela (Esc, clic fuera o «Cancelar»).
   window.__pzConfirmarQuitar = function (p) {

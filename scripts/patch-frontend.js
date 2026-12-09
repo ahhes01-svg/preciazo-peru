@@ -203,14 +203,14 @@ const PATCHES = [
     '(0,G.jsxs)(`div`,{className:`min-w-0 pz-mon-prod`,children:[e.imageUrl?(0,G.jsx)(`img`,{src:e.imageUrl,alt:``,loading:`lazy`,className:`pz-mon-img`}):(0,G.jsx)(`div`,{className:`pz-mon-img pz-mon-img-vacia`,"aria-hidden":`true`,children:String(e.storeName||e.store||`?`).slice(0,1)}),(0,G.jsxs)(`div`,{className:`flex items-center gap-2`,children:[(0,G.jsx)(rh,'],
   ['Monitoreados: precio objetivo bajo el nombre (se define o cambia desde aquí)',
     '(0,G.jsxs)(`p`,{className:`mt-1 text-xs text-slate-500`,children:[`Actualizado: `,Mm(e.updatedAt)]}),',
-    '(0,G.jsxs)(`p`,{className:`mt-1 text-xs text-slate-500`,children:[`Actualizado: `,Mm(e.updatedAt)]}),(0,G.jsxs)(`div`,{className:`pz-mon-obj${e.targetPrice!=null&&e.currentPrice!=null&&e.currentPrice<=e.targetPrice?` pz-mon-obj-ok`:``}`,children:[e.targetPrice!=null&&(0,G.jsx)(`span`,{children:e.currentPrice!=null&&e.currentPrice<=e.targetPrice?`Tu objetivo: ${jm(e.targetPrice,e.currency)} · alcanzado`:`Tu objetivo: ${jm(e.targetPrice,e.currency)}${e.currentPrice!=null?` · faltan ${jm(e.currentPrice-e.targetPrice,e.currency)}`:``}`}),(0,G.jsx)(`button`,{type:`button`,className:`pz-mon-obj-btn`,onClick:()=>__pzObjetivo.abrir(e),"aria-label":e.targetPrice!=null?`Cambiar precio objetivo de ${e.title}`:`Definir precio objetivo de ${e.title}`,children:e.targetPrice!=null?`Cambiar`:`+ Avísame si baja a…`})]}),'],
+    '(0,G.jsx)(`p`,{className:`mt-1 text-xs text-slate-500`,title:`Actualizado: ${Mm(e.updatedAt)}`,children:window.__pzHace?__pzHace(e.checkedAt||e.updatedAt):`Actualizado: ${Mm(e.updatedAt)}`}),(0,G.jsxs)(`div`,{className:`pz-mon-obj${e.targetPrice!=null&&e.currentPrice!=null&&e.currentPrice<=e.targetPrice?` pz-mon-obj-ok`:``}`,children:[e.targetPrice!=null&&(0,G.jsx)(`span`,{children:e.currentPrice!=null&&e.currentPrice<=e.targetPrice?`Tu objetivo: ${jm(e.targetPrice,e.currency)} · alcanzado`:`Tu objetivo: ${jm(e.targetPrice,e.currency)}${e.currentPrice!=null?` · faltan ${jm(e.currentPrice-e.targetPrice,e.currency)}`:``}`}),(0,G.jsx)(`button`,{type:`button`,className:`pz-mon-obj-btn`,onClick:()=>__pzObjetivo.abrir(e),"aria-label":e.targetPrice!=null?`Cambiar precio objetivo de ${e.title}`:`Definir precio objetivo de ${e.title}`,children:e.targetPrice!=null?`Cambiar`:`+ Avísame si baja a…`})]}),'],
   // La lista se puede recargar desde fuera de React (public/alertas.js, al guardar un objetivo).
   ['Monitoreados: recargar la lista desde fuera',
     'M(!1)}},[]),se=(0,h.useCallback)', 'M(!1)}},[]),__pzR=(window.__pzRecargar=U),se=(0,h.useCallback)'],
   // Historial con todas las lecturas al mismo precio: una línea de texto, no una gráfica plana.
   ['Monitoreados: historial sin cambios',
     'return(0,G.jsxs)(`div`,{className:`mt-5 border-t border-slate-100 pt-4`,',
-    'if(c===l)return(0,G.jsx)(`div`,{className:`mt-4 rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-4 py-3`,children:(0,G.jsxs)(`div`,{className:`flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between`,children:[(0,G.jsxs)(`p`,{className:`text-sm text-slate-500`,children:[(0,G.jsx)(`span`,{className:`font-semibold text-slate-700`,children:`Historial:`}),` sin cambios, ${jm(c,t)} en ${a.length} lecturas desde el ${m(f)}`]}),o]})});return(0,G.jsxs)(`div`,{className:`mt-5 border-t border-slate-100 pt-4`,'],
+    'if(c===l)return(0,G.jsx)(`div`,{className:`pz-hist-igual mt-4 rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-4 py-3`,children:(0,G.jsxs)(`div`,{className:`flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between`,children:[(0,G.jsxs)(`p`,{className:`text-sm text-slate-500`,children:[(0,G.jsx)(`span`,{className:`font-semibold text-slate-700`,children:`Historial:`}),` sin cambios desde el ${m(f)}`]}),o]})});return(0,G.jsxs)(`div`,{className:`mt-5 border-t border-slate-100 pt-4`,'],
   ['Monitoreados: cambio con flecha y porcentaje',
     'value:r===null?`Sin lectura previa`:`${r>0?`+`:``}${jm(r,e.currency)}`',
     'value:r===null?`Sin lectura previa`:r===0?`Sin cambio`:`${r<0?`↓`:`↑`} ${jm(Math.abs(r),e.currency)}${e.previousPrice?` (${Math.round(Math.abs(r)/e.previousPrice*100)} %)`:``}`'],
@@ -242,6 +242,14 @@ const PATCHES = [
   ['Monitoreados: confirmar con ventana propia al quitar',
     'async function Pe(e){window.confirm(`¿Dejar de monitorear este producto? Su historial también se eliminará.`)&&(',
     'async function Pe(e){await window.__pzConfirmarQuitar((S||[]).find(t=>t.id===e))&&('],
+  // Cifras sin repetir: «Cambio» solo si hubo cambio y «Mínimo» solo si es menor que el actual.
+  // El hueco se mantiene en escritorio (columnas fijas) y se oculta en móvil.
+  ['Monitoreados: cambio solo si cambió',
+    '(0,G.jsx)(Qm,{label:`Cambio`,value:r===null?`Sin lectura previa`:r===0?`Sin cambio`:',
+    'r===null||r===0?(0,G.jsx)(`div`,{className:`pz-mon-hueco`}):(0,G.jsx)(Qm,{label:`Cambio`,value:r===null?`Sin lectura previa`:r===0?`Sin cambio`:'],
+  ['Monitoreados: mínimo solo si es menor',
+    '(0,G.jsx)(Qm,{label:`Mínimo histórico`,value:jm(e.historicalMin,e.currency)})',
+    'e.historicalMin!=null&&e.currentPrice!=null&&e.historicalMin<e.currentPrice?(0,G.jsx)(Qm,{label:`Mínimo histórico`,value:jm(e.historicalMin,e.currency)}):(0,G.jsx)(`div`,{className:`pz-mon-hueco`})'],
 ];
 
 let applied = 0;
