@@ -2879,3 +2879,25 @@ main section p[data-pz-oculto] { display: none !important; }
 .pz-saludo { animation: pz-saludo-in 420ms cubic-bezier(.2, .8, .2, 1) both; text-wrap: balance; }
 html[data-busqueda] .pz-saludo { display: none !important; }
 @keyframes pz-saludo-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* Monitoreados con avisos (public/alertas.js): novedades arriba y etiqueta en cada producto. */
+.pz-novedades {
+  border-radius: 20px;
+  padding: 16px;
+  background: color-mix(in srgb, var(--ap-blue, #0071e3) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ap-blue, #0071e3) 18%, transparent);
+  animation: pz-nov-in 360ms cubic-bezier(.2, .8, .2, 1) both;
+}
+.pz-novedades-titulo { margin: 0 0 12px; font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+.pz-novedades [data-slot="card"] { box-shadow: none; }
+.pz-alerta-tag {
+  display: inline-flex; align-items: center; border-radius: 999px; padding: 2px 8px;
+  font-size: 11px; font-weight: 700; line-height: 16px;
+  background: #e3f6ea; color: #0f6b3a;
+}
+html.dark .pz-alerta-tag { background: rgba(48, 209, 88, .16); color: #7ee2a0; }
+@keyframes pz-nov-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+html[data-pz-avisos-vistos] [data-nav="monitoreo"] > span.ml-auto { display: none; }
+.pz-novedades [data-slot="card"] { min-height: 0 !important; padding: 0 !important; }
+.pz-novedades [data-slot="card-content"] { padding: 12px 14px !important; align-items: center; }
+.pz-novedades [data-slot="card-content"] p.font-bold { font-size: 14px; line-height: 1.35; }
