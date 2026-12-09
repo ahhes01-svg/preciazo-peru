@@ -615,7 +615,7 @@ async function ofertasReady() {
   if (Date.now() - ofertasChecked < 60000) return;
   await ensureOfertas();
   const rows = await sql(`SELECT 1 FROM pz_crawl WHERE key = 'ofertas:listas:v4'`);
-  if (!rows.length) await refreshOfertas();
+  if (!rows.length) await refreshTree({ force: true });   // ofertas y árbol juntos, para que coincidan
   ofertasChecked = Date.now();
 }
 
@@ -726,7 +726,7 @@ async function categoryListing({ cat = '', vista = 'descuento', orden = 'descuen
 // El árbol con sus cantidades cuesta ~3 s (recorre todo el catálogo), así que se guarda ya
 // calculado en pz_crawl y se recalcula en las tareas programadas (recorrido y portada).
 // Al pedirlo: se lee la copia (milisegundos); solo si falta o tiene más de 6 h se calcula ahí.
-const TREE_KEY = 'categorias:arbol:v3';
+const TREE_KEY = 'categorias:arbol:v4';
 const TREE_MAX_MS = 6 * 60 * 60 * 1000;
 // Las ofertas solo cambian cuando avanza el recorrido. La tarea horaria y los tramos de respaldo
 // de Vercel llaman aquí seguido: si el recorrido no avanzó desde el último cálculo (y este tiene
