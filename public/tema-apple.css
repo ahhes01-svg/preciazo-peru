@@ -3039,3 +3039,49 @@ html.dark .pz-mon-mejor { background: rgba(48, 209, 88, .12); color: #b8f0cc; bo
 html.dark .pz-mon-mejor:hover { background: rgba(48, 209, 88, .2); }
 html.dark .pz-mon-mejor-ir { color: #7ee2a0; }
 @media (prefers-reduced-motion: reduce) { .pz-mon-mejor { transition: none; } }
+
+/* ───── Monitoreados en móvil: más compacto ───── */
+@media (max-width: 767px) {
+  /* resumen: cifra y texto juntos, sin aire de sobra */
+  [id$="-content-monitoreo"] .mb-5.grid.gap-3 { margin-bottom: 12px; gap: 6px; }
+  [id$="-content-monitoreo"] .mb-5.grid.gap-3 > button [data-slot="card-content"] { padding: 9px 10px !important; gap: 2px; }
+  [id$="-content-monitoreo"] .mb-5.grid.gap-3 > button [data-slot="card-content"] p.text-2xl { font-size: 18px; line-height: 1.1; }
+  [id$="-content-monitoreo"] .mb-5.grid.gap-3 > button [data-slot="card-content"] p.text-sm { font-size: 11.5px; }
+  [id$="-content-monitoreo"] .mb-5.grid.gap-3 > button [data-slot="card"] { border-radius: 14px; }
+
+  /* tarjetas más juntas y con menos relleno */
+  [id$="-content-monitoreo"] .grid.gap-4 { gap: 10px; }
+  [id$="-content-monitoreo"] .grid.gap-4 > [data-slot="card"] { border-radius: 16px; }
+  [id$="-content-monitoreo"] .grid.gap-4 > [data-slot="card"] > [data-slot="card-content"] { padding: 12px 14px !important; }
+  [id$="-content-monitoreo"] [class*="md:grid-cols-[minmax(0,1.7fr)"] { gap: 10px 8px; }
+  [id$="-content-monitoreo"] [class*="md:grid-cols-[minmax(0,1.7fr)"] > div:last-child { top: 10px; right: 10px; gap: 2px; }
+
+  /* cabecera del producto: foto más chica, tienda y aviso en una línea */
+  [id$="-content-monitoreo"] .pz-mon-prod { grid-template-columns: 44px minmax(0, 1fr); column-gap: 10px; }
+  .pz-mon-img { width: 44px; height: 44px; border-radius: 10px; padding: 3px; }
+  .pz-mon-img-vacia { font-size: 17px; }
+  [id$="-content-monitoreo"] .pz-mon-prod > .flex.items-center.gap-2 { padding-right: 78px; min-height: 0; gap: 6px; row-gap: 4px; }
+  [id$="-content-monitoreo"] .pz-alerta-tag { font-size: 10.5px; padding: 1px 7px; }
+  [id$="-content-monitoreo"] .pz-mon-prod > a.truncate { font-size: 15px; margin-top: 2px; padding-right: 74px; }
+  [id$="-content-monitoreo"] .pz-mon-prod > p.mt-1 { margin-top: 1px; font-size: 11px; }
+  .pz-mon-obj { margin-top: 3px; font-size: 11.5px; gap: 2px 8px; }
+  .pz-mon-obj-btn { min-height: 28px; }
+
+  /* más barato en otra tienda: una franja delgada */
+  .pz-mon-mejor { margin-top: 6px; padding: 6px 10px; gap: 6px; font-size: 12.5px; border-radius: 9px; }
+
+  /* precio, cambio y mínimo: una sola línea cada uno */
+  [id$="-content-monitoreo"] [class*="md:grid-cols-[minmax(0,1.7fr)"] { grid-template-columns: auto auto auto; justify-content: space-between; }
+  [id$="-content-monitoreo"] [class*="md:grid-cols-[minmax(0,1.7fr)"] > div:not(:first-child) p { white-space: nowrap; }
+  [id$="-content-monitoreo"] [class*="md:grid-cols-[minmax(0,1.7fr)"] > div:not(:first-child) p.text-xs { font-size: 11px; }
+  [id$="-content-monitoreo"] [class*="md:grid-cols-[minmax(0,1.7fr)"] p.text-lg { font-size: 15px; }
+  [id$="-content-monitoreo"] [class*="md:grid-cols-[minmax(0,1.7fr)"] > div:not(:first-child) p.text-sm.font-bold { font-size: 12.5px; }
+
+  /* historial vacío o sin cambios: texto y periodos en la misma fila */
+  [id$="-content-monitoreo"] .mt-4.rounded-xl.border-dashed { margin-top: 10px; padding-top: 8px; }
+  [id$="-content-monitoreo"] .mt-4.rounded-xl.border-dashed > .flex { flex-direction: row; align-items: center; gap: 8px; }
+  [id$="-content-monitoreo"] .mt-4.rounded-xl.border-dashed p.text-sm { font-size: 12px; line-height: 1.35; flex: 1; min-width: 0; }
+  [id$="-content-monitoreo"] [aria-label="Periodo del historial"] { flex: none; }
+  [id$="-content-monitoreo"] [aria-label="Periodo del historial"] button { min-height: 30px; padding: 0 7px; font-size: 11.5px; }
+  [id$="-content-monitoreo"] .mt-5.border-t { margin-top: 12px; padding-top: 10px; }
+}
