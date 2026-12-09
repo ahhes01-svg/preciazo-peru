@@ -130,4 +130,38 @@
     setTimeout(function () { (nuevo && botones[0] ? botones[0] : input).focus(); }, 30);
   }
   window.__pzObjetivo = { abrir: abrir, cerrar: cerrar };
+
+  // Confirmación al dejar de monitorear: misma ventana que el objetivo, con el nombre del producto.
+  // Devuelve una promesa: true si confirma, false si cancela (Esc, clic fuera o «Cancelar»).
+  window.__pzConfirmarQuitar = function (p) {
+    return new Promise(function (resolver) {
+      cerrar();
+      var listo = false;
+      function fin(v) {
+        if (listo) return; listo = true;
+        abierto && abierto.fondo === fondo ? cerrar() : fondo.remove();
+        resolver(v);
+      }
+      var cancelar = el('button', { type: 'button', class: 'pz-obj-cancelar', text: 'Cancelar', onclick: function () { fin(false); } });
+      var quitar = el('button', { type: 'button', class: 'pz-obj-peligro', text: 'Dejar de monitorear', onclick: function () { fin(true); } });
+      var caja = el('div', { class: 'pz-obj-caja pz-quitar', role: 'alertdialog', 'aria-modal': 'true',
+        'aria-labelledby': 'pz-quitar-titulo', 'aria-describedby': 'pz-quitar-texto' }, [
+        el('div', { class: 'pz-quitar-cab' }, [
+          p && p.imageUrl ? el('img', { src: p.imageUrl, alt: '', class: 'pz-quitar-img' }) : null,
+          el('div', {}, [
+            el('h2', { id: 'pz-quitar-titulo', class: 'pz-obj-titulo', text: '¿Dejar de monitorear?' }),
+            p && p.title ? el('p', { class: 'pz-quitar-prod', text: p.title }) : null,
+          ]),
+        ]),
+        el('p', { id: 'pz-quitar-texto', class: 'pz-quitar-texto', text: 'Ya no te avisaremos cuando baje y se borrará su historial de precios.' }),
+        el('div', { class: 'pz-obj-acciones' }, [cancelar, quitar]),
+      ]);
+      var fondo = el('div', { class: 'pz-obj-fondo', onclick: function (ev) { if (ev.target === fondo) fin(false); } }, [caja]);
+      var tecla = function (ev) { if (ev.key === 'Escape') { ev.stopPropagation(); fin(false); } };
+      document.addEventListener('keydown', tecla, true);
+      abierto = { fondo: fondo, tecla: tecla, volver: document.activeElement };
+      document.body.appendChild(fondo);
+      setTimeout(function () { cancelar.focus(); }, 30);
+    });
+  };
 })();

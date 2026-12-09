@@ -238,6 +238,10 @@ const PATCHES = [
   ['Monitorear: preguntar el precio objetivo al guardar',
     'if(!e.ok)throw Error(n.error);return dt.success(`Producto agregado al monitoreo.`),re(!1),V({url:``,title:``,price:``,target:``,category:`Otros`}),await U(),',
     'if(!e.ok)throw Error(n.error);return dt.success(`Producto agregado al monitoreo.`),re(!1),V({url:``,title:``,price:``,target:``,category:`Otros`}),await U(),!n.duplicate&&n.product&&n.product.targetPrice==null&&window.__pzObjetivo&&window.__pzObjetivo.abrir(n.product,{nuevo:!0}),'],
+  // Confirmación propia (no la ventana gris del navegador) al dejar de monitorear.
+  ['Monitoreados: confirmar con ventana propia al quitar',
+    'async function Pe(e){window.confirm(`¿Dejar de monitorear este producto? Su historial también se eliminará.`)&&(',
+    'async function Pe(e){await window.__pzConfirmarQuitar((S||[]).find(t=>t.id===e))&&('],
 ];
 
 let applied = 0;
