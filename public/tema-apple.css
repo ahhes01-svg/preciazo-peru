@@ -3116,3 +3116,12 @@ html.dark .pz-quitar-prod, html.dark .pz-quitar-texto { color: #a1a1a6; }
 .pz-obj-peligro:hover { background: #b80012; }
 html.dark .pz-obj-peligro { background: #ff453a; color: #fff; }
 @media (max-width: 480px) { .pz-quitar .pz-obj-acciones button { flex: 1; padding: 0 12px; white-space: nowrap; } }
+
+/* Tarjeta con menos texto: los huecos de cifras repetidas no ocupan lugar en móvil */
+@media (max-width: 767px) {
+  [id$="-content-monitoreo"] .pz-mon-hueco { display: none; }
+  [id$="-content-monitoreo"] .grid.gap-4[class*="md:grid-cols-[minmax(0,1.7fr)"] { justify-content: start; column-gap: 28px; }
+}
+@media (max-width: 767px) {
+  [id$="-content-monitoreo"] .pz-hist-igual [aria-label="Periodo del historial"] { display: none; }
+}
