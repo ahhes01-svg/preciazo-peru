@@ -3096,3 +3096,9 @@ html.dark .pz-mon-mejor-ir { color: #7ee2a0; }
   [id$="-content-monitoreo"] [class*="md:grid-cols-[minmax(0,1.7fr)"] > div:not(:first-child) p.text-sm.font-bold { font-size: 11.5px; }
   [id$="-content-monitoreo"] .grid.gap-4 > [data-slot="card"] > [data-slot="card-content"] { padding: 14px 14px !important; }
 }
+
+/* Precio objetivo al guardar un producto: aviso de guardado, opción elegida y pista. */
+.pz-obj-listo { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: #0f6b3a; }
+html.dark .pz-obj-listo { color: #7ee2a0; }
+.pz-obj-chip[aria-pressed="true"] { background: var(--ap-blue, #0071e3); border-color: var(--ap-blue, #0071e3); color: #fff; }
+.pz-obj-pista { margin: 8px 0 0; font-size: 13px; color: #6e6e73; }
