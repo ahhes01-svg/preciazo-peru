@@ -34,7 +34,7 @@ const STATE_KEY = 'catalogo';
 
 let sqlImpl = neonSql;
 function setSql(fn) { sqlImpl = fn; schemaReady = null; }   // pruebas locales
-const sql = (q, p) => sqlImpl(q, p);
+const sql = (q, p, opts) => sqlImpl(q, p, opts);
 
 // ───────────── fechas en hora de Lima ─────────────
 function limaParts(d = new Date()) {
@@ -481,7 +481,7 @@ async function computeTree() {
     // Las cantidades salen de pz_ofertas (ya con subcategoría, «Otros» y sin repetidos): una
     // consulta rápida en vez de recorrer todo el catálogo con las reglas de cada subcategoría.
     await ensureOfertas();
-    const rows = await sql(`SELECT sub, count(*) FILTER (WHERE desc_pct > 0), count(*) FILTER (WHERE desc_pct >= 0.3) FROM pz_ofertas_v GROUP BY sub`);
+    const rows = await sql(`SELECT sub, count(*) FILTER (WHERE desc_pct > 0), count(*) FILTER (WHERE desc_pct >= 0.3) FROM pz_ofertas_v GROUP BY sub`, [], { timeoutMs: 60000 });
     for (const r of rows) { discounted[r[0]] = Number(r[1] || 0); offers[r[0]] = Number(r[2] || 0); counts[r[0]] = discounted[r[0]]; }
   }
   return tree.categorias.map((c) => ({
@@ -595,18 +595,20 @@ async function refreshOfertas() {
       INSERT INTO pz_ofertas_ref (sub, store, pid, otras, desc_pct, drop_pct)
       SELECT sub, store, pid, CASE WHEN otras LIKE '%' || E'\n' || '%' THEN otras END, desc_pct, drop_pct FROM grp WHERE rn = 1
       RETURNING 1
-    ) SELECT count(*) FROM ins`, params);
+    ) SELECT count(*) FROM ins`, params, { timeoutMs: 120000 });   // compara todo el catálogo: puede tardar
   await sql(`INSERT INTO pz_crawl (key, data, updated_at) VALUES ('ofertas:listas:v3', $1::jsonb, now())
              ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`, [JSON.stringify({ n: Number(r[0][0]) })]);
   return Number(r[0][0]);
 }
 let ofertasChecked = 0;
 async function ofertasReady() {
-  // Si la tabla nunca se armó (o tiene más de 6 h), se arma ahora (unos segundos, una vez).
+  // Solo si las ofertas nunca se calcularon se calculan aquí. Si ya existen, aunque tengan más de
+  // 6 h, se muestran tal cual: el cálculo puede tardar más de lo que espera una visita, y lo
+  // rehacen las tareas programadas (recorrido y tarea horaria).
   if (Date.now() - ofertasChecked < 60000) return;
   await ensureOfertas();
-  const rows = await sql(`SELECT extract(epoch from now() - updated_at) * 1000 FROM pz_crawl WHERE key = 'ofertas:listas:v3'`);
-  if (!rows.length || Number(rows[0][0]) > TREE_MAX_MS) await refreshOfertas();
+  const rows = await sql(`SELECT 1 FROM pz_crawl WHERE key = 'ofertas:listas:v3'`);
+  if (!rows.length) await refreshOfertas();
   ofertasChecked = Date.now();
 }
 
@@ -736,7 +738,7 @@ async function limpiar() {
       DELETE FROM pz_catalogo WHERE seen_at < now() - interval '${LIMPIAR_DIAS} days' RETURNING store, pid
     ), hist AS (
       DELETE FROM pz_precios p USING viejos v WHERE p.store = v.store AND p.pid = v.pid RETURNING 1
-    ) SELECT (SELECT count(*) FROM viejos), (SELECT count(*) FROM hist)`);
+    ) SELECT (SELECT count(*) FROM viejos), (SELECT count(*) FROM hist)`, [], { timeoutMs: 60000 });
   return Number(r[0][0]);
 }
 
