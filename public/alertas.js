@@ -5,6 +5,18 @@
 // - badge(alertas): número para el menú (0 = sin número); se limpia al abrir Monitoreados.
 // - marcar(): se llama al abrir Monitoreados; guarda la hora de la visita.
 // - etiqueta(id): texto corto para la tarjeta del producto con un aviso nuevo.
+// «Atrás» / «adelante» entre secciones (/descuentos, /monitoreados, /cupones): son la misma
+// página, así que el enrutador de la app no debe volver a cargarla (la regresaría a Comparar).
+// Este archivo carga antes que la app y escucha en captura: en esas direcciones detiene el evento
+// para la app y avisa a nuestros scripts con «pz-popstate» (siempre, en cualquier dirección).
+(function () {
+  window.addEventListener('popstate', function (e) {
+    var propia = /^\/(descuentos|monitoreados|cupones)(\/|$)/.test(location.pathname);
+    if (propia) e.stopImmediatePropagation();
+    setTimeout(function () { window.dispatchEvent(new CustomEvent('pz-popstate', { detail: { propia: propia } })); }, 0);
+  }, true);
+})();
+
 (function () {
   'use strict';
   var KEY = 'pz-alertas-vistas';

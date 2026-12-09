@@ -183,7 +183,7 @@
     var orig = history[m];
     history[m] = function () { var r = orig.apply(this, arguments); setTimeout(sync, 0); return r; };
   });
-  window.addEventListener('popstate', sync);
+  window.addEventListener('pz-popstate', sync);
 
   function soles(n) {
     return 'S/ ' + Number(n).toLocaleString('es-PE', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });

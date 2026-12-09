@@ -392,7 +392,8 @@ async function serveStatic(req, res, u) {
   if (rel === '/producto' || rel === '/producto/') rel = '/producto.html';
   if (rel === '/terminos' || rel === '/terminos/') rel = '/terminos.html';
   if (rel === '/privacidad' || rel === '/privacidad/') rel = '/privacidad.html';
-  if (rel === '/') rel = '/index.html';
+  // Secciones con dirección propia: es la misma página (public/rutas.js abre la pestaña).
+  if (rel === '/' || /^\/(descuentos(\/[a-z0-9-]+\/[a-z0-9-]+)?|monitoreados|cupones)\/?$/.test(rel)) rel = '/index.html';
   // Igual que en Vercel: una ruta sin archivo muestra la página 404 en español.
   else if (!path.extname(rel)) {
     res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
