@@ -234,6 +234,10 @@ const PATCHES = [
   ['Monitoreados: más barato en otra tienda',
     'children:e.targetPrice!=null?`Cambiar`:`+ Avísame si baja a…`})]}),',
     'children:e.targetPrice!=null?`Cambiar`:`+ Avísame si baja a…`})]}),e.cheaper&&e.currentPrice!=null&&e.cheaper.price<e.currentPrice&&(0,G.jsxs)(`a`,{className:`pz-mon-mejor`,href:e.cheaper.url,target:`_blank`,rel:`noopener noreferrer`,children:[e.cheaper.storeLogo&&(0,G.jsx)(`img`,{src:e.cheaper.storeLogo,alt:``,className:`pz-mon-tienda-logo`}),(0,G.jsxs)(`span`,{children:[`En ${e.cheaper.storeName||e.cheaper.store} está `,(0,G.jsx)(`strong`,{children:`${jm(e.currentPrice-e.cheaper.price,e.currency)} más barato`}),` (${jm(e.cheaper.price,e.currency)})`]}),(0,G.jsx)(`span`,{"aria-hidden":`true`,className:`pz-mon-mejor-ir`,children:`Ver`})]}),'],
+  // Al guardar un producto, se pregunta (opcional) a qué precio avisar.
+  ['Monitorear: preguntar el precio objetivo al guardar',
+    'if(!e.ok)throw Error(n.error);return dt.success(`Producto agregado al monitoreo.`),re(!1),V({url:``,title:``,price:``,target:``,category:`Otros`}),await U(),',
+    'if(!e.ok)throw Error(n.error);return dt.success(`Producto agregado al monitoreo.`),re(!1),V({url:``,title:``,price:``,target:``,category:`Otros`}),await U(),!n.duplicate&&n.product&&n.product.targetPrice==null&&window.__pzObjetivo&&window.__pzObjetivo.abrir(n.product,{nuevo:!0}),'],
 ];
 
 let applied = 0;

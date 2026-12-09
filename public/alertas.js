@@ -63,14 +63,16 @@
     if (abierto.volver && abierto.volver.focus) abierto.volver.focus();
     abierto = null;
   }
-  function abrir(p) {
+  // nuevo: se abre sola justo después de guardar un producto; es opcional («Ahora no» = cualquier bajada).
+  function abrir(p, opc) {
     cerrar();
+    var nuevo = !!(opc && opc.nuevo);
     var actual = p.currentPrice != null ? Number(p.currentPrice) : null;
     var input = el('input', { type: 'number', inputmode: 'decimal', min: '1', step: '0.01', id: 'pz-obj-precio',
       class: 'pz-obj-input', placeholder: actual ? String(Math.round(actual * 0.9)) : 'Ej.: 999' });
     if (p.targetPrice != null) input.value = String(p.targetPrice);
     var error = el('p', { class: 'pz-obj-error', role: 'alert' });
-    var guardar = el('button', { type: 'submit', class: 'pz-obj-guardar', text: 'Guardar' });
+    var guardar = el('button', { type: 'submit', class: 'pz-obj-guardar', text: nuevo ? 'Listo' : 'Guardar' });
     function enviar(valor) {
       error.textContent = '';
       guardar.disabled = true;
@@ -80,29 +82,43 @@
         .then(function () { cerrar(); if (window.__pzRecargar) window.__pzRecargar(); })
         .catch(function (e) { error.textContent = e.message || 'No se pudo guardar. Intenta de nuevo.'; guardar.disabled = false; });
     }
-    var chips = actual ? el('div', { class: 'pz-obj-chips', role: 'group', 'aria-label': 'Sugerencias' },
-      [5, 10, 15, 20].map(function (pct) {
-        var v = Math.floor(actual * (1 - pct / 100));
-        return el('button', { type: 'button', class: 'pz-obj-chip', text: '−' + pct + ' % · ' + soles(v),
-          onclick: function () { input.value = String(v); input.focus(); } });
-      })) : null;
+    var botones = [];
+    function marcar(b) { botones.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); }
+    if (nuevo) {
+      var cualquiera = el('button', { type: 'button', class: 'pz-obj-chip', 'aria-pressed': 'true', text: 'Cualquier bajada',
+        onclick: function () { input.value = ''; marcar(cualquiera); } });
+      botones.push(cualquiera);
+    }
+    if (actual) [5, 10, 20].concat(nuevo ? [] : [15]).sort(function (a, b) { return a - b; }).forEach(function (pct) {
+      var v = Math.floor(actual * (1 - pct / 100));
+      var b = el('button', { type: 'button', class: 'pz-obj-chip', 'aria-pressed': 'false', text: '−' + pct + ' % · ' + soles(v),
+        onclick: function () { input.value = String(v); marcar(b); if (!nuevo) input.focus(); } });
+      botones.push(b);
+    });
+    input.addEventListener('input', function () { marcar(null); });
+    var chips = botones.length ? el('div', { class: 'pz-obj-chips', role: 'group', 'aria-label': 'Sugerencias' }, botones) : null;
+    var min = p.historicalMin != null ? Number(p.historicalMin) : null;
+    var pista = min && actual && min < actual ? el('p', { class: 'pz-obj-pista', text: 'El más bajo que vimos: ' + soles(min) }) : null;
     var form = el('form', { class: 'pz-obj-caja', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'pz-obj-titulo',
       onsubmit: function (ev) {
         ev.preventDefault();
         var v = Number(String(input.value).replace(',', '.'));
+        if (nuevo && !input.value) { cerrar(); return; }
         if (!input.value || !(v > 0)) { error.textContent = 'Escribe un precio mayor que cero.'; input.focus(); return; }
         if (actual && v >= actual) { error.textContent = 'Elige un precio menor al actual (' + soles(actual) + ') para que el aviso tenga sentido.'; input.focus(); return; }
         enviar(v);
       } }, [
-      el('h2', { id: 'pz-obj-titulo', class: 'pz-obj-titulo', text: 'Avísame cuando baje' }),
+      nuevo ? el('p', { class: 'pz-obj-listo', text: '✓ Guardado en Monitoreados' }) : null,
+      el('h2', { id: 'pz-obj-titulo', class: 'pz-obj-titulo', text: nuevo ? '¿A qué precio quieres que te avisemos?' : 'Avísame cuando baje' }),
       el('p', { class: 'pz-obj-prod', text: p.title + (actual ? ' · hoy ' + soles(actual) : '') }),
       chips,
-      el('label', { for: 'pz-obj-precio', class: 'pz-obj-label', text: 'Tu precio objetivo (S/)' }),
+      el('label', { for: 'pz-obj-precio', class: 'pz-obj-label', text: nuevo ? 'O escribe tu precio (S/)' : 'Tu precio objetivo (S/)' }),
       input,
+      pista,
       error,
       el('div', { class: 'pz-obj-acciones' }, [
         p.targetPrice != null ? el('button', { type: 'button', class: 'pz-obj-quitar', text: 'Quitar objetivo', onclick: function () { enviar(null); } }) : null,
-        el('button', { type: 'button', class: 'pz-obj-cancelar', text: 'Cancelar', onclick: cerrar }),
+        el('button', { type: 'button', class: 'pz-obj-cancelar', text: nuevo ? 'Ahora no' : 'Cancelar', onclick: cerrar }),
         guardar,
       ]),
     ]);
@@ -111,7 +127,7 @@
     document.addEventListener('keydown', tecla, true);
     abierto = { fondo: fondo, tecla: tecla, volver: document.activeElement };
     document.body.appendChild(fondo);
-    setTimeout(function () { input.focus(); }, 30);
+    setTimeout(function () { (nuevo && botones[0] ? botones[0] : input).focus(); }, 30);
   }
   window.__pzObjetivo = { abrir: abrir, cerrar: cerrar };
 })();
