@@ -1,9 +1,9 @@
 // Avisos de precio dentro de «Monitoreados» (antes había una sección «Alertas» aparte).
 // El bundle de React llama a window.__pzAlertas (parches en scripts/patch-frontend.js):
-// - nuevas(alertas): las que llegaron después de la última visita a Monitoreados (las de esta
-//   visita siguen a la vista hasta recargar, aunque ya se hayan marcado como vistas).
+// - nuevas(alertas): las que llegaron después de la última visita a Monitoreados; arma las
+//   etiquetas de los productos (siguen a la vista hasta recargar, aunque ya estén marcadas).
 // - badge(alertas): número para el menú (0 = sin número); se limpia al abrir Monitoreados.
-// - marcar(): se llama al mostrar las novedades; guarda la hora de la visita.
+// - marcar(): se llama al abrir Monitoreados; guarda la hora de la visita.
 // - etiqueta(id): texto corto para la tarjeta del producto con un aviso nuevo.
 (function () {
   'use strict';

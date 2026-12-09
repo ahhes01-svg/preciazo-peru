@@ -211,27 +211,22 @@ for (const [name, from, to, times = 1] of PATCHES) {
   src = src.split(from).join(to);
   applied++;
 }
-// Alertas dentro de Monitoreados: la sección «Alertas» desaparece y sus tarjetas (mismo diseño)
-// se muestran arriba de los productos monitoreados como «Novedades desde tu última visita».
+// Alertas dentro de Monitoreados: la sección «Alertas» desaparece. Los avisos nuevos se ven
+// como etiqueta en cada producto y como número en el menú; al abrir Monitoreados se marcan
+// como vistos (un elemento oculto llama a __pzAlertas.marcar; Radix solo dibuja el contenido de
+// la pestaña activa).
 {
   const start = src.indexOf('(0,G.jsxs)(cp,{value:`alertas`,children:[');
   const endMark = 'Los nuevos mínimos también aparecerán aquí.`})]}),';
   const end = src.indexOf(endMark, start);
-  // Las novedades van primero, antes de las tarjetas de resumen (en el celular, si no, quedan
-  // debajo de tres tarjetas altas).
   const anchor = '(0,G.jsxs)(`div`,{className:`mb-5 grid gap-3 sm:grid-cols-3`';
-  const sec = start >= 0 && end > start ? src.slice(start, end + endMark.length) : '';
-  const card = /children:w\.map\((e=>\(0,G\.jsx\)\(Of,[\s\S]*?\},e\.id\))\)\}\)/.exec(sec);
-  if (!sec || !card || src.split(anchor).length !== 2) {
+  if (start < 0 || end < start || src.split(anchor).length !== 2) {
     console.error('✗ Parche "Alertas dentro de Monitoreados": no se encontró la sección de alertas. No se modificó nada.');
     process.exit(1);
   }
   src = src.slice(0, start) + src.slice(end + endMark.length);
-  const n = '__pzAlertas.nuevas(w).length';
-  const novedades = n + '?(0,G.jsxs)(`section`,{className:`pz-novedades mb-5`,ref:__pzAlertas.marcar,"aria-label":`Novedades de tus productos`,children:[' +
-    '(0,G.jsx)(`h3`,{className:`pz-novedades-titulo`,children:' + n + '===1?`1 novedad desde tu última visita`:`${' + n + '} novedades desde tu última visita`}),' +
-    '(0,G.jsx)(`div`,{className:`space-y-3`,children:__pzAlertas.nuevas(w).slice(0,5).map(' + card[1] + ')})]}):null,';
-  src = src.replace(anchor, novedades + anchor);
+  // nuevas(w) arma las etiquetas de cada producto antes de dibujar la lista.
+  src = src.replace(anchor, '(__pzAlertas.nuevas(w),(0,G.jsx)(`span`,{hidden:!0,ref:__pzAlertas.marcar})),' + anchor);
   applied++;
 }
 // Política de privacidad: el texto vive en scripts/politica-privacidad.js y reemplaza el bloque
