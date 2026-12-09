@@ -93,11 +93,45 @@ function isHttpUrl(u) {
 }
 
 // ───────────── operaciones ─────────────
+// Tiendas conocidas: nombre bonito y logo (public/store-logos), para que «oechsle.pe» se vea
+// como «Oechsle» con su logo, igual que en el resto del sitio.
+let tiendas = null;
+function storeInfo(p) {
+  if (!tiendas) {
+    tiendas = { byHost: {}, byId: {}, logos: {} };
+    try {
+      const src = require('../config/sources.json');
+      for (const list of Object.values(src)) if (Array.isArray(list)) for (const t of list) {
+        const info = { id: t.id, name: String(t.name || t.id).replace(/ Perú$/, '') };
+        tiendas.byId[t.id] = info;
+        if (t.host) tiendas.byHost[String(t.host).replace(/^www\./, '')] = info;
+      }
+    } catch { /* sin lista de tiendas */ }
+    try {
+      for (const f of fs.readdirSync(path.join(__dirname, '..', 'public', 'store-logos'))) {
+        const m = /^(.+)\.(png|svg|ico|jpg|webp)$/.exec(f);
+        if (m) tiendas.logos[m[1]] = `/store-logos/${f}`;
+      }
+    } catch { /* sin logos */ }
+  }
+  let info = p.storeId && tiendas.byId[p.storeId];
+  if (!info) { try { info = tiendas.byHost[new URL(p.url).hostname.replace(/^www\./, '')]; } catch { /* enlace raro */ } }
+  if (!info) {
+    const n = norm(p.store);
+    info = Object.values(tiendas.byId).find((t) => norm(t.name) === n || norm(t.id) === n);
+  }
+  return info ? { storeName: info.name, storeLogo: tiendas.logos[info.id] || null } : { storeName: p.store, storeLogo: null };
+}
+
 // Mínimo histórico: el precio más bajo del historial (o el actual si aún no hay historial).
 function withMin(p) {
   const prices = (p.history || []).map((h) => Number(h.price)).filter((x) => Number.isFinite(x) && x > 0);
   if (p.currentPrice != null) prices.push(Number(p.currentPrice));
-  return { ...p, historicalMin: prices.length ? Math.min(...prices) : null };
+  const out = { ...p, historicalMin: prices.length ? Math.min(...prices) : null, ...storeInfo(p) };
+  if (p.cheaper) out.cheaper = { ...p.cheaper, ...(() => { const i = storeInfo({ storeId: p.cheaper.storeId, store: p.cheaper.store, url: p.cheaper.url }); return { storeName: i.storeName, storeLogo: i.storeLogo }; })() };
+  // Solo si de verdad sigue siendo más barata que el precio actual.
+  if (out.cheaper && !(p.currentPrice != null && out.cheaper.price < p.currentPrice)) out.cheaper = null;
+  return out;
 }
 
 async function list(owner) {
@@ -168,13 +202,25 @@ function canonical(u) {
 function sameUrl(a, b) { return canonical(a) === canonical(b); }
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 
-// Busca el producto con el motor y devuelve el precio de la misma oferta.
+// Busca el producto con el motor y devuelve el precio de la misma oferta. De paso guarda en
+// p.cheaper la oferta más barata del mismo modelo en otra tienda (exacta, con precio verificado,
+// sin plan de operadora ni precio atípico), o la borra si ya no hay ninguna más barata.
 async function currentOffer(p, search) {
   const data = await search(p.title, { signal: AbortSignal.timeout(25000) });
   const offers = (data.results || []).filter((r) => r.kind === 'product' && r.price != null);
-  return offers.find((r) => sameUrl(r.url, p.url))
+  const offer = offers.find((r) => sameUrl(r.url, p.url))
     || offers.find((r) => norm(r.store) === norm(p.store) && norm(r.title) === norm(p.title))
     || null;
+  if (offer) {
+    const mine = norm(offer.store);
+    const best = offers
+      .filter((r) => r.tier === 'exact' && r.priceVerified !== false && !r.planPrice && !r.priceOutlier
+        && norm(r.store) !== mine && r.price < offer.price)
+      .sort((a, b) => a.price - b.price)[0];
+    p.cheaper = best ? { store: best.store, storeId: best.storeId || null, price: best.price, url: best.url, at: new Date().toISOString() } : null;
+    if (offer.storeId && !p.storeId) p.storeId = offer.storeId;
+  }
+  return offer;
 }
 
 // Precio nuevo de un producto: historial, estado y avisos (bajó / llegó al objetivo).

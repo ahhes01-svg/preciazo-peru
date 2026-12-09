@@ -200,7 +200,7 @@ const PATCHES = [
   // objetivo con lo que falta, y un historial vacío que explica que se arma solo.
   ['Monitoreados: foto del producto',
     '(0,G.jsxs)(`div`,{className:`min-w-0`,children:[(0,G.jsxs)(`div`,{className:`flex items-center gap-2`,children:[(0,G.jsx)(rh,',
-    '(0,G.jsxs)(`div`,{className:`min-w-0 pz-mon-prod`,children:[e.imageUrl?(0,G.jsx)(`img`,{src:e.imageUrl,alt:``,loading:`lazy`,className:`pz-mon-img`}):(0,G.jsx)(`div`,{className:`pz-mon-img pz-mon-img-vacia`,"aria-hidden":`true`,children:String(e.store||`?`).slice(0,1)}),(0,G.jsxs)(`div`,{className:`flex items-center gap-2`,children:[(0,G.jsx)(rh,'],
+    '(0,G.jsxs)(`div`,{className:`min-w-0 pz-mon-prod`,children:[e.imageUrl?(0,G.jsx)(`img`,{src:e.imageUrl,alt:``,loading:`lazy`,className:`pz-mon-img`}):(0,G.jsx)(`div`,{className:`pz-mon-img pz-mon-img-vacia`,"aria-hidden":`true`,children:String(e.storeName||e.store||`?`).slice(0,1)}),(0,G.jsxs)(`div`,{className:`flex items-center gap-2`,children:[(0,G.jsx)(rh,'],
   ['Monitoreados: precio objetivo bajo el nombre (se define o cambia desde aquí)',
     '(0,G.jsxs)(`p`,{className:`mt-1 text-xs text-slate-500`,children:[`Actualizado: `,Mm(e.updatedAt)]}),',
     '(0,G.jsxs)(`p`,{className:`mt-1 text-xs text-slate-500`,children:[`Actualizado: `,Mm(e.updatedAt)]}),(0,G.jsxs)(`div`,{className:`pz-mon-obj${e.targetPrice!=null&&e.currentPrice!=null&&e.currentPrice<=e.targetPrice?` pz-mon-obj-ok`:``}`,children:[e.targetPrice!=null&&(0,G.jsx)(`span`,{children:e.currentPrice!=null&&e.currentPrice<=e.targetPrice?`Tu objetivo: ${jm(e.targetPrice,e.currency)} · alcanzado`:`Tu objetivo: ${jm(e.targetPrice,e.currency)}${e.currentPrice!=null?` · faltan ${jm(e.currentPrice-e.targetPrice,e.currency)}`:``}`}),(0,G.jsx)(`button`,{type:`button`,className:`pz-mon-obj-btn`,onClick:()=>__pzObjetivo.abrir(e),"aria-label":e.targetPrice!=null?`Cambiar precio objetivo de ${e.title}`:`Definir precio objetivo de ${e.title}`,children:e.targetPrice!=null?`Cambiar`:`+ Avísame si baja a…`})]}),'],
@@ -216,10 +216,24 @@ const PATCHES = [
     'value:r===null?`Sin lectura previa`:r===0?`Sin cambio`:`${r<0?`↓`:`↑`} ${jm(Math.abs(r),e.currency)}${e.previousPrice?` (${Math.round(Math.abs(r)/e.previousPrice*100)} %)`:``}`'],
   ['Monitoreados: historial vacío',
     '` se necesitan dos lecturas en el periodo elegido.`',
-    '` se arma solo: revisamos el precio 4 veces al día.`'],
+    '` se arma con cada revisión.`'],
+  ['Monitoreados: marca del historial vacío',
+    'if(a.length<2)return(0,G.jsx)(`div`,{className:`mt-4 rounded-xl border border-dashed',
+    'if(a.length<2)return(0,G.jsx)(`div`,{className:`pz-hist-vacio mt-4 rounded-xl border border-dashed'],
   ['Alertas dentro de Monitoreados: aviso en la tarjeta del producto',
     '(0,G.jsx)(`span`,{className:`text-xs text-slate-400`,children:e.store})',
-    '(0,G.jsx)(`span`,{className:`text-xs text-slate-400`,children:e.store}),__pzAlertas.etiqueta(e.id)&&(0,G.jsx)(`span`,{className:`pz-alerta-tag`,children:__pzAlertas.etiqueta(e.id)})'],
+    '(0,G.jsxs)(`span`,{className:`pz-mon-tienda`,children:[e.storeLogo&&(0,G.jsx)(`img`,{src:e.storeLogo,alt:``,className:`pz-mon-tienda-logo`}),e.storeName||e.store]}),__pzAlertas.etiqueta(e.id)&&(0,G.jsx)(`span`,{className:`pz-alerta-tag`,children:__pzAlertas.etiqueta(e.id)})'],
+  // La etiqueta «Disponible» solo aporta cuando el producto NO está disponible.
+  ['Monitoreados: estado solo cuando no está disponible',
+    '(0,G.jsx)(rh,{status:e.status===`ok`?`available`:e.status===`pending`?`manual`:`limited`})',
+    'e.status!==`ok`&&(0,G.jsx)(rh,{status:e.status===`pending`?`manual`:`limited`})'],
+  ['Monitoreados: subtítulo que explica la sección',
+    'text:`Historial, objetivos y estado de actualización en un solo lugar.`',
+    'text:`Revisamos tus productos 4 veces al día y te avisamos cuando bajan.`'],
+  // ¿Está más barato en otra tienda? Sale de la misma búsqueda que actualiza el precio.
+  ['Monitoreados: más barato en otra tienda',
+    'children:e.targetPrice!=null?`Cambiar`:`+ Avísame si baja a…`})]}),',
+    'children:e.targetPrice!=null?`Cambiar`:`+ Avísame si baja a…`})]}),e.cheaper&&e.currentPrice!=null&&e.cheaper.price<e.currentPrice&&(0,G.jsxs)(`a`,{className:`pz-mon-mejor`,href:e.cheaper.url,target:`_blank`,rel:`noopener noreferrer`,children:[e.cheaper.storeLogo&&(0,G.jsx)(`img`,{src:e.cheaper.storeLogo,alt:``,className:`pz-mon-tienda-logo`}),(0,G.jsxs)(`span`,{children:[`En ${e.cheaper.storeName||e.cheaper.store} está `,(0,G.jsx)(`strong`,{children:`${jm(e.currentPrice-e.cheaper.price,e.currency)} más barato`}),` (${jm(e.cheaper.price,e.currency)})`]}),(0,G.jsx)(`span`,{"aria-hidden":`true`,className:`pz-mon-mejor-ir`,children:`Ver`})]}),'],
 ];
 
 let applied = 0;
