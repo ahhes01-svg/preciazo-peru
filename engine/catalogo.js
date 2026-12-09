@@ -342,7 +342,9 @@ async function crawl({ budgetMs = 240000, now = new Date(), force = false, log =
   if (fresh) {
     const mapa = require(MAPA_FILE);
     if (state && !state.finished) log(`recorrido ${state.run} sin terminar: quedaban ${state.queue.length} tareas`);
-    state = { run: day, owner, started: now.toISOString(), finished: null, queue: buildQueue(mapa),
+    // Inicio del último recorrido terminado: Descuentos muestra solo lo que vio ese recorrido.
+    const ultimoTerminado = state ? (state.finished ? state.started : state.ultimoTerminado || null) : null;
+    state = { run: day, owner, started: now.toISOString(), finished: null, ultimoTerminado, queue: buildQueue(mapa),
       stats: { pages: 0, products: 0, changes: 0, splits: 0, errors: 0 }, lastErrors: [] };
     await saveState(state);
   }
@@ -535,6 +537,11 @@ async function refreshOfertas() {
   if (!connectionString() && sqlImpl === neonSql) return 0;
   await ensureOfertas();
   const tree = require(path.join(__dirname, '..', 'config', 'categorias.json'));
+  // Solo productos que vio el último recorrido terminado (no los de días anteriores que siguen
+  // dentro de las 36 h); mientras corre uno nuevo, se sigue mostrando el anterior completo.
+  const st = await loadState();
+  const desde = st ? (st.finished ? st.started : st.ultimoTerminado) : null;
+  const vigente = desde && !Number.isNaN(Date.parse(desde)) ? `seen_at >= '${new Date(desde).toISOString()}'::timestamptz` : VIGENTE;
   const params = [];
   const cases = [];
   const arrLit = (list) => `{${list.map((t) => `"${t}"`).join(',')}}`;
@@ -562,7 +569,7 @@ async function refreshOfertas() {
       SELECT DISTINCT store, pid, lower(coalesce(brand, '')) AS b, coalesce(list_price, price) AS ref,
              replace(m[1], '-', '') AS t
       FROM pz_catalogo, regexp_matches(lower(name), '([a-z0-9]+(?:-[a-z0-9]+)*)', 'g') AS m
-      WHERE ${VIGENTE}
+      WHERE ${vigente}
     ), tk AS (
       SELECT * FROM tok WHERE length(t) >= 5 AND t ~ '[a-z]' AND t ~ '[0-9][^0-9]*[0-9]'
         AND t !~ '^[0-9]+(gb|tb|mb|mah|hz|w|mp|mm|cm|kg|lts?|pulg|pulgadas|btu|rpm|cc|ml|wats?|watts)$'
@@ -581,7 +588,7 @@ async function refreshOfertas() {
                    AND NOT EXISTS (SELECT 1 FROM inflado i WHERE i.store = pz_catalogo.store AND i.pid = pz_catalogo.pid)
                   THEN (list_price - price) / list_price ELSE 0 END AS desc_pct,
              CASE WHEN prev_price > price AND changed_at > now() - interval '${DROP_HOURS} hours' THEN (prev_price - price) / prev_price ELSE 0 END AS drop_pct
-      FROM pz_catalogo WHERE ${VIGENTE}
+      FROM pz_catalogo WHERE ${vigente}
     ), ok AS (
       SELECT * FROM src WHERE sub IS NOT NULL AND desc_pct <= ${MAX_DESC} AND drop_pct <= ${MAX_DESC} AND (desc_pct > 0 OR drop_pct > 0)
     ), base AS (
@@ -596,7 +603,7 @@ async function refreshOfertas() {
       SELECT sub, store, pid, CASE WHEN otras LIKE '%' || E'\n' || '%' THEN otras END, desc_pct, drop_pct FROM grp WHERE rn = 1
       RETURNING 1
     ) SELECT count(*) FROM ins`, params, { timeoutMs: 120000 });   // compara todo el catálogo: puede tardar
-  await sql(`INSERT INTO pz_crawl (key, data, updated_at) VALUES ('ofertas:listas:v3', $1::jsonb, now())
+  await sql(`INSERT INTO pz_crawl (key, data, updated_at) VALUES ('ofertas:listas:v4', $1::jsonb, now())
              ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`, [JSON.stringify({ n: Number(r[0][0]) })]);
   return Number(r[0][0]);
 }
@@ -607,7 +614,7 @@ async function ofertasReady() {
   // rehacen las tareas programadas (recorrido y tarea horaria).
   if (Date.now() - ofertasChecked < 60000) return;
   await ensureOfertas();
-  const rows = await sql(`SELECT 1 FROM pz_crawl WHERE key = 'ofertas:listas:v3'`);
+  const rows = await sql(`SELECT 1 FROM pz_crawl WHERE key = 'ofertas:listas:v4'`);
   if (!rows.length) await refreshOfertas();
   ofertasChecked = Date.now();
 }
@@ -728,7 +735,7 @@ async function upToDate() {
   const rows = await sql(`SELECT
       (SELECT updated_at FROM pz_crawl WHERE key = $1) <= o.updated_at AND o.updated_at > now() - interval '6 hours'
       AND EXISTS (SELECT 1 FROM pz_crawl WHERE key = $2)
-    FROM pz_crawl o WHERE o.key = 'ofertas:listas:v3'`, [STATE_KEY, TREE_KEY]);
+    FROM pz_crawl o WHERE o.key = 'ofertas:listas:v4'`, [STATE_KEY, TREE_KEY]);
   return rows.length > 0 && rows[0][0] === true;
 }
 // Borra lo que ninguna tienda muestra hace LIMPIAR_DIAS días (producto e historial).
