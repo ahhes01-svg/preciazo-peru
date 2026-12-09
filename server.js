@@ -266,6 +266,19 @@ async function api(req, res, u) {
   // Recorrido diario del catálogo por categorías (engine/catalogo.js). Lo llama la tarea programada
   // de Vercel (vercel.json → schedules) con «Authorization: Bearer CRON_SECRET»; cada llamada
   // trabaja unos minutos y deja el resto para la siguiente. ?estado=1 solo informa el avance.
+  // Tarea programada (cada 6 h): revisa los productos monitoreados de todos, aunque no entren a la
+  // web, y genera los avisos (bajó de precio / llegó al objetivo).
+  if (p === '/api/cron/monitor') {
+    if (!cronAuthorized(req)) return send(res, 401, { error: 'No autorizado' });
+    try {
+      const r = await getEngine().monitor.refreshAll({ budgetMs: 240000, search: getEngine().search.search });
+      console.log('[monitor]', JSON.stringify(r));
+      return send(res, 200, r, { 'Cache-Control': 'no-store' });
+    } catch (e) {
+      console.error('[monitor] revisión automática', e);
+      return send(res, 500, { error: 'No se pudo revisar' });
+    }
+  }
   if (p === '/api/cron/catalogo') {
     if (!cronAuthorized(req)) return send(res, 401, { error: 'No autorizado' });
     const catalogo = require('./engine/catalogo');

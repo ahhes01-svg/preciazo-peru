@@ -153,6 +153,100 @@ async function currentOffer(p, search) {
     || null;
 }
 
+// Precio nuevo de un producto: historial, estado y avisos (bajó / llegó al objetivo).
+function applyOffer(db, p, offer, at) {
+  if (offer) {
+    if (p.currentPrice != null && offer.price !== p.currentPrice) p.previousPrice = p.currentPrice;
+    p.currentPrice = offer.price;
+    p.history = [...(p.history || []), { price: offer.price, capturedAt: at }].slice(-MAX_HISTORY);
+    if (!p.imageUrl && offer.imageUrl) p.imageUrl = offer.imageUrl;
+    maybeAlert(db, p);
+  }
+  p.status = offer ? 'ok' : (p.currentPrice != null ? 'stale' : 'pending');
+  p.checkedAt = at;
+  if (offer) p.updatedAt = at;
+}
+
+// ───────────── revisión automática (tarea programada) ─────────────
+// Revisa los productos de todas las listas que no se revisaron en las últimas 6 h, los más
+// antiguos primero, hasta agotar el tiempo. Primero mira el recorrido nocturno del catálogo (si
+// el mismo enlace salió anoche, su precio sirve sin consultar la tienda); si no, busca el
+// producto en las tiendas como «Actualizar». Cada producto se guarda apenas se revisa, leyendo
+// la lista de nuevo, para no pisar lo que el usuario cambie mientras tanto.
+// Clave: tienda + ruta + variante (skuId). Sin skuId no se usa el catálogo: el recorrido guarda la
+// variante más barata y podría no ser la que se monitorea.
+const urlKey = (u) => {
+  try {
+    const x = new URL(u);
+    const sku = x.searchParams.get('skuId');
+    return sku ? (x.host.replace(/^www\./, '') + x.pathname).replace(/\/+$/, '').toLowerCase() + '|' + sku : '';
+  } catch { return ''; }
+};
+
+async function catalogPrices(urls) {
+  if (!connectionString() || !urls.length) return new Map();
+  const keys = [...new Set(urls.map(urlKey).filter(Boolean))];
+  if (!keys.length) return new Map();
+  try {
+    const rows = await sql(`SELECT k, price FROM (
+        SELECT lower(regexp_replace(regexp_replace(split_part(url, '?', 1), '^https?://(www\\.)?', ''), '/+$', ''))
+               || '|' || substring(url from 'skuId=([^&]+)') AS k, price, seen_at
+        FROM pz_catalogo WHERE seen_at > now() - interval '30 hours'
+      ) t WHERE k = ANY($1::text[]) ORDER BY seen_at DESC`, [`{${keys.map((k) => `"${k.replace(/["\\]/g, '')}"`).join(',')}}`], { timeoutMs: 30000 });
+    const out = new Map();
+    for (const [k, price] of rows) if (!out.has(k) && Number(price) > 0) out.set(k, Number(price));
+    return out;
+  } catch (e) {
+    console.error('[monitor] catálogo', e.message);
+    return new Map();
+  }
+}
+
+async function refreshAll({ budgetMs = 240000, search } = {}) {
+  const deadline = Date.now() + budgetMs;
+  const now = Date.now();
+  const owners = [];
+  if (connectionString()) {
+    await ensureSchema();
+    for (const [owner] of await sql('SELECT owner FROM pz_monitor')) owners.push(owner);
+  } else {
+    try { owners.push(...Object.keys(JSON.parse(fs.readFileSync(FILE, 'utf8')))); } catch { /* sin listas */ }
+  }
+  const due = [];
+  for (const owner of owners) {
+    const db = await load(owner);
+    for (const p of db.products) {
+      const last = Date.parse(p.checkedAt || p.updatedAt || 0) || 0;
+      if (now - last > DUE_MS && !(p.source === 'manual' && !p.title)) due.push({ owner, id: p.id, url: p.url, last, p });
+    }
+  }
+  due.sort((a, b) => a.last - b.last);
+  const fromCatalog = await catalogPrices(due.map((d) => d.url));
+  const stats = { listas: owners.length, pendientes: due.length, revisados: 0, delCatalogo: 0, sinPrecio: 0, errores: 0 };
+  for (const d of due) {
+    if (Date.now() > deadline - 15000) break;
+    const at = new Date().toISOString();
+    let offer = null;
+    const cached = fromCatalog.get(urlKey(d.url));
+    try {
+      if (cached != null) { offer = { price: cached }; stats.delCatalogo++; }
+      else offer = await currentOffer(d.p, search);
+    } catch (e) {
+      stats.errores++;
+      console.error('[monitor] no se pudo revisar', d.id, e.message);
+    }
+    const db = await load(d.owner);   // lista actual (el usuario pudo cambiarla)
+    const p = db.products.find((x) => x.id === d.id);
+    if (!p) continue;
+    applyOffer(db, p, offer, at);
+    await save(d.owner, db);
+    stats.revisados++;
+    if (!offer) stats.sinPrecio++;
+  }
+  stats.quedan = due.length - stats.revisados;
+  return stats;
+}
+
 // id: un producto; dueOnly: los que no se revisan hace 6 horas; si no, todos (en tandas).
 async function refresh(owner, b, search) {
   const db = await load(owner);
@@ -168,23 +262,15 @@ async function refresh(owner, b, search) {
   for (const p of targets) {
     const at = new Date().toISOString();
     let status = 'unavailable';
+    let offer = null;
     try {
-      const offer = p.source === 'manual' && !p.title ? null : await currentOffer(p, search);
-      if (offer) {
-        if (p.currentPrice != null && offer.price !== p.currentPrice) p.previousPrice = p.currentPrice;
-        p.currentPrice = offer.price;
-        p.history = [...(p.history || []), { price: offer.price, capturedAt: at }].slice(-MAX_HISTORY);
-        if (!p.imageUrl && offer.imageUrl) p.imageUrl = offer.imageUrl;
-        status = 'ok';
-        maybeAlert(db, p);
-      }
+      offer = p.source === 'manual' && !p.title ? null : await currentOffer(p, search);
+      if (offer) status = 'ok';
     } catch (e) {
       status = 'error';
       console.error('[monitor] no se pudo actualizar', p.id, e.message);
     }
-    p.status = status === 'ok' ? 'ok' : (p.currentPrice != null ? 'stale' : 'pending');
-    p.checkedAt = at;
-    if (status === 'ok') p.updatedAt = at;
+    applyOffer(db, p, offer, at);
     results.push({ id: p.id, status });
   }
   if (targets.length) await save(owner, db);
@@ -240,4 +326,4 @@ async function status() {
   return out;
 }
 
-module.exports = { list, add, remove, refresh, backend, canonical, status, merge, drop };
+module.exports = { list, add, remove, refresh, refreshAll, backend, canonical, status, merge, drop };
