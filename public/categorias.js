@@ -621,18 +621,17 @@
   function card(it) {
     // En «Bajaron de precio» se muestra la bajada medida por nosotros (precio del recorrido anterior).
     var drop = it.anterior && it.anterior > it.precio;
-    var rise = state.vista === 'subieron' && it.subio > 0;
+    var rise = state.vista === 'subieron' && it.subio > 0 && it.anterior > 0;
     var pct = drop ? it.bajo : rise ? it.subio : it.descuento;
     var before = drop ? it.anterior : it.antes;
     var tag = it.etiqueta;
-    if (tag && drop && tag.tipo === 'bajo') tag = null;   // la bajada ya se muestra abajo
+    if (tag && ((drop && tag.tipo === 'bajo') || (rise && tag.tipo === 'subio'))) tag = null;   // ya va en la línea «según Preciazo»
     var logo = '/store-logos/' + it.store + '.png';
     // Al comparador va el nombre común («Televisor Samsung 55"») y el producto, para resaltarlo allá.
     var compare = '/?q=' + encodeURIComponent(it.comun || nombreComun(it)) + '&ver=' + encodeURIComponent(it.id) + '&verurl=' + encodeURIComponent(it.url);
     return el('li', { class: 'pz-cp' }, [
       el('a', { class: 'pz-cp-media', href: it.url, target: '_blank', rel: 'noopener nofollow', tabindex: '-1', 'aria-hidden': 'true' }, [
         it.imagen ? el('img', { src: it.imagen, alt: '', loading: 'lazy', decoding: 'async', width: '300', height: '300' }) : null,
-        (drop || rise) && pct >= 1 ? el('span', { class: 'pz-cp-off' + (drop ? ' is-drop' : rise ? ' is-rise' : ' is-tienda'), title: drop || rise ? 'Medido por Preciazo' : 'Descuento que anuncia la tienda', text: (drop ? '↓ ' : rise ? '↑ ' : '-') + pct + '%' }) : null,
       ]),
       el('div', { class: 'pz-cp-body' }, [
         el('p', { class: 'pz-cp-store' }, [el('img', { src: logo, alt: '', width: '18', height: '18', loading: 'lazy', onerror: function (e) { e.target.remove(); } }), it.tienda]),
@@ -649,9 +648,11 @@
         tag && tag.tipo === 'minimo' ? minimoTag(tag)
           : tag ? el('p', { class: 'pz-cp-tag is-' + tag.tipo, title: tag.detalle || '' }, [el('span', { class: 'pz-cp-tag-dot', 'aria-hidden': 'true' }), tag.texto,
           tag.detalle ? el('span', { class: 'pz-sr', text: '. ' + tag.detalle }) : null]) : null,
-        // Una sola línea: cuánto bajó, cuándo y desde qué precio lo vimos.
-        drop ? el('p', { class: 'pz-cp-save' }, ['Bajó ' + money(it.anterior - it.precio), it.bajoEl ? ' el ' + fecha(it.bajoEl) : '',
-          el('span', { class: 'pz-cp-when' }, [' (antes ', el('span', { class: 'pz-nw', text: money(it.anterior) }), ')'])]) : null,
+        // Lo medido por nosotros, en una línea y diciendo de quién es el dato (como «según la tienda»).
+        drop || rise ? el('p', { class: 'pz-cp-save' + (rise ? ' is-rise' : '') }, [
+          (drop ? 'Bajó ' : 'Subió ') + money(Math.abs(it.precio - it.anterior)) + ' (' + (drop ? '−' : '+') + pct + ' %) ',
+          el('span', { class: 'pz-cp-src' }, ['según Preciazo', it.bajoEl ? ' · ' + fecha(it.bajoEl) : '']),
+          el('span', { class: 'pz-cp-when' }, [' Antes ', el('span', { class: 'pz-nw', text: money(it.anterior) })])]) : null,
         it.colores && it.colores.length > 1 ? el('p', { class: 'pz-cp-colors', text: 'Colores: ' + lista(it.colores) }) : null,
         it.tambien && it.tambien.length ? el('p', { class: 'pz-cp-also' }, ['También en '].concat(it.tambien.map(function (t, i) {
           return [i ? (i === it.tambien.length - 1 ? ' y ' : ', ') : '', el('a', { href: t.url, target: '_blank', rel: 'noopener nofollow', text: t.tienda })];

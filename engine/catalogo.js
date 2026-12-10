@@ -899,9 +899,9 @@ async function categoryListing({ cat = '', vista = 'descuento', orden = 'descuen
       antes: list && list > price ? list : null,
       descuento: list && list > price ? Math.round((1 - price / list) * 100) : 0,
       // Bajada medida por nosotros (vista «bajaron»): precio del recorrido anterior y fecha.
-      anterior: bajaron && prev ? prev : null,
+      anterior: (bajaron || subieron) && prev ? prev : null,
       bajo: bajaron && prev ? Math.round((1 - price / prev) * 100) : 0,
-      bajoEl: bajaron && r[10] ? new Date(r[10]).toISOString() : null,
+      bajoEl: (bajaron || subieron) && r[10] ? new Date(r[10]).toISOString() : null,
       subio: subieron && prev ? Math.round((price / prev - 1) * 100) : 0,
       etiqueta: etiqueta({ price, prev, changed: r[10], dias: Number(r[11] || 0), min: r[12] != null ? Number(r[12]) : null,
         max: r[13] != null ? Number(r[13]) : null, desde: r[14], drop: Number(r[15] || 0), rise: Number(r[16] || 0), desc: Number(r[17] || 0) }),
