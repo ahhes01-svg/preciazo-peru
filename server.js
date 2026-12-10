@@ -375,6 +375,18 @@ async function api(req, res, u) {
   if (p === '/api/connectors' && !ORIGIN) return send(res, 200, getEngine().search.sources.connectors(), { 'X-Source': 'local' });
   // Cupones (config/cupones.json): cada uno se revisó en los términos oficiales de la tienda o el
   // banco el día indicado en verifiedAt; aquí solo se marca si sigue dentro de su vigencia.
+  // Lista de cupones vigentes hoy (hora de Lima), para el frontend nuevo (preciazo-framework).
+  // Mismo orden que public/cupones.js: cupones, luego tarjetas, luego personales; por vencimiento.
+  if (p === '/api/cupones') {
+    const { cupones, actualizado } = JSON.parse(fs.readFileSync(path.join(__dirname, 'config', 'cupones.json'), 'utf8'));
+    const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima' }).format(new Date());
+    const orden = { coupon: 0, card: 1, personal: 2 };
+    const vigentes = cupones
+      .filter((c) => (!c.validFrom || c.validFrom <= hoy) && (!c.validUntil || c.validUntil >= hoy))
+      .sort((a, b) => ((orden[a.kind] ?? 9) - (orden[b.kind] ?? 9)) || String(a.validUntil || '').localeCompare(String(b.validUntil || '')))
+      .map(({ verificationMarkers, ...c }) => c);
+    return send(res, 200, { actualizado, hoy, cupones: vigentes }, { 'Cache-Control': 'public, max-age=300, s-maxage=3600' });
+  }
   if (p === '/api/coupons') {
     const { cupones, actualizado } = JSON.parse(fs.readFileSync(path.join(__dirname, 'config', 'cupones.json'), 'utf8'));
     const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima' }).format(new Date());
