@@ -10,13 +10,14 @@
 const MIN_N = 3;
 const MAX_N = 150;
 const CACHE_DIAS = 7;
+const VERSION = 2;   // súbelo al cambiar las reglas: lo guardado con otra versión se recalcula
 
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const capBrand = (w) => (w.length > 3 && w === w.toUpperCase() && /[A-Z]/.test(w) ? w.charAt(0) + w.slice(1).toLowerCase() : w);
 
 function familia(sub) {
   const s = String(sub || '');
-  if (/televisor|monitor|proyector/.test(s)) return 'tv';
+  if (/televisor|monitor/.test(s)) return 'tv';
   if (/celular|tablet|smartwatch/.test(s)) return 'cel';
   if (/laptop|computadora/.test(s)) return 'laptop';
   return 'otro';
@@ -30,7 +31,7 @@ function word(w) {
 }
 
 function partes(nombre, marca) {
-  const name = String(nombre || '').replace(/[″”“]|''/g, '"').replace(/\s+/g, ' ').trim();
+  const name = String(nombre || '').replace(/[″”“]|''/g, '"').replace(/[,;|]+/g, ' ').replace(/\s+/g, ' ').trim();
   const t = name.split(' ');
   const brand = String(marca || '').toLowerCase().split(' ')[0];
   const bi = brand ? t.findIndex((w, i) => i < 4 && w.toLowerCase() === brand) : -1;
@@ -41,6 +42,7 @@ function partes(nombre, marca) {
   let model = null;
   for (const w of rest) {
     if (/^\d{2,3}([.,]\d)?"$/.test(w)) continue;   // pulgadas: van aparte
+    if (/^(smart|tv|led|pulg\.?|pulgadas)$/i.test(w)) continue;
     if (/^\d+-[a-z0-9]{4,}$/i.test(w) || /^\d+[.,]\d+/.test(w) || /^\d+\s?(gb|tb)$/i.test(w) || /["()]/.test(w)) break;
     if (/\d/.test(w)) {
       // Variante pegada al modelo: «17 Pro Max», «S25 Ultra», «PlayStation 5 Slim».
@@ -52,7 +54,9 @@ function partes(nombre, marca) {
     if (line.length >= 2) break;
     line.push(w);
   }
-  const size = /(?:^|\s)(\d{2,3})(?:[.,]\d)?\s?(?:"|pulgadas|pulg\.?)/i.exec(name);
+  // Pulgadas: «55"», «55 pulg»; en TV también un número suelto razonable («Smart Tv 65 Hi-Qled»).
+  const size = /(?:^|\s)(\d{2,3})(?:[.,]\d)?\s?(?:"|pulgadas|pulg\.?)/i.exec(name)
+    || (/televisor|smart\s?tv|\btv\b|monitor/i.test(name) ? /(?:^|\s)(1\d{2}|[2-9]\d)(?=\s|$)/.exec(rest.join(' ')) : null);
   const gbs = [...name.matchAll(/(\d+)\s?(GB|TB)\b/gi)].map((m) => ({ n: Number(m[1]) * (m[2].toUpperCase() === 'TB' ? 1024 : 1), s: m[1] + m[2] }));
   const ramM = /(\d+)\s?GB\s*(?:de\s*)?(?:RAM|DDR\d?)/i.exec(name);
   const ram = ramM ? ramM[1] + 'GB' : (gbs.length > 1 ? gbs.slice().sort((a, b) => a.n - b.n)[0].s : (gbs[0] && gbs[0].n <= 64 ? gbs[0].s : null));
@@ -98,7 +102,7 @@ function elegir(cands, counts, sub) {
 
 // «CELULAR Honor X5C» → «Celular Honor X5C»: palabras comunes en mayúsculas (no modelos con números).
 function bonito(texto) {
-  return String(texto).split(' ').map((w) => (w.length > 3 && /^[A-ZÁÉÍÓÚÑ]+$/.test(w) ? w.charAt(0) + w.slice(1).toLowerCase() : w)).join(' ');
+  return String(texto).split(' ').map((w, i) => (i === 0 && w.length > 3 && /^[A-ZÁÉÍÓÚÑ]+$/.test(w) ? w.charAt(0) + w.slice(1).toLowerCase() : w)).join(' ');
 }
 
 let tableReady = null;
@@ -106,7 +110,9 @@ async function ensureTable(sql) {
   if (!tableReady) {
     tableReady = sql(`CREATE TABLE IF NOT EXISTS pz_comun (
       store text NOT NULL, pid text NOT NULL, comun text NOT NULL, n int NOT NULL, at timestamptz NOT NULL DEFAULT now(),
-      PRIMARY KEY (store, pid))`).catch((e) => { tableReady = null; throw e; });
+      PRIMARY KEY (store, pid))`)
+      .then(() => sql('ALTER TABLE pz_comun ADD COLUMN IF NOT EXISTS v int NOT NULL DEFAULT 0'))
+      .catch((e) => { tableReady = null; throw e; });
   }
   return tableReady;
 }
@@ -118,7 +124,7 @@ async function resolver(sql, items) {
   await ensureTable(sql);
   const keys = items.map((it) => [it.store, it.pid]);
   const cached = await sql(`SELECT store, pid, comun FROM pz_comun
-    WHERE (store, pid) IN (SELECT * FROM unnest($1::text[], $2::text[])) AND at > now() - interval '${CACHE_DIAS} days'`,
+    WHERE (store, pid) IN (SELECT * FROM unnest($1::text[], $2::text[])) AND v = ${VERSION} AND at > now() - interval '${CACHE_DIAS} days'`,
   [keys.map((k) => k[0]), keys.map((k) => k[1])], { timeoutMs: 4000 });
   for (const r of cached) out.set(`${r[0]}:${r[1]}`, bonito(r[2]));
   const todo = items.filter((it) => !out.has(`${it.store}:${it.pid}`));
@@ -143,9 +149,9 @@ async function resolver(sql, items) {
     save.push([p.it.store, p.it.pid, pick.texto, pick.n]);
   });
   if (save.length) {
-    await sql(`INSERT INTO pz_comun (store, pid, comun, n)
-      SELECT * FROM unnest($1::text[], $2::text[], $3::text[], $4::int[])
-      ON CONFLICT (store, pid) DO UPDATE SET comun = EXCLUDED.comun, n = EXCLUDED.n, at = now()`,
+    await sql(`INSERT INTO pz_comun (store, pid, comun, n, v)
+      SELECT *, ${VERSION} FROM unnest($1::text[], $2::text[], $3::text[], $4::int[])
+      ON CONFLICT (store, pid) DO UPDATE SET comun = EXCLUDED.comun, n = EXCLUDED.n, v = EXCLUDED.v, at = now()`,
     [save.map((s) => s[0]), save.map((s) => s[1]), save.map((s) => s[2]), save.map((s) => s[3])], { timeoutMs: 4000 });
   }
   return out;
