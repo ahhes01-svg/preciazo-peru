@@ -207,7 +207,9 @@
       if (on) idx = i;
       c.classList.toggle('pz-elegido', on);
     });
-    if (idx < 0) return;
+    if (idx < 0) { waitPinned(cards.length); return; }
+    pinned(false);
+    report(true);
     if (idx >= limit) limit = Math.ceil((idx + 1) / STEP) * STEP;
     if (!pick.until) pick.until = Date.now() + 12000;
     if (pick.user || Date.now() > pick.until) return;
@@ -217,6 +219,62 @@
       var el = document.querySelector('main article.pz-elegido');
       if (el && !pick.user) el.scrollIntoView({ block: 'center', behavior: reduce.matches ? 'auto' : 'smooth' });
     }, 700);
+  }
+  // Si la búsqueda terminó (4 s sin cambios en la lista) y el producto no salió, se muestra una
+  // tarjeta fija «El que elegiste» arriba de los resultados, con los datos que traía Descuentos.
+  function waitPinned(n) {
+    // Solo se reinicia la espera cuando cambia la cantidad de resultados (otra tienda respondió).
+    if (!n || (n === pick.lastN && pick.settle)) return;
+    pick.lastN = n;
+    clearTimeout(pick.settle);
+    pick.settle = setTimeout(function () {
+      pick.settle = 0;
+      if (query() !== pick.q || document.querySelector('main article.pz-elegido')) return;
+      pinned(true);
+      report(false);
+    }, 4000);
+  }
+  function saved() {
+    try {
+      var d = JSON.parse(sessionStorage.getItem('pz-elegido') || 'null');
+      return d && d.id === pick.id && Date.now() - d.at < 3600000 ? d : null;
+    } catch (e) { return null; }
+  }
+  function pinned(show) {
+    var box = document.getElementById('pz-elegido-fijo');
+    if (!show) { if (box) box.remove(); return; }
+    var d = saved();
+    var list = resultList();
+    if (!d || !list || box) return;
+    var money = function (v) { return 'S/ ' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+    var mk = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    box = mk('section', 'pz-fijo');
+    box.id = 'pz-elegido-fijo';
+    box.setAttribute('aria-label', 'Producto que elegiste en Descuentos');
+    if (d.imagen) { var img = mk('img'); img.src = d.imagen; img.alt = ''; img.width = 96; img.height = 96; img.loading = 'lazy'; box.appendChild(img); }
+    var body = mk('div', 'pz-fijo-body');
+    body.appendChild(mk('p', 'pz-fijo-tag', 'El que elegiste'));
+    body.appendChild(mk('p', 'pz-fijo-tienda', d.tienda || ''));
+    body.appendChild(mk('h3', 'pz-fijo-nombre', d.nombre || ''));
+    var price = mk('p', 'pz-fijo-precio', money(d.precio));
+    if (d.antes && d.antes > d.precio) { var was = mk('s', null, money(d.antes)); price.appendChild(document.createTextNode(' ')); price.appendChild(was); }
+    body.appendChild(price);
+    body.appendChild(mk('p', 'pz-fijo-nota', 'No salió en esta búsqueda. Abajo tienes otras opciones para comparar.'));
+    var go = mk('a', 'pz-fijo-go', 'Ver oferta');
+    go.href = d.url; go.target = '_blank'; go.rel = 'noopener nofollow';
+    body.appendChild(go);
+    box.appendChild(body);
+    list.before(box);
+    if (!pick.user) box.scrollIntoView({ block: 'start', behavior: reduce.matches ? 'auto' : 'smooth' });
+  }
+  // Cuenta (en los registros del servidor) si el producto elegido apareció o no en la búsqueda.
+  function report(found) {
+    if (pick.reported) return;
+    pick.reported = true;
+    try {
+      var body = JSON.stringify({ tipo: 'comparar-elegido', encontrado: found, tienda: pick.id.split(':')[0], q: pick.q });
+      if (navigator.sendBeacon) navigator.sendBeacon('/api/evento', new Blob([body], { type: 'application/json' }));
+    } catch (e) { /* sin red: no se cuenta */ }
   }
   if (pick) ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (ev) {
     window.addEventListener(ev, function () { pick.user = true; }, { passive: true, once: true });

@@ -232,6 +232,17 @@ async function api(req, res, u) {
 
   // Errores del navegador (public/errores.js): se escriben en el registro del servidor para poder
   // diagnosticar fallos que solo ocurren en un dispositivo. Sin datos personales; tamaño limitado.
+  // Eventos anónimos de uso (p. ej. si el producto elegido en Descuentos salió en el comparador).
+  if (p === '/api/evento' && req.method === 'POST') {
+    try {
+      const body = await readBody(req);
+      const clip = (v, n) => String(v == null ? '' : v).slice(0, n);
+      if (body && body.tipo === 'comparar-elegido') {
+        console.log('[evento]', JSON.stringify({ tipo: 'comparar-elegido', encontrado: body.encontrado === true, tienda: clip(body.tienda, 30), q: clip(body.q, 80) }));
+      }
+    } catch { /* cuerpo inválido: se ignora */ }
+    res.writeHead(204); return res.end();
+  }
   if (p === '/api/client-error' && req.method === 'POST') {
     try {
       const body = await readBody(req);

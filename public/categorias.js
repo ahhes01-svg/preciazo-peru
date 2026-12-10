@@ -624,7 +624,7 @@
     if (tag && drop && tag.tipo === 'bajo') tag = null;   // la bajada ya se muestra abajo
     var logo = '/store-logos/' + it.store + '.png';
     // Al comparador va el nombre común («Televisor Samsung 55"») y el producto, para resaltarlo allá.
-    var compare = '/?q=' + encodeURIComponent(nombreComun(it)) + '&ver=' + encodeURIComponent(it.id) + '&verurl=' + encodeURIComponent(it.url);
+    var compare = '/?q=' + encodeURIComponent(it.comun || nombreComun(it)) + '&ver=' + encodeURIComponent(it.id) + '&verurl=' + encodeURIComponent(it.url);
     return el('li', { class: 'pz-cp' }, [
       el('a', { class: 'pz-cp-media', href: it.url, target: '_blank', rel: 'noopener nofollow', tabindex: '-1', 'aria-hidden': 'true' }, [
         it.imagen ? el('img', { src: it.imagen, alt: '', loading: 'lazy', decoding: 'async', width: '300', height: '300' }) : null,
@@ -650,10 +650,18 @@
         }).reduce(function (a, b) { return a.concat(b); }, []).filter(Boolean))) : null,
         el('div', { class: 'pz-cp-actions' }, [
           el('a', { class: 'pz-cp-go', href: it.url, target: '_blank', rel: 'noopener nofollow', text: 'Ver oferta', 'aria-label': 'Ver oferta en ' + it.tienda }),
-          el('a', { class: 'pz-cp-compare', href: compare, 'aria-label': 'Comparar precios de este producto en todas las tiendas', title: 'Comparar en todas las tiendas' }, [compareIcon()]),
+          el('a', { class: 'pz-cp-compare', href: compare, onclick: function () { recordarElegido(it); }, 'aria-label': 'Comparar precios de este producto en todas las tiendas', title: 'Comparar en todas las tiendas' }, [compareIcon()]),
         ]),
       ]),
     ]);
+  }
+
+  // Datos del producto para el comparador: si la búsqueda no lo trae, se muestra igual arriba.
+  function recordarElegido(it) {
+    try {
+      sessionStorage.setItem('pz-elegido', JSON.stringify({ id: it.id, url: it.url, nombre: it.nombre, tienda: it.tienda,
+        store: it.store, precio: it.precio, antes: it.antes, imagen: it.imagen, at: Date.now() }));
+    } catch (e) { /* sin almacenamiento: el comparador solo no podrá mostrar la tarjeta fija */ }
   }
 
   // «El más bajo en N días»: sello propio, con ícono de flecha al piso.

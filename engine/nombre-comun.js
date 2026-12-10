@@ -1,0 +1,149 @@
+'use strict';
+// Nombre común para buscar un producto en el comparador desde Descuentos.
+// «Televisor SAMSUNG Mini LED 55" UHD 4K UN55M70HAGXPE» → «Televisor Samsung 55"».
+//
+// Se arman candidatos por tipo de producto, del más específico al más general, y se comprueban
+// contra nuestro propio catálogo (misma categoría): uno que coincide con menos de 3 productos es
+// demasiado específico (no saldrían otras opciones); uno con más de 150, demasiado general.
+// No consulta a ninguna tienda. El resultado se guarda una semana por producto (tabla pz_comun).
+
+const MIN_N = 3;
+const MAX_N = 150;
+const CACHE_DIAS = 7;
+
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const capBrand = (w) => (w.length > 3 && w === w.toUpperCase() && /[A-Z]/.test(w) ? w.charAt(0) + w.slice(1).toLowerCase() : w);
+
+function familia(sub) {
+  const s = String(sub || '');
+  if (/televisor|monitor|proyector/.test(s)) return 'tv';
+  if (/celular|tablet|smartwatch/.test(s)) return 'cel';
+  if (/laptop|computadora/.test(s)) return 'laptop';
+  return 'otro';
+}
+
+// Palabra → { t: texto, p: regex para Postgres (~*) }.
+function word(w) {
+  const unit = /^(\d+)\s?(gb|tb)$/i.exec(w);
+  if (unit) return { t: unit[1] + unit[2].toUpperCase(), p: '\\m' + unit[1] + '\\s?' + unit[2].toLowerCase() + '\\M' };
+  return { t: w, p: '\\m' + esc(w.toLowerCase()) + (/\d$/.test(w) ? '(?![0-9])' : '') };
+}
+
+function partes(nombre, marca) {
+  const name = String(nombre || '').replace(/[″”“]|''/g, '"').replace(/\s+/g, ' ').trim();
+  const t = name.split(' ');
+  const brand = String(marca || '').toLowerCase().split(' ')[0];
+  const bi = brand ? t.findIndex((w, i) => i < 4 && w.toLowerCase() === brand) : -1;
+  const head = t.slice(0, bi + 1).map((w, i) => (i === bi ? capBrand(w) : w)).map(word);
+  const rest = t.slice(bi + 1);
+  // Línea (palabras sin números) y modelo (la primera con número), antes de specs y códigos.
+  const line = [];
+  let model = null;
+  for (const w of rest) {
+    if (/^\d{2,3}([.,]\d)?"$/.test(w)) continue;   // pulgadas: van aparte
+    if (/^\d+-[a-z0-9]{4,}$/i.test(w) || /^\d+[.,]\d+/.test(w) || /^\d+\s?(gb|tb)$/i.test(w) || /["()]/.test(w)) break;
+    if (/\d/.test(w)) {
+      // Variante pegada al modelo: «17 Pro Max», «S25 Ultra», «PlayStation 5 Slim».
+      const v = [];
+      for (let k = rest.indexOf(w) + 1; k < rest.length && v.length < 2 && /^(pro|max|ultra|plus|mini|lite|fe|slim|air|neo|edge|se|\+)$/i.test(rest[k]); k++) v.push(rest[k]);
+      model = [w].concat(v).join(' ');
+      break;
+    }
+    if (line.length >= 2) break;
+    line.push(w);
+  }
+  const size = /(?:^|\s)(\d{2,3})(?:[.,]\d)?\s?(?:"|pulgadas|pulg\.?)/i.exec(name);
+  const gbs = [...name.matchAll(/(\d+)\s?(GB|TB)\b/gi)].map((m) => ({ n: Number(m[1]) * (m[2].toUpperCase() === 'TB' ? 1024 : 1), s: m[1] + m[2] }));
+  const ramM = /(\d+)\s?GB\s*(?:de\s*)?(?:RAM|DDR\d?)/i.exec(name);
+  const ram = ramM ? ramM[1] + 'GB' : (gbs.length > 1 ? gbs.slice().sort((a, b) => a.n - b.n)[0].s : (gbs[0] && gbs[0].n <= 64 ? gbs[0].s : null));
+  const big = gbs.filter((g) => g.n >= 64).sort((a, b) => b.n - a.n)[0];
+  return { name, head, line: line.map(word), model: model ? model.split(' ').map(word) : null,
+    size: size ? { t: size[1] + '"', p: '\\m' + size[1] + '(?![0-9])' } : null,
+    ram: ram ? word(ram) : null, storage: big ? word(big.s) : null };
+}
+
+// Candidatos del más específico al más general (cada uno: lista de palabras).
+function candidatos(nombre, marca, sub) {
+  const x = partes(nombre, marca);
+  const f = familia(sub);
+  const H = x.head;
+  const L = x.line;
+  const M = x.model || [];
+  let list;
+  if (f === 'tv' && x.size) list = [H.concat(x.size, L.slice(0, 1)), H.concat(x.size)];
+  else if (f === 'cel') list = [H.concat(L, M, x.storage ? [x.storage] : []), H.concat(L, M), H.concat(L, M.slice(0, 1)), H.concat(L)];
+  else if (f === 'laptop') list = [H.concat(L, M, x.ram ? [x.ram] : []), H.concat(L, M), H.concat(L), H.concat(L.slice(0, 1))];
+  else list = [H.concat(L, M), H.concat(L, M.slice(0, 1)), H.concat(L.slice(0, 2)), H.concat(L.slice(0, 1))];
+  const seen = new Set();
+  return list.filter((c) => {
+    const k = c.map((w) => w.t).join(' ');
+    if (c.length < 2 || k.length < 4 || seen.has(k)) return false;
+    seen.add(k); return true;
+  }).map((c) => ({ texto: c.map((w) => w.t).join(' ').slice(0, 80), pats: c.map((w) => w.p) }));
+}
+
+// Elige con los conteos de nuestro catálogo. En televisores se prefiere el general («Televisor
+// Samsung 55"»), salvo que sea demasiado amplio; en lo demás, el más específico con 3+ productos.
+function elegir(cands, counts, sub) {
+  if (!cands.length) return null;
+  const n = (i) => (counts[i] == null ? 0 : counts[i]);
+  if (familia(sub) === 'tv') {
+    const g = cands.length - 1;
+    if (n(g) > MAX_N && cands.length > 1 && n(0) >= MIN_N) return { texto: cands[0].texto, n: n(0) };
+    return { texto: cands[g].texto, n: n(g) };
+  }
+  for (let i = 0; i < cands.length; i++) if (n(i) >= MIN_N) return { texto: cands[i].texto, n: n(i) };
+  return { texto: cands[cands.length - 1].texto, n: n(cands.length - 1) };
+}
+
+let tableReady = null;
+async function ensureTable(sql) {
+  if (!tableReady) {
+    tableReady = sql(`CREATE TABLE IF NOT EXISTS pz_comun (
+      store text NOT NULL, pid text NOT NULL, comun text NOT NULL, n int NOT NULL, at timestamptz NOT NULL DEFAULT now(),
+      PRIMARY KEY (store, pid))`).catch((e) => { tableReady = null; throw e; });
+  }
+  return tableReady;
+}
+
+// items: [{ store, pid, nombre, marca, sub }] → Map «store:pid» → texto.
+async function resolver(sql, items) {
+  const out = new Map();
+  if (!items.length) return out;
+  await ensureTable(sql);
+  const keys = items.map((it) => [it.store, it.pid]);
+  const cached = await sql(`SELECT store, pid, comun FROM pz_comun
+    WHERE (store, pid) IN (SELECT * FROM unnest($1::text[], $2::text[])) AND at > now() - interval '${CACHE_DIAS} days'`,
+  [keys.map((k) => k[0]), keys.map((k) => k[1])], { timeoutMs: 4000 });
+  for (const r of cached) out.set(`${r[0]}:${r[1]}`, r[2]);
+  const todo = items.filter((it) => !out.has(`${it.store}:${it.pid}`));
+  if (!todo.length) return out;
+  const plan = todo.map((it) => ({ it, cands: candidatos(it.nombre, it.marca, it.sub) }));
+  const rows = [];
+  plan.forEach((p, i) => p.cands.forEach((c, j) => rows.push({ i, j, store: p.it.store, pid: p.it.pid, p: c.pats })));
+  const counts = plan.map(() => []);
+  if (rows.length) {
+    // Conteo en la misma categoría de tienda del producto, entre lo visto en la última semana.
+    const res = await sql(`SELECT x.i, x.j, (SELECT count(*) FROM pz_catalogo c
+        WHERE c.cat = k.cat AND c.seen_at > now() - interval '7 days' AND c.name ~* ALL (x.p))
+      FROM jsonb_to_recordset($1::jsonb) AS x(i int, j int, store text, pid text, p text[])
+      JOIN pz_catalogo k ON k.store = x.store AND k.pid = x.pid`, [JSON.stringify(rows)], { timeoutMs: 8000 });
+    for (const r of res) counts[Number(r[0])][Number(r[1])] = Number(r[2]);
+  }
+  const save = [];
+  plan.forEach((p, i) => {
+    const pick = elegir(p.cands, counts[i], p.it.sub);
+    if (!pick) return;
+    out.set(`${p.it.store}:${p.it.pid}`, pick.texto);
+    save.push([p.it.store, p.it.pid, pick.texto, pick.n]);
+  });
+  if (save.length) {
+    await sql(`INSERT INTO pz_comun (store, pid, comun, n)
+      SELECT * FROM unnest($1::text[], $2::text[], $3::text[], $4::int[])
+      ON CONFLICT (store, pid) DO UPDATE SET comun = EXCLUDED.comun, n = EXCLUDED.n, at = now()`,
+    [save.map((s) => s[0]), save.map((s) => s[1]), save.map((s) => s[2]), save.map((s) => s[3])], { timeoutMs: 4000 });
+  }
+  return out;
+}
+
+module.exports = { candidatos, elegir, resolver, familia };
