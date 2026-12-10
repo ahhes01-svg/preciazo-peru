@@ -506,5 +506,13 @@ ok(describeOperator({ title: 'iPhone 17 + Portabilidad + Postpago + Max Ilimitad
   ok(a.length === 1 && a[0].storeId === 'falabella' && b[0].storeId === 'falabella' && a[0].alsoAvailableAt[0].storeId === 'sodimac', 'misma publicación: siempre Falabella como tarjeta principal');
 }
 
+{
+  // Monitoreados: la oferta que se apaga y vuelve no avisa «bajó»; una bajada real sí.
+  const { _isRealDrop } = require('../engine/monitor');
+  const now = Date.now(); const h = (horas, price) => ({ price, capturedAt: new Date(now - horas * 3600e3).toISOString() });
+  ok(!_isRealDrop({ currentPrice: 1749, history: [h(48, 1749), h(24, 3299), h(0, 1749)] }), 'monitoreo: oferta que volvió no es bajada');
+  ok(_isRealDrop({ currentPrice: 1699, history: [h(48, 1749), h(24, 1749), h(0, 1699)] }), 'monitoreo: bajada real avisa');
+}
+
 console.log(`\n${pass} pruebas correctas, ${fail} con error`);
 process.exit(fail ? 1 : 0);
