@@ -61,7 +61,7 @@ function partes(nombre, marca) {
       model = [w].concat(v).join(' ');
       break;
     }
-    if (line.length >= 2) break;
+    if (line.length >= (head.length ? 2 : 3)) break;   // sin marca delante, el tipo ocupa un lugar
     line.push(w);
   }
   // Pulgadas: «55"», «55 pulg»; en TV también un número suelto razonable («Smart Tv 65 Hi-Qled»).
@@ -120,7 +120,7 @@ function bonito(texto) {
 // «CELULAR HONOR X5C Plus 6RAM 256GB» → «Celular Honor X5C Plus 6RAM 256GB»;
 // «Celular Samsung Galaxy A37 5G, 256 GB, 8 GB RAM, pantalla Super AMOLED…, awesome charcoal»
 //   → «Celular Samsung Galaxy A37 5G, 256 GB, 8 GB RAM».
-const COLOR_WORDS = /\b(negro|negra|blanco|blanca|azul|rojo|roja|verde|gris|plata|plateado|dorado|rosa|rosado|morado|lila|violeta|amarillo|naranja|celeste|beige|marr[oó]n|grafito|crema|turquesa|menta|lavanda|ar[aá]ndano|black|white|blue|silver|gold|pink|purple|green|graphite|midnight|starlight|(?:awesome\s+)?(?:charcoal|navy|lilac|iceblue|olive))(\s+floral)?\b/gi;
+const COLOR_WORDS = /\b(negro|negra|blanco|blanca|azul|rojo|roja|verde|gris|plata|plateado|dorado|rosa|rosado|morado|lila|violeta|amarillo|naranja|celeste|beige|marr[oó]n|grafito|crema|turquesa|menta|lavanda|ar[aá]ndano|black|white|blue|silver|gold|pink|purple|green|graphite|midnight|starlight|glacier|glaciar|medianoche|esmeralda|(?:awesome\s+)?(?:charcoal|navy|lilac|iceblue|olive))(\s+floral)?\b/gi;
 function limpiar(nombre, marca) {
   let n = String(nombre || '').replace(/\s+/g, ' ').trim();
   if (!n) return n;
