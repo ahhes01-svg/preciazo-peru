@@ -13,6 +13,9 @@
   var DEFAULT_CAT = 'tecnologia/celulares';
   var DESCUENTOS = [0, 30, 50, 70];
   var VISTAS = ['descuento', 'bajaron', 'subieron'];
+  // Pestaña por defecto: «Ofertas de las tiendas» hasta tener 10 días de registro propio (17 dic);
+  // desde entonces, «Bajaron de precio» (lo comprobado por nosotros).
+  var VISTA_DEF = Date.now() >= Date.UTC(2026, 11, 17, 5) ? 'bajaron' : 'descuento';
   var ORDENES = [
     { id: 'descuento', nombre: 'Mayor descuento' },
     { id: 'precio-asc', nombre: 'Menor precio' },
@@ -81,7 +84,7 @@
       // Siempre hay una subcategoría elegida; sin ninguna en la dirección se abre Celulares.
       cat: catDeRuta() || (/^[a-z0-9-]+\/[a-z0-9-]+$/.test(q.get('cat') || '') ? q.get('cat') : DEFAULT_CAT),
       // «Bajaron» / «Subieron»: cambios medidos por nosotros frente al recorrido anterior.
-      vista: VISTAS.indexOf(q.get('vista')) >= 0 ? q.get('vista') : 'descuento',
+      vista: VISTAS.indexOf(q.get('vista')) >= 0 ? q.get('vista') : VISTA_DEF,
       orden: ORDENES.some(function (o) { return o.id === q.get('orden'); }) ? q.get('orden') : 'descuento',
       dmin: DESCUENTOS.indexOf(num('dmin')) >= 0 ? num('dmin') : 0,
       tiendas: list('tiendas'), marcas: list('marcas'),
@@ -93,7 +96,7 @@
   function writeUrl(push) {
     var q = new URLSearchParams(location.search);
     PARAMS.concat(['q']).forEach(function (k) { q.delete(k); });
-    if (state.vista !== 'descuento') q.set('vista', state.vista);
+    if (state.vista !== VISTA_DEF) q.set('vista', state.vista);
     {
       if (state.orden !== 'descuento') q.set('orden', state.orden);
       if (state.dmin) q.set('dmin', String(state.dmin));
@@ -151,7 +154,7 @@
     st = st || state;
     var q = new URLSearchParams();
     q.set('cat', st.cat || '');
-    if (st.vista !== 'descuento') q.set('vista', st.vista);
+    if (st.vista !== 'descuento') q.set('vista', st.vista);   // la API entiende «descuento» sin parámetro
     q.set('orden', st.orden);
     if (st.dmin) q.set('dmin', st.dmin);
     if (st.tiendas.length) q.set('tiendas', st.tiendas.join(','));
@@ -375,21 +378,19 @@
   // Un solo grupo de opciones: Todos, 30/50/70 % (descuento que declara la tienda) y «Bajaron de
   // precio» (frente al recorrido anterior). Se usa en la columna lateral y, en celular, sobre la lista.
   function offerOptions(cls, prefix) {
-    var opts = DESCUENTOS.map(function (d) { return { k: 'd' + d, label: d ? d + ' % o más' : 'Todos', on: state.vista === 'descuento' && state.dmin === d, go: { vista: 'descuento', dmin: d, orden: 'descuento' } }; })
-      .concat([
-        { k: 'bajaron', label: 'Bajaron de precio', drop: true, on: state.vista === 'bajaron', go: { vista: 'bajaron', dmin: 0, orden: 'descuento' } },
-        { k: 'subieron', label: 'Subieron de precio', rise: true, on: state.vista === 'subieron', go: { vista: 'subieron', dmin: 0, orden: 'descuento' } },
-      ]);
+    if (state.vista !== 'descuento') return [];
+    var opts = DESCUENTOS.map(function (d) { return { k: 'd' + d, label: d ? d + ' % o más' : 'Todos', on: state.dmin === d, go: { vista: 'descuento', dmin: d, orden: 'descuento' } }; });
     return opts.map(function (o) {
       return el('button', { type: 'button', class: cls + (o.drop ? ' is-drop' : '') + (o.rise ? ' is-rise' : ''), 'data-k': prefix + o.k, 'aria-pressed': String(o.on), onclick: function () { if (!o.on) go(o.go); }, text: o.label });
     });
   }
 
-  // «Mayor descuento» | «Bajaron de precio» (ya no se muestra; se conserva por si vuelve)
+  // Pestañas: lo que medimos nosotros (bajaron / subieron) y lo que anuncian las tiendas.
   function viewSwitch() {
-    var opts = [['descuento', 'Mayor descuento'], ['bajaron', 'Bajaron de precio']];
+    var opts = [['bajaron', 'Bajaron de precio', 'Bajaron'], ['descuento', 'Ofertas de las tiendas', 'De las tiendas'], ['subieron', 'Subieron', 'Subieron']];
     return el('div', { class: 'pz-cat-views', role: 'group', 'aria-label': 'Tipo de oferta' }, [el('span', { class: 'pz-cat-views-thumb', 'aria-hidden': 'true' })].concat(opts.map(function (o) {
-      return el('button', { type: 'button', class: 'pz-cat-view', 'data-k': 'v-' + o[0], 'aria-pressed': String(state.vista === o[0]), onclick: function () { if (state.vista !== o[0]) go({ vista: o[0], orden: 'descuento' }); }, text: o[1] });
+      return el('button', { type: 'button', class: 'pz-cat-view', 'aria-label': o[1], 'data-k': 'v-' + o[0], 'aria-pressed': String(state.vista === o[0]), onclick: function () { if (state.vista !== o[0]) go({ vista: o[0], dmin: 0, orden: 'descuento' }); } }, [
+        el('span', { class: 'pz-v-largo', text: o[1] }), el('span', { class: 'pz-v-corto', text: o[2] })]);
     })));
   }
   // El fondo blanco del botón elegido se desliza al otro (parte de donde estaba).
@@ -418,13 +419,13 @@
   }
   function sideFilters() {
     var out = [];
-    var active = state.dmin || state.vista !== 'descuento' || state.tiendas.length || state.marcas.length || state.pmin != null || state.pmax != null;
+    var active = state.dmin || state.tiendas.length || state.marcas.length || state.pmin != null || state.pmax != null;
     out.push(el('div', { class: 'pz-sf-head' }, [
       el('h2', { class: 'pz-sf-title', text: 'Filtros' }),
-      active ? el('button', { type: 'button', class: 'pz-sf-clear', 'data-k': 'sf-clear', onclick: function () { go({ vista: 'descuento', dmin: 0, tiendas: [], marcas: [], pmin: null, pmax: null, orden: 'descuento' }); }, text: 'Quitar todos' }) : null,
+      active ? el('button', { type: 'button', class: 'pz-sf-clear', 'data-k': 'sf-clear', onclick: function () { go({ dmin: 0, tiendas: [], marcas: [], pmin: null, pmax: null, orden: 'descuento' }); }, text: 'Quitar todos' }) : null,
     ]));
     // Tipo de oferta: Todos, 30/50/70 % o «Bajaron de precio».
-    out.push(fieldset('Descuento', [el('div', { class: 'pz-sf-pills', role: 'group', 'aria-label': 'Descuento' }, offerOptions('pz-sf-pill', 's'))]));
+    if (state.vista === 'descuento') out.push(fieldset('Descuento que anuncia la tienda', [el('div', { class: 'pz-sf-pills', role: 'group', 'aria-label': 'Descuento que anuncia la tienda' }, offerOptions('pz-sf-pill', 's'))]));
     // Precio
     var f = data && data.facetas;
     var pmin = el('input', { type: 'number', inputmode: 'decimal', min: '0', class: 'pz-sf-num', id: 'pz-sf-pmin', 'data-k': 'sf-pmin', placeholder: f ? String(Math.floor(f.precio.min)) : 'Mín.', value: state.pmin != null ? String(state.pmin) : null });
@@ -489,6 +490,7 @@
       el('h2', { class: 'pz-cat-title', text: title }),
       el('p', { class: 'pz-cat-sub-count', 'aria-live': 'polite', text: data && !loading ? int(data.total) + (data.total === 1 ? ' producto' : ' productos') : '' }),
     ]));
+    box.appendChild(viewSwitch());
     // Celular y tablet: una sola fila con «Categoría» y «Filtros» (cada uno abre una hoja).
     box.appendChild(mobileBar(found));
     var chips = activeChips();
@@ -526,7 +528,6 @@
     });
     data._fresh = false;
     box.appendChild(grid);
-    if (state.vista !== 'bajaron' && state.vista !== 'subieron') box.appendChild(el('p', { class: 'pz-cat-note', text: 'El porcentaje es el que cada tienda declara frente a su precio «antes». Las etiquetas de color salen de nuestro propio registro de precios.' }));
     if (data.items.length < data.total) {
       var next = Math.min(STEP, data.total - data.items.length);
       box.appendChild(el('div', { class: 'pz-mas' }, [
@@ -538,7 +539,7 @@
   }
 
   function filterCount() {
-    return (state.vista !== 'descuento' || state.dmin ? 1 : 0) + state.tiendas.length + state.marcas.length + (state.pmin != null || state.pmax != null ? 1 : 0);
+    return (state.dmin ? 1 : 0) + state.tiendas.length + state.marcas.length + (state.pmin != null || state.pmax != null ? 1 : 0);
   }
   function mobileBar(found) {
     var n = filterCount();
@@ -628,7 +629,7 @@
     return el('li', { class: 'pz-cp' }, [
       el('a', { class: 'pz-cp-media', href: it.url, target: '_blank', rel: 'noopener nofollow', tabindex: '-1', 'aria-hidden': 'true' }, [
         it.imagen ? el('img', { src: it.imagen, alt: '', loading: 'lazy', decoding: 'async', width: '300', height: '300' }) : null,
-        pct >= (drop || rise ? 1 : 5) ? el('span', { class: 'pz-cp-off' + (drop ? ' is-drop' : rise ? ' is-rise' : ' is-tienda'), title: drop || rise ? 'Medido por Preciazo' : 'Descuento que anuncia la tienda', text: (drop ? '↓ ' : rise ? '↑ ' : '-') + pct + '%' }) : null,
+        (drop || rise) && pct >= 1 ? el('span', { class: 'pz-cp-off' + (drop ? ' is-drop' : rise ? ' is-rise' : ' is-tienda'), title: drop || rise ? 'Medido por Preciazo' : 'Descuento que anuncia la tienda', text: (drop ? '↓ ' : rise ? '↑ ' : '-') + pct + '%' }) : null,
       ]),
       el('div', { class: 'pz-cp-body' }, [
         el('p', { class: 'pz-cp-store' }, [el('img', { src: logo, alt: '', width: '18', height: '18', loading: 'lazy', onerror: function (e) { e.target.remove(); } }), it.tienda]),
@@ -638,7 +639,8 @@
           el('span', { class: 'pz-cp-now', text: money(it.precio) }),
           // Lo nuestro se dice con palabras («Lo vimos a»); el tachado queda para el «antes» de la tienda.
           drop ? el('span', { class: 'pz-cp-was is-visto' }, ['Lo vimos a ', el('span', { class: 'pz-nw', text: money(before) })])
-            : before && !rise ? el('span', { class: 'pz-cp-was' }, [el('span', { class: 'pz-sr', text: 'Antes ' }), el('s', { text: money(before) })]) : null,
+            : before && !rise ? el('span', { class: 'pz-cp-was' }, [el('span', { class: 'pz-sr', text: 'Antes ' }), el('s', { class: 'pz-nw', text: money(before) }),
+              it.descuento >= 5 ? el('span', { class: 'pz-cp-store-pct', title: 'Descuento que anuncia la tienda frente a su precio «antes»', text: '−' + it.descuento + ' % según la tienda' }) : null]) : null,
         ]),
         // Etiqueta de nuestro registro (más bajo en N días, bajó, subió, mismo precio).
         tag && tag.tipo === 'minimo' ? minimoTag(tag)
@@ -740,8 +742,7 @@
     var tiendas = state.tiendas.slice();
     var marcas = state.marcas.slice();
     var offer = { vista: state.vista, dmin: state.dmin };
-    var offerOpts = DESCUENTOS.map(function (d) { return { v: 'descuento', d: d, label: d ? d + ' % o más' : 'Todos' }; })
-      .concat([{ v: 'bajaron', d: 0, label: 'Bajaron de precio', drop: true }, { v: 'subieron', d: 0, label: 'Subieron de precio', rise: true }]);
+    var offerOpts = state.vista === 'descuento' ? DESCUENTOS.map(function (d) { return { v: 'descuento', d: d, label: d ? d + ' % o más' : 'Todos' }; }) : [];
     var offerBox = el('div', { class: 'pz-sf-pills', role: 'radiogroup', 'aria-label': 'Descuento' });
     var paintOffer = function () {
       Array.prototype.forEach.call(offerBox.children, function (b, i) { var o = offerOpts[i]; b.setAttribute('aria-checked', String(offer.vista === o.v && (o.v !== 'descuento' || offer.dmin === o.d))); });
@@ -783,7 +784,7 @@
         el('button', { type: 'button', class: 'pz-f-close', 'aria-label': 'Cerrar', onclick: close }),
       ]),
       el('div', { class: 'pz-f-body' }, [
-        el('fieldset', { class: 'pz-f-set' }, [el('legend', { text: 'Descuento' }), offerBox]),
+        offerOpts.length ? el('fieldset', { class: 'pz-f-set' }, [el('legend', { text: 'Descuento que anuncia la tienda' }), offerBox]) : null,
         el('fieldset', { class: 'pz-f-set' }, [el('legend', { text: 'Precio' }), el('div', { class: 'pz-f-range' }, [
           el('label', { for: 'pz-f-pmin' }, ['Desde (S/)', pmin]), el('label', { for: 'pz-f-pmax' }, ['Hasta (S/)', pmax]),
         ])]),
@@ -791,7 +792,7 @@
         data.facetas.marcas.length ? el('fieldset', { class: 'pz-f-set' }, [el('legend', { text: 'Marca' }), brandSearch, brandList]) : null,
       ]),
       el('div', { class: 'pz-f-foot' }, [
-        el('button', { type: 'button', class: 'pz-cat-btn', onclick: function () { dlg.close(); go({ vista: 'descuento', dmin: 0, tiendas: [], marcas: [], pmin: null, pmax: null }); }, text: 'Limpiar' }),
+        el('button', { type: 'button', class: 'pz-cat-btn', onclick: function () { dlg.close(); go({ dmin: 0, tiendas: [], marcas: [], pmin: null, pmax: null }); }, text: 'Limpiar' }),
         el('button', { type: 'submit', class: 'pz-cat-btn is-primary', text: 'Aplicar filtros' }),
       ]),
     ]));

@@ -157,7 +157,7 @@ const PATCHES = [
     '{id:`comparar`,label:`Comparar`,icon:Te},{id:`conectores`,label:`Descuentos`,icon:__pzCal},{id:`monitoreo`,label:`Monitoreados`,icon:x,count:S.length},{id:`alertas`,label:`Alertas`,icon:T,count:w.filter(e=>!e.seen).length}'],
   ['contenido de la sección Categorías',
     require('fs').readFileSync(require('path').join(__dirname, 'conectores-original.txt'), 'utf8'),
-    '(0,G.jsxs)(cp,{value:`conectores`,children:[(0,G.jsx)(eh,{title:`Descuentos`,text:`Lo que hoy cuesta menos en las tiendas del Perú.`}),(0,G.jsx)(`div`,{id:`pz-categorias`})]})'],
+    '(0,G.jsxs)(cp,{value:`conectores`,children:[(0,G.jsx)(eh,{title:`Descuentos`,text:`En verde, lo que comprobamos. En gris, lo que dice la tienda.`}),(0,G.jsx)(`div`,{id:`pz-categorias`})]})'],
   // Tarjetas con precio atado a un plan de operadora: compiten por el mejor precio y el texto del
   // precio dice qué plan exige («Precio con Plan Max Ilimitado S/ 95.90 al mes»).
   ['texto del precio con plan de operadora',

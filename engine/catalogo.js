@@ -606,6 +606,7 @@ const MARCA_GRUPO = `CASE WHEN (coalesce(brand, '') || ' ' || name) ~* '\\m(sony
 const DEST_SUBS = ['celulares', 'tablets', 'smartwatch', 'audifonos', 'parlantes', 'barras-de-sonido', 'televisores', 'consolas', 'camaras', 'laptops', 'monitores', 'refrigeradoras', 'lavadoras', 'freidoras-de-aire', 'aspiradoras'];
 const DEST_BRANDS = '\\m(apple|iphone|ipad|macbook|airpods|samsung|galaxy|sony|playstation|ps5|nintendo|xbox|lg|xiaomi|redmi|poco|jbl|bose|beats|marshall|sonos|lenovo|hp|asus|acer|dell|msi|huawei|honor|motorola|oppo|realme|vivo|tcl|hisense|philips|oster|bosch|electrolux|mabe|whirlpool|indurama|ninja|dyson|canon|nikon|gopro|dji|logitech|garmin|amazfit|epson|razer|hyperx|sennheiser|skullcandy|soundcore|anker|edifier|baseus|audio-technica|jabra|kingston|sandisk|western digital|seagate|tp-link|fujifilm|braun|remington|donofrio|brother|corsair|redragon|teros|makita|dewalt|stanley|black.?decker|truper|karcher|kärcher|stihl|sherwin|vencedor|rosen|paraiso|drimer|el cisne|tramontina|imaco|record|thomas|recco|rowenta|t-fal|tefal|sole|klimatic|rotoplas|vainsa|trebol|celima|maybelline|nivea|dove|neutrogena|cerave|la roche|vichy|carolina herrera|paco rabanne|calvin klein|lanc[oô]me|dior|chanel|versace|hugo boss|gillette|oral-b|colgate|huggies|pampers|babysec|wahl)\\M';
 const DROP_HOURS = 72;
+const DUDOSO_RE = 'reacondicionad|seminuev|semi nuev|open ?box|refurbish|exhibici';
 // Un precio «anterior» que es más del doble y medio del actual (o al revés), visto un solo día, se
 // toma como error de la tienda y no cuenta como bajada ni subida.
 const SALTO_MAX = 2.5;
@@ -707,6 +708,10 @@ async function refreshOfertas() {
              CASE WHEN list_price > price
                    AND NOT (price >= ${CARO} AND (list_price - price) / list_price > ${MAX_DESC_CARO})
                    AND NOT EXISTS (SELECT 1 FROM inflado i WHERE i.store = src0.store AND i.pid = src0.pid)
+                   -- «Antes» dudoso: reacondicionados (comparan contra el precio de uno nuevo) o un
+                   -- «antes» de más del triple de lo más caro que le vimos.
+                   AND name !~* '${DUDOSO_RE}'
+                   AND NOT (list_price > 3 * h_max)
                   THEN (list_price - price) / list_price ELSE 0 END AS desc_pct,
              CASE WHEN prev_ok AND prev_price > price AND changed_at > now() - interval '${DROP_HOURS} hours' THEN (prev_price - price) / prev_price ELSE 0 END AS drop_pct
       FROM src0
@@ -865,7 +870,8 @@ async function categoryListing({ cat = '', vista = 'descuento', orden = 'descuen
   ]);
   const items = rows.map((r) => {
     const price = Number(r[6]);
-    const list = r[7] != null ? Number(r[7]) : null;
+    // Hasta el próximo recalculo nocturno: el «antes» de un reacondicionado no se muestra.
+    const list = r[7] != null && !new RegExp(DUDOSO_RE, 'i').test(r[2]) ? Number(r[7]) : null;
     const prev = r[9] != null ? Number(r[9]) : null;
     return {
       store: r[0], tienda: storeName(r[0]), id: `${r[0]}:${r[1]}`, nombre: r[2], marca: r[3] || null,
