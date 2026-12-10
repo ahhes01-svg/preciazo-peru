@@ -189,3 +189,15 @@
     });
   };
 })();
+
+// Comparar desde Descuentos (?q=…&ver=tienda:id): la búsqueda de ese texto pide también el producto
+// elegido, para que aparezca aunque la tienda lo liste más abajo de sus primeros resultados.
+window.__pzIncluir = function (q) {
+  try {
+    var sp = new URLSearchParams(location.search);
+    var ver = sp.get('ver') || '';
+    if (!/^[a-z0-9-]{2,30}:\d{1,15}$/.test(ver)) return '';
+    if (String(sp.get('q') || '').trim().toLowerCase() !== String(q || '').trim().toLowerCase()) return '';
+    return '&incluir=' + encodeURIComponent(ver);
+  } catch (e) { return ''; }
+};

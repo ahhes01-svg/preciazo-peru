@@ -131,7 +131,7 @@ function snapshotFallback(intent) {
 }
 
 // emit(event) recibe avances; devuelve la respuesta completa.
-async function search(rawQuery, { emit, signal } = {}) {
+async function search(rawQuery, { emit, signal, incluir } = {}) {
   const t0 = Date.now();
   const intent = parseIntent(rawQuery);
   if (intent.empty) {
@@ -140,7 +140,10 @@ async function search(rawQuery, { emit, signal } = {}) {
     throw e;
   }
 
-  const hit = cache.get(intent.key);
+  // «incluir»: el producto elegido en Descuentos se pide aparte a su tienda (la búsqueda de cada
+  // tienda solo trae sus primeros resultados). Esa búsqueda no se guarda en la caché compartida.
+  const elegido = incluir ? sources.vtexProduct(incluir) : null;
+  const hit = elegido ? null : cache.get(intent.key);
   if (hit && hit.expiresAt > Date.now()) return { ...hit.data, cache: { hit: true, ttlMinutes: CACHE_MS / 60000 } };
 
   const direct = sources.directSources();
@@ -201,7 +204,19 @@ async function search(rawQuery, { emit, signal } = {}) {
     }
   })();
 
-  await Promise.all([originTask, ...extras.map(runDirect)]);
+  const elegidoTask = elegido ? (async () => {
+    const started = Date.now();
+    try {
+      const raw = await elegido.run({ signal });
+      const items = processItems(raw, intent);
+      progress({ id: `elegido:${elegido.storeId}`, name: `${elegido.name} (producto elegido)`, status: items.length ? 'ok' : 'empty', count: items.length,
+        outOfStock: 0, latencyMs: Date.now() - started, detail: raw.length ? (items.length ? 'disponible' : 'agotado o no comparable') : 'ya no existe', source: 'direct' }, items);
+    } catch (e) {
+      if (!signal?.aborted) checks.set(`elegido:${elegido.storeId}`, { id: `elegido:${elegido.storeId}`, name: elegido.name, status: 'error', count: 0, detail: String(e.message).slice(0, 140), source: 'direct' });
+    }
+  })() : null;
+
+  await Promise.all([originTask, ...extras.map(runDirect), elegidoTask]);
 
   // Respaldo: tiendas del motor original que fallaron (o todas, si el motor no respondió).
   const failedStores = new Set([...checks.values()].filter((c) => c.source === 'origin' && c.status === 'error').map((c) => c.id));
@@ -222,7 +237,7 @@ async function search(rawQuery, { emit, signal } = {}) {
   data.summary.outOfStockHidden = originOutOfStock + [...checks.values()].reduce((n, c) => n + (c.outOfStock || 0), 0);
   if (extra.offline) data.engine.note = `Sin conexión con las tiendas: se muestran resultados guardados${extra.snapshotDate ? ` el ${new Date(extra.snapshotDate).toLocaleDateString('es-PE')}` : ''}. ${data.engine.note}`.trim();
   const anyOk = [...checks.values()].some((c) => c.status !== 'error');
-  if (anyOk && !signal?.aborted) cache.set(intent.key, { data, expiresAt: Date.now() + CACHE_MS });
+  if (anyOk && !signal?.aborted && !elegido) cache.set(intent.key, { data, expiresAt: Date.now() + CACHE_MS });
   vocab.save();
   return data;
 }

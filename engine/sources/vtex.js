@@ -156,4 +156,16 @@ async function search(cfg, text, { signal, force = false } = {}) {
   throw lastError;
 }
 
-module.exports = { search, mapProducts, hasCardTeaser };
+// Un producto puntual por su id (el que el usuario eligió en Descuentos): la búsqueda de la tienda
+// solo trae sus primeros 20 resultados y ese producto puede estar más abajo. Devuelve [] si ya no
+// existe; si está agotado, mapProducts lo marca y el motor lo oculta.
+async function byProductId(cfg, pid, { signal } = {}) {
+  if (!/^\d{1,15}$/.test(String(pid))) return [];
+  const r = await politeFetch(`https://${cfg.host}/api/catalog_system/pub/products/search/?fq=productId:${pid}`, { signal, timeoutMs: cfg.timeoutMs || 9000 });
+  if (!r.ok && r.status !== 206) throw new Error(`HTTP ${r.status}`);
+  const data = await r.json();
+  const items = mapProducts(Array.isArray(data) ? data : [], cfg);
+  return cfg.card ? await addCardPrices(items, cfg, signal) : items;
+}
+
+module.exports = { search, mapProducts, hasCardTeaser, byProductId };
