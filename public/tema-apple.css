@@ -3231,5 +3231,12 @@ html.dark .pz-cp-save.is-igual { color: #ffc46b; }
 
 /* Comparador: el % de la tienda va sobre la esquina de la foto, no en una fila propia que deja hueco. */
 main article.group > div:first-child { position: relative; min-height: 0 !important; }
-main article.group > div:first-child > .min-w-0 > div:last-child:not(:first-child) {
-  position: absolute; left: 6px; top: calc(100% + 14px); z-index: 2; margin: 0 !important; pointer-events: none; }
+main article.group > div:first-child > .min-w-0 > div:last-child:not(:first-child) { display: contents; }
+/* «-34 %» arriba a la izquierda de la foto y «Mejor precio» abajo a la izquierda: así no tapan
+   juntas el producto. */
+main article.group > div:first-child > .min-w-0 > div:last-child:not(:first-child) > span {
+  position: absolute; top: calc(100% + 14px); left: 6px; z-index: 2; pointer-events: none; }
+/* «Mejor precio» abajo a la izquierda de la foto (la foto mide 16:10 del ancho de la tarjeta). */
+main article.group > div:first-child { container-type: inline-size; }
+main article.group > div:first-child > .min-w-0 > div:last-child:not(:first-child) > span[class*="bg-emerald"] {
+  top: calc(100% + 8px + 62.5cqw - 28px); }
