@@ -87,7 +87,8 @@ async function revisar() {
   // Publicación: ¿la web tiene la última versión de main?
   const vivo = process.env.VERCEL_GIT_COMMIT_SHA || null;
   const main = await ultimoCommit();
-  if (!vivo || !main) checks.push(check('Publicación', 'pendiente', !vivo ? 'Sin datos de la versión publicada (entorno local)' : 'No se pudo consultar GitHub'));
+  if (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== 'production') checks.push(check('Publicación', 'pendiente', 'Versión de prueba: se compara solo en producción'));
+  else if (!vivo || !main) checks.push(check('Publicación', 'pendiente', !vivo ? 'Sin datos de la versión publicada (entorno local)' : 'No se pudo consultar GitHub'));
   else if (main.sha === vivo) checks.push(check('Publicación', 'ok', `Publicada la última versión (${vivo.slice(0, 7)})`, main.fecha));
   else {
     const atraso = Date.now() - Date.parse(main.fecha);
