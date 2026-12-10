@@ -57,7 +57,7 @@ function partes(nombre, marca) {
     if (/\d/.test(w)) {
       // Variante pegada al modelo: «17 Pro Max», «S25 Ultra», «PlayStation 5 Slim».
       const v = [];
-      for (let k = rest.indexOf(w) + 1; k < rest.length && v.length < 2 && /^(pro|max|ultra|plus|mini|lite|fe|slim|air|neo|edge|se|\+)$/i.test(rest[k]); k++) v.push(rest[k]);
+      for (let k = rest.indexOf(w) + 1; k < rest.length && v.length < 2 && /^(pro\+?|max|ultra|plus|mini|lite|fe|slim|air|neo|edge|se|\+)$/i.test(rest[k]); k++) v.push(rest[k]);
       model = [w].concat(v).join(' ');
       break;
     }
