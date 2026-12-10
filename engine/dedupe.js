@@ -49,7 +49,7 @@ function dedupe(results) {
     const prev = keys.map((k) => seen.get(k)).find(Boolean);
     if (prev) {
       // La tienda principal del grupo pasa a ser la tarjeta; la otra queda en «También en».
-      if (rankOf(r) < rankOf(prev) && r.price === prev.price) {
+      if (rankOf(r) < rankOf(prev) && r.price === prev.price && (r.storeId || r.store) !== (prev.storeId || prev.store)) {
         const i = out.indexOf(prev);
         const moved = { store: prev.store, storeId: prev.storeId, url: prev.url, price: prev.price };
         r.alsoAvailableAt = [moved].concat((prev.alsoAvailableAt || []).filter((a) => a.storeId !== r.storeId));

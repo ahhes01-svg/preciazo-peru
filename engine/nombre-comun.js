@@ -72,7 +72,9 @@ function partes(nombre, marca) {
   const ram = ramM ? ramM[1] + 'GB' : (gbs.length > 1 ? gbs.slice().sort((a, b) => a.n - b.n)[0].s : (gbs[0] && gbs[0].n <= 64 ? gbs[0].s : null));
   const big = gbs.filter((g) => g.n >= 64).sort((a, b) => b.n - a.n)[0];
   // Procesador de laptop: «M5», «M4 Pro», «i5», «Core i7», «Ryzen 5», «Core Ultra 7», «Snapdragon X».
-  const chipM = /\b(M[1-9](?:\s(?:Pro|Max))?|i[3579]|Ryzen\s[3579]|Core\sUltra\s[579]|Snapdragon\sX(?:\s(?:Plus|Elite))?)\b/i.exec(name);
+  // «M5» solo en Apple: en otras laptops «M2» suele ser el tipo de disco (SSD M2).
+  const chipRe = /apple|macbook/i.test(name) ? /\b(M[1-9](?:\s(?:Pro|Max))?)\b/i : /\b(i[3579]|Ryzen\s[3579]|Core\sUltra\s[579]|Snapdragon\sX(?:\s(?:Plus|Elite))?)\b/i;
+  const chipM = chipRe.exec(name);
   return { name, head, line: line.map(word), model: model ? model.split(' ').map(word) : null,
     size: size ? { t: size[1] + '"', p: '\\m' + size[1] + '(?![0-9])' } : null,
     // La RAM va con la palabra «RAM»: «16GB» suelto el motor lo toma como almacenamiento.
