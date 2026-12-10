@@ -22,6 +22,11 @@ const ENGINE_NOTE = 'L?.engine?.clarify&&(0,G.jsxs)(`div`,{className:`mt-3 round
 const CARD_BADGES = 'e.engine&&e.available===!1&&(0,G.jsx)(Ef,{className:`px-1.5 py-0 text-[10px] bg-rose-100 text-rose-800 hover:bg-rose-100 sm:px-2 sm:text-xs`,children:`Sin stock`}),e.engine&&e.operatorName&&e.channel===`retail-operator`&&(0,G.jsxs)(Ef,{className:`px-1.5 py-0 text-[10px] bg-sky-100 text-sky-800 hover:bg-sky-100 sm:px-2 sm:text-xs`,title:`Según ${e.operatorEvidence}`,children:[`Operadora: `,e.operatorName]}),e.engine&&e.unlocked&&(0,G.jsx)(Ef,{className:`px-1.5 py-0 text-[10px] bg-teal-50 text-teal-800 hover:bg-teal-50 sm:px-2 sm:text-xs`,children:`Equipo liberado`}),e.engine&&e.channel===`operator-plan`&&(0,G.jsx)(Ef,{className:`px-1.5 py-0 text-[10px] bg-violet-50 text-violet-800 hover:bg-violet-50 sm:px-2 sm:text-xs`,title:(e.conditions||[]).join(` · `),children:`Con condiciones`}),';
 
 const PATCHES = [
+  // Comparar desde Descuentos: la búsqueda pide además el producto elegido (?ver=tienda:id), que
+  // la tienda puede listar más abajo de sus primeros resultados. window.__pzIncluir está en alertas.js.
+  ['incluir el producto elegido en la búsqueda',
+    'fetch(`/api/search?q=${encodeURIComponent(t)}&stream=1`,{signal:a.signal})',
+    'fetch(`/api/search?q=${encodeURIComponent(t)}&stream=1`+(window.__pzIncluir?window.__pzIncluir(t):``),{signal:a.signal})'],
   ['identificación en el servidor',
     'function Im(e,t){return t.filter(t=>$p(e,t.title)).map(t=>({...t,..._m(e,t)}))}',
     'var __OPN={bitel:`Bitel`,claro:`Claro`,entel:`Entel`,movistar:`Movistar`};function Im(e,t){let __ids=new Set;return t.filter(t=>t.id==null||!__ids.has(t.id)&&__ids.add(t.id)).filter(t=>t.engine?!0:$p(e,t.title)).map(t=>t.engine?t:({...t,..._m(e,t)}))}'],

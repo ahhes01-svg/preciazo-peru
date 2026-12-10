@@ -180,6 +180,9 @@ async function api(req, res, u) {
     // mandar textos enormes a todas las tiendas.
     const q = (u.searchParams.get('q') || '').slice(0, 120);
     const stream = u.searchParams.get('stream') === '1';
+    // Producto elegido en Descuentos («tienda:id»): se pide aparte para que aparezca aunque la
+    // tienda lo liste más abajo de sus primeros resultados.
+    const incluir = /^[a-z0-9-]{2,30}:\d{1,15}$/.test(u.searchParams.get('incluir') || '') ? u.searchParams.get('incluir') : null;
     const ctrl = new AbortController();
     res.on('close', () => { if (!res.writableEnded) ctrl.abort(); });
     const { search } = getEngine().search;
@@ -196,13 +199,13 @@ async function api(req, res, u) {
     if (!stream) {
       // Precarga de búsquedas populares: igual para todos, se guarda unos minutos en la red de Vercel.
       const shared = u.searchParams.get('warm') === 'popular' ? { 'Cache-Control': 'public, max-age=300, s-maxage=900, stale-while-revalidate=3600' } : {};
-      try { return send(res, 200, await search(q, { signal: ctrl.signal }), shared); }
+      try { return send(res, 200, await search(q, { signal: ctrl.signal, incluir }), incluir ? {} : shared); }
       catch (e) { return send(res, e.status || 500, { error: e.status ? e.message : 'No se pudo completar la búsqueda.' }); }
     }
     res.writeHead(200, { 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' });
     const write = (ev) => { if (!res.writableEnded) res.write(JSON.stringify(ev) + '\n'); };
     try {
-      const data = await search(q, { emit: write, signal: ctrl.signal });
+      const data = await search(q, { emit: write, signal: ctrl.signal, incluir });
       write({ type: 'complete', data });
     } catch (e) {
       write({ type: 'error', error: e.status ? e.message : 'No se pudo completar la búsqueda.' });

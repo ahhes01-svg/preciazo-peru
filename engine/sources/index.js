@@ -139,4 +139,13 @@ function status() {
   };
 }
 
-module.exports = { directSources, probe, status, markResult, origin, originEnabled, connectors };
+// Producto puntual de una tienda VTEX («oechsle:1001407941»), para el comparador desde Descuentos.
+function vtexProduct(ref) {
+  const m = /^([a-z0-9-]{2,30}):(\d{1,15})$/.exec(String(ref || ''));
+  if (!m) return null;
+  const c = (config().vtex || []).find((x) => x.id === m[1] && x.mode !== 'off');
+  if (!c) return null;
+  return { id: `vtex:${c.id}`, storeId: c.id, name: c.name, run: (o) => vtex.byProductId(c, m[2], o) };
+}
+
+module.exports = { directSources, probe, status, markResult, origin, originEnabled, connectors, vtexProduct };
