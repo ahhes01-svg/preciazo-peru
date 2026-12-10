@@ -10,7 +10,7 @@
 const MIN_N = 3;
 const MAX_N = 150;
 const CACHE_DIAS = 7;
-const VERSION = 4;   // súbelo al cambiar las reglas: lo guardado con otra versión se recalcula
+const VERSION = 6;   // súbelo al cambiar las reglas: lo guardado con otra versión se recalcula
 
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const capBrand = (w) => (w.length > 3 && w === w.toUpperCase() && /[A-Z]/.test(w) ? w.charAt(0) + w.slice(1).toLowerCase() : w);
@@ -34,8 +34,13 @@ function word(w) {
 function partes(nombre, marca) {
   const name = String(nombre || '').replace(/[″”“]|''/g, '"').replace(/[,;|]+/g, ' ').replace(/\s+/g, ' ').trim();
   const t = name.split(' ');
+  // Prefijos de tienda: «(PREVENTA)», «Nuevo».
+  while (t.length > 2 && /^(\(?preventa\)?|nuevo|nueva|oferta)$/i.test(t[0])) t.shift();
   const brand = String(marca || '').toLowerCase().split(' ')[0];
-  const bi = brand ? t.findIndex((w, i) => i < 8 && w.toLowerCase() === brand) : -1;
+  let bi = brand ? t.findIndex((w, i) => i < 8 && w.toLowerCase() === brand) : -1;
+  // Si antes de la marca ya está el modelo («iPhone 18 Pro 256GB APPLE | Glacier»), la marca al final
+  // sobra: se usa lo de antes de ella.
+  if (bi > 1 && t.slice(1, bi).some((w) => /\d/.test(w))) { t.length = bi; bi = -1; }
   // Con la marca lejos («Extensor de Cobertura Mesh TP-Link RE505X»): tipo + marca, sin lo del medio.
   const head = (bi > 1 ? [t[0], t[bi]] : t.slice(0, bi + 1)).map((w, i, a) => (i === a.length - 1 && bi >= 0 ? capBrand(w) : w)).map(word);
   const rest = t.slice(bi + 1);
@@ -45,16 +50,18 @@ function partes(nombre, marca) {
   for (const w of rest) {
     if (/^\d{2,3}([.,]\d)?"$/.test(w)) continue;   // pulgadas: van aparte
     if (/^(smart|tv|led|pulg\.?|pulgadas)$/i.test(w)) continue;
-    if (/^(de|del|para|con|y|e|la|el|los|las|en|a)$/i.test(w)) continue;   // conectores: no distinguen
+    if (/^(de|del|para|con|y|e|la|el|los|las|en|a|\||·|-)$/i.test(w)) continue;   // conectores: no distinguen
+    if (/^(4g|5g|lte|esim|e-sim|dual\s?sim)$/i.test(w)) continue;   // conectividad: no es el modelo
+    if (/^(negro|negra|blanco|blanca|azul|rojo|roja|verde|gris|plata|plateado|dorado|rosa|morado|lila|amarillo|naranja|celeste|beige|grafito|glacier|midnight|starlight|black|white|blue|silver|gold|pink|purple|green|graphite)$/i.test(w)) continue;   // color
     if (/^\d+-[a-z0-9]{4,}$/i.test(w) || /^\d+[.,]\d+/.test(w) || /^\d+\s?(gb|tb)$/i.test(w) || /["()]/.test(w)) break;
     if (/\d/.test(w)) {
       // Variante pegada al modelo: «17 Pro Max», «S25 Ultra», «PlayStation 5 Slim».
       const v = [];
-      for (let k = rest.indexOf(w) + 1; k < rest.length && v.length < 2 && /^(pro|max|ultra|plus|mini|lite|fe|slim|air|neo|edge|se|\+)$/i.test(rest[k]); k++) v.push(rest[k]);
+      for (let k = rest.indexOf(w) + 1; k < rest.length && v.length < 2 && /^(pro\+?|max|ultra|plus|mini|lite|fe|slim|air|neo|edge|se|\+)$/i.test(rest[k]); k++) v.push(rest[k]);
       model = [w].concat(v).join(' ');
       break;
     }
-    if (line.length >= 2) break;
+    if (line.length >= (head.length ? 2 : 3)) break;   // sin marca delante, el tipo ocupa un lugar
     line.push(w);
   }
   // Pulgadas: «55"», «55 pulg»; en TV también un número suelto razonable («Smart Tv 65 Hi-Qled»).
@@ -113,7 +120,7 @@ function bonito(texto) {
 // «CELULAR HONOR X5C Plus 6RAM 256GB» → «Celular Honor X5C Plus 6RAM 256GB»;
 // «Celular Samsung Galaxy A37 5G, 256 GB, 8 GB RAM, pantalla Super AMOLED…, awesome charcoal»
 //   → «Celular Samsung Galaxy A37 5G, 256 GB, 8 GB RAM».
-const COLOR_WORDS = /\b(negro|negra|blanco|blanca|azul|rojo|roja|verde|gris|plata|plateado|dorado|rosa|rosado|morado|lila|violeta|amarillo|naranja|celeste|beige|marr[oó]n|grafito|crema|turquesa|menta|lavanda|ar[aá]ndano|black|white|blue|silver|gold|pink|purple|green|graphite|midnight|starlight|(?:awesome\s+)?(?:charcoal|navy|lilac|iceblue|olive))(\s+floral)?\b/gi;
+const COLOR_WORDS = /\b(negro|negra|blanco|blanca|azul|rojo|roja|verde|gris|plata|plateado|dorado|rosa|rosado|morado|lila|violeta|amarillo|naranja|celeste|beige|marr[oó]n|grafito|crema|turquesa|menta|lavanda|ar[aá]ndano|black|white|blue|silver|gold|pink|purple|green|graphite|midnight|starlight|glacier|glaciar|medianoche|esmeralda|(?:awesome\s+)?(?:charcoal|navy|lilac|iceblue|olive))(\s+floral)?\b/gi;
 function limpiar(nombre, marca) {
   let n = String(nombre || '').replace(/\s+/g, ' ').trim();
   if (!n) return n;
