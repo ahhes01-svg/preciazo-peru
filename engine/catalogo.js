@@ -441,7 +441,21 @@ async function summary() {
     errores: (base.errores || []).length,
     porTienda: Object.fromEntries(byStore.map((r) => [r[0], Number(r[1])])),
     porCategoria: byCat.map((r) => ({ cat: r[0], productos: Number(r[1]), conDescuento: Number(r[2]) })),
+    historialDias: await historialCobertura(),
   };
+}
+
+// Desde cuándo hay registro de precios (pz_precios guarda un punto por cada cambio) y cuántos
+// productos vigentes llevan 7+ o 14+ días seguidos en el registro: de eso depende que las
+// etiquetas «el más bajo en N días» y «mismo precio hace N días» puedan salir.
+async function historialCobertura() {
+  const r = await sql(`WITH ini AS (SELECT coalesce(min(day), current_date) AS d FROM pz_precios)
+    SELECT (SELECT d FROM ini)::text, current_date - (SELECT d FROM ini),
+           count(*) FILTER (WHERE current_date - greatest(first_seen::date, (SELECT d FROM ini)) >= 7),
+           count(*) FILTER (WHERE current_date - greatest(first_seen::date, (SELECT d FROM ini)) >= 14),
+           count(*)
+    FROM pz_catalogo WHERE seen_at > now() - interval '36 hours'`, [], { timeoutMs: 60000 });
+  return { desde: r[0][0], dias: Number(r[0][1]), vigentes: Number(r[0][4]), con7dias: Number(r[0][2]), con14dias: Number(r[0][3]) };
 }
 
 module.exports = { crawl, status, summary, setSql, pickOffer, buildQueue, limaParts, shopifyCategory, shopifyRows };
@@ -525,6 +539,10 @@ const INFLADO = 1.3;
 const DEST_MIN = 300;
 // En subcategorías, desde este precio un producto cuenta como llamativo (no de pocos soles).
 const LLAMATIVO_MIN = 100;
+// Etiquetas con historial propio: «más bajo en N días» pide al menos 7 días vistos; «mismo precio»,
+// al menos 10.
+const MIN_DIAS = 7;
+const IGUAL_DIAS = 10;
 // Producto principal de cada subcategoría (por slug): va primero en su lista.
 const PRINCIPAL = {
   'celulares': '\\m(celular|smartphone|iphone|galaxy [asz]|redmi|moto [eg]|xiaomi|honor|oppo|realme|vivo)',
@@ -588,6 +606,9 @@ const MARCA_GRUPO = `CASE WHEN (coalesce(brand, '') || ' ' || name) ~* '\\m(sony
 const DEST_SUBS = ['celulares', 'tablets', 'smartwatch', 'audifonos', 'parlantes', 'barras-de-sonido', 'televisores', 'consolas', 'camaras', 'laptops', 'monitores', 'refrigeradoras', 'lavadoras', 'freidoras-de-aire', 'aspiradoras'];
 const DEST_BRANDS = '\\m(apple|iphone|ipad|macbook|airpods|samsung|galaxy|sony|playstation|ps5|nintendo|xbox|lg|xiaomi|redmi|poco|jbl|bose|beats|marshall|sonos|lenovo|hp|asus|acer|dell|msi|huawei|honor|motorola|oppo|realme|vivo|tcl|hisense|philips|oster|bosch|electrolux|mabe|whirlpool|indurama|ninja|dyson|canon|nikon|gopro|dji|logitech|garmin|amazfit|epson|razer|hyperx|sennheiser|skullcandy|soundcore|anker|edifier|baseus|audio-technica|jabra|kingston|sandisk|western digital|seagate|tp-link|fujifilm|braun|remington|donofrio|brother|corsair|redragon|teros|makita|dewalt|stanley|black.?decker|truper|karcher|kärcher|stihl|sherwin|vencedor|rosen|paraiso|drimer|el cisne|tramontina|imaco|record|thomas|recco|rowenta|t-fal|tefal|sole|klimatic|rotoplas|vainsa|trebol|celima|maybelline|nivea|dove|neutrogena|cerave|la roche|vichy|carolina herrera|paco rabanne|calvin klein|lanc[oô]me|dior|chanel|versace|hugo boss|gillette|oral-b|colgate|huggies|pampers|babysec|wahl)\\M';
 const DROP_HOURS = 72;
+// Un precio «anterior» que es más del doble y medio del actual (o al revés), visto un solo día, se
+// toma como error de la tienda y no cuenta como bajada ni subida.
+const SALTO_MAX = 2.5;
 // pz_ofertas_ref guarda solo la referencia de cada oferta (tienda + producto), su subcategoría y
 // sus porcentajes; el nombre, la marca, la imagen, el enlace y los precios se leen del catálogo
 // (pz_catalogo) a través de la vista pz_ofertas_v. Antes era una copia completa del catálogo.
@@ -600,10 +621,15 @@ async function ensureOfertas() {
     sub text NOT NULL, store text NOT NULL, pid text NOT NULL, otras text, desc_pct real NOT NULL, drop_pct real NOT NULL
   )`);
   await sql('CREATE INDEX IF NOT EXISTS pz_ofertas_ref_sub ON pz_ofertas_ref (sub, desc_pct DESC)');
+  // Historial propio (pz_precios, últimos 30 días sin contar hoy): días vistos, mínimo, máximo y
+  // primer día; rise_pct = subida frente al recorrido anterior.
+  await sql(`ALTER TABLE pz_ofertas_ref ADD COLUMN IF NOT EXISTS rise_pct real NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS h_dias int NOT NULL DEFAULT 0, ADD COLUMN IF NOT EXISTS h_min numeric(12,2),
+    ADD COLUMN IF NOT EXISTS h_max numeric(12,2), ADD COLUMN IF NOT EXISTS h_desde date`);
   await sql(`CREATE OR REPLACE VIEW pz_ofertas_v AS
     SELECT o.sub, c.store, c.pid, c.name, c.brand, c.image, c.url, c.price,
            CASE WHEN o.desc_pct > 0 THEN c.list_price END AS list_price, c.prev_price, c.changed_at,
-           o.otras, o.desc_pct, o.drop_pct
+           o.otras, o.desc_pct, o.drop_pct, o.rise_pct, o.h_dias, o.h_min, o.h_max, o.h_desde
     FROM pz_ofertas_ref o JOIN pz_catalogo c ON c.store = o.store AND c.pid = o.pid`);
 }
 async function refreshOfertas() {
@@ -654,16 +680,38 @@ async function refreshOfertas() {
         JOIN pz_catalogo c ON c.store = a.store AND c.pid = a.pid
       WHERE c.list_price > c.price
       GROUP BY a.store, a.pid, c.list_price HAVING c.list_price > ${INFLADO} * max(o.ref)
+    ), hist AS (
+      -- pz_precios guarda un punto cada vez que el precio cambia (y el primero). En la ventana de
+      -- 30 días: precio mínimo y máximo que vimos.
+      -- Los saltos absurdos (más de ${SALTO_MAX} veces el precio actual) no cuentan.
+      SELECT p.store, p.pid, min(p.price) AS h_min, max(p.price) AS h_max
+      FROM pz_precios p JOIN pz_catalogo c ON c.store = p.store AND c.pid = p.pid
+      WHERE p.day > current_date - 31 AND ${vigente} AND p.price <= c.price * ${SALTO_MAX} AND c.price <= p.price * ${SALTO_MAX}
+      GROUP BY 1, 2
+    ), inicio AS (SELECT coalesce(min(day), current_date) AS d FROM pz_precios), src0 AS (
+      -- h_desde: desde cuándo conocemos su precio día a día (el registro empezó en inicio.d).
+      SELECT pz_catalogo.*, greatest(first_seen::date, (SELECT d FROM inicio), current_date - 30) AS h_desde,
+             (current_date - greatest(first_seen::date, (SELECT d FROM inicio), current_date - 30)) AS h_dias,
+             least(h.h_min, pz_catalogo.price, CASE WHEN changed_at::date > current_date - 31 AND prev_price <= price * ${SALTO_MAX} AND price <= prev_price * ${SALTO_MAX} THEN prev_price END) AS h_min,
+             greatest(h.h_max, pz_catalogo.price, CASE WHEN changed_at::date > current_date - 31 AND prev_price <= price * ${SALTO_MAX} AND price <= prev_price * ${SALTO_MAX} THEN prev_price END) AS h_max,
+             -- El precio anterior cuenta si lo vimos al menos 2 días o si no es un salto absurdo
+             -- (una tienda que publica S/ 15 000 un día no es «antes»).
+             prev_price IS NOT NULL AND (prev_price <= price * ${SALTO_MAX} AND price <= prev_price * ${SALTO_MAX}
+               OR (SELECT count(*) FROM pz_precios p WHERE p.store = pz_catalogo.store AND p.pid = pz_catalogo.pid
+                   AND p.price = pz_catalogo.prev_price AND p.day > current_date - 31) >= 2) AS prev_ok
+      FROM pz_catalogo LEFT JOIN hist h USING (store, pid) WHERE ${vigente}
     ), src AS (
       SELECT CASE ${cases.join(' ')} END AS sub, store, pid, name, brand, image, url, price, list_price, prev_price, changed_at,
+             h_dias, h_min, h_max, h_desde,
+             CASE WHEN prev_ok AND prev_price < price AND changed_at > now() - interval '${DROP_HOURS} hours' THEN (price - prev_price) / prev_price ELSE 0 END AS rise_pct,
              CASE WHEN list_price > price
                    AND NOT (price >= ${CARO} AND (list_price - price) / list_price > ${MAX_DESC_CARO})
-                   AND NOT EXISTS (SELECT 1 FROM inflado i WHERE i.store = pz_catalogo.store AND i.pid = pz_catalogo.pid)
+                   AND NOT EXISTS (SELECT 1 FROM inflado i WHERE i.store = src0.store AND i.pid = src0.pid)
                   THEN (list_price - price) / list_price ELSE 0 END AS desc_pct,
-             CASE WHEN prev_price > price AND changed_at > now() - interval '${DROP_HOURS} hours' THEN (prev_price - price) / prev_price ELSE 0 END AS drop_pct
-      FROM pz_catalogo WHERE ${vigente}
+             CASE WHEN prev_ok AND prev_price > price AND changed_at > now() - interval '${DROP_HOURS} hours' THEN (prev_price - price) / prev_price ELSE 0 END AS drop_pct
+      FROM src0
     ), ok AS (
-      SELECT * FROM src WHERE sub IS NOT NULL AND desc_pct <= ${MAX_DESC} AND drop_pct <= ${MAX_DESC} AND (desc_pct > 0 OR drop_pct > 0)
+      SELECT * FROM src WHERE sub IS NOT NULL AND desc_pct <= ${MAX_DESC} AND drop_pct <= ${MAX_DESC} AND (desc_pct > 0 OR drop_pct > 0 OR rise_pct > 0)
     ), base AS (
       SELECT DISTINCT ON (sub, store, lower(name)) * FROM ok ORDER BY sub, store, lower(name), price, pid
     ), grp AS (
@@ -672,8 +720,8 @@ async function refreshOfertas() {
       FROM base b WINDOW w AS (PARTITION BY sub, lower(name), price)
     ), del AS (DELETE FROM pz_ofertas_ref), ins AS (
       -- Solo la referencia; «antes» no creíble (desc_pct = 0) no se muestra en la vista.
-      INSERT INTO pz_ofertas_ref (sub, store, pid, otras, desc_pct, drop_pct)
-      SELECT sub, store, pid, CASE WHEN otras LIKE '%' || E'\n' || '%' THEN otras END, desc_pct, drop_pct FROM grp WHERE rn = 1
+      INSERT INTO pz_ofertas_ref (sub, store, pid, otras, desc_pct, drop_pct, rise_pct, h_dias, h_min, h_max, h_desde)
+      SELECT sub, store, pid, CASE WHEN otras LIKE '%' || E'\n' || '%' THEN otras END, desc_pct, drop_pct, rise_pct, h_dias, h_min, h_max, h_desde FROM grp WHERE rn = 1
       RETURNING 1
     ) SELECT count(*) FROM ins`, params, { timeoutMs: 120000 });   // compara todo el catálogo: puede tardar
   await sql(`INSERT INTO pz_crawl (key, data, updated_at) VALUES ('ofertas:listas:v4', $1::jsonb, now())
@@ -692,6 +740,24 @@ async function ofertasReady() {
   ofertasChecked = Date.now();
 }
 
+// Etiqueta según nuestro propio historial (no el «antes» de la tienda). Prioridad: más bajo en N
+// días > bajó > subió > mismo precio. Sin historial suficiente, ninguna.
+function fechaCorta(d) {
+  return new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'short', timeZone: 'America/Lima' }).format(new Date(d)).replace('.', '');
+}
+function soles(n) { return 'S/ ' + Math.round(n).toLocaleString('en-US'); }
+function etiqueta({ price, prev, changed, dias, min, max, desde, drop, rise, desc }) {
+  if (dias >= MIN_DIAS && min != null && price <= min && max != null && max > price) {
+    return { tipo: 'minimo', texto: `El más bajo en ${dias} días`, detalle: `En ese tiempo lo vimos hasta en ${soles(max)}` };
+  }
+  if (drop > 0 && prev) return { tipo: 'bajo', texto: `Bajó ${soles(prev - price)}`, detalle: `el ${fechaCorta(changed)}, según nuestro registro` };
+  if (rise > 0 && prev) return { tipo: 'subio', texto: `Subió ${soles(price - prev)}`, detalle: `el ${fechaCorta(changed)}; antes estaba a ${soles(prev)}` };
+  if (desc > 0 && dias >= IGUAL_DIAS && min === price && max === price) {
+    return { tipo: 'igual', texto: `Mismo precio hace ${dias} días`, detalle: 'El descuento lo anuncia la tienda, pero no cambió en nuestro registro' };
+  }
+  return null;
+}
+
 // Productos en oferta con filtros, orden y paginación.
 //   cat: «grupo/sub», «grupo» o vacío (todo) ; vista: descuento (rebaja declarada) | bajaron (bajó
 //   frente al recorrido anterior) ; orden: descuento | precio-asc | precio-desc ; dmin: % mínimo
@@ -706,7 +772,12 @@ async function categoryListing({ cat = '', vista = 'descuento', orden = 'descuen
     if ((!cg || c.slug === cg) && (!cs || sc.slug === cs)) keys.push(`${c.slug}/${sc.slug}`);
   }
   const bajaron = vista === 'bajaron';
-  const PCT = bajaron ? 'drop_pct' : 'desc_pct';
+  const subieron = vista === 'subieron';
+  const PCT = bajaron ? 'drop_pct' : subieron ? 'rise_pct' : 'desc_pct';
+  // Bajada comprobada con nuestro historial: bajó frente al recorrido anterior, o es el precio
+  // más bajo de al menos 7 días vistos. «Mismo precio» = la tienda anuncia descuento pero lo vimos
+  // igual 10+ días. Las comprobadas van antes y las de mismo precio al final de su grupo.
+  const VERIF = `CASE WHEN drop_pct > 0 OR (h_dias >= ${MIN_DIAS} AND price <= h_min AND h_max > price) THEN 0 WHEN h_dias >= ${IGUAL_DIAS} AND h_min = price AND h_max = price THEN 2 ELSE 1 END`;
   // «iphone17pro» → «iphone 17 pro»: se separan palabras de números (salvo modelos como s25 y
   // unidades como 256gb o 4k).
   const UNIT = /^(gb|tb|mb|mah|w|hz|mp|k|kg|lt?|cm|mm|v|p|pulg)$/;
@@ -776,16 +847,16 @@ async function categoryListing({ cat = '', vista = 'descuento', orden = 'descuen
   const [rows, total, stores, brands, range] = await Promise.all([
     destacados && orden === 'descuento'
       // Ronda por subcategoría: el mejor de cada una, luego el segundo de cada una, etc.
-      ? sql(`SELECT store, pid, name, brand, image, url, price, list_price, otras, prev_price, changed_at FROM (
+      ? sql(`SELECT store, pid, name, brand, image, url, price, list_price, otras, prev_price, changed_at, h_dias, h_min, h_max, h_desde, drop_pct, rise_pct, desc_pct FROM (
                SELECT *, row_number() OVER (PARTITION BY sub ORDER BY ${PCT} DESC, price DESC, store, pid) AS r FROM pz_ofertas_v WHERE ${all.where}
              ) t ORDER BY r, ${PCT} DESC, store, pid LIMIT ${limit} OFFSET ${offset}`, all.params)
       : tier
         // Por grupo; en el primero, una de cada marca por turno (row_number por marca).
-        ? sql(`SELECT store, pid, name, brand, image, url, price, list_price, otras, prev_price, changed_at FROM (
+        ? sql(`SELECT store, pid, name, brand, image, url, price, list_price, otras, prev_price, changed_at, h_dias, h_min, h_max, h_desde, drop_pct, rise_pct, desc_pct FROM (
                  SELECT *, ${tier} AS g FROM pz_ofertas_v WHERE ${all.where}
-               ) t ORDER BY g, CASE WHEN g = 0 THEN row_number() OVER (PARTITION BY g, ${MARCA_GRUPO} ORDER BY ${PCT} DESC, price DESC, store, pid) ELSE 0 END,
-                 ${PCT} DESC, price DESC, store, pid LIMIT ${limit} OFFSET ${offset}`, params)
-        : sql(`SELECT store, pid, name, brand, image, url, price, list_price, otras, prev_price, changed_at FROM pz_ofertas_v
+               ) t ORDER BY g, CASE WHEN g = 0 THEN row_number() OVER (PARTITION BY g, ${MARCA_GRUPO} ORDER BY ${VERIF}, ${PCT} DESC, price DESC, store, pid) ELSE 0 END,
+                 ${VERIF}, ${PCT} DESC, price DESC, store, pid LIMIT ${limit} OFFSET ${offset}`, params)
+        : sql(`SELECT store, pid, name, brand, image, url, price, list_price, otras, prev_price, changed_at, h_dias, h_min, h_max, h_desde, drop_pct, rise_pct, desc_pct FROM pz_ofertas_v
            WHERE ${all.where} ORDER BY ${order}, store, pid LIMIT ${limit} OFFSET ${offset}`, all.params),
     sql(`SELECT count(*) FROM pz_ofertas_v WHERE ${all.where}`, all.params),
     sql(`SELECT store, count(*) FROM pz_ofertas_v WHERE ${forStores.where} GROUP BY 1 ORDER BY 2 DESC`, forStores.params),
@@ -805,6 +876,9 @@ async function categoryListing({ cat = '', vista = 'descuento', orden = 'descuen
       anterior: bajaron && prev ? prev : null,
       bajo: bajaron && prev ? Math.round((1 - price / prev) * 100) : 0,
       bajoEl: bajaron && r[10] ? new Date(r[10]).toISOString() : null,
+      subio: subieron && prev ? Math.round((price / prev - 1) * 100) : 0,
+      etiqueta: etiqueta({ price, prev, changed: r[10], dias: Number(r[11] || 0), min: r[12] != null ? Number(r[12]) : null,
+        max: r[13] != null ? Number(r[13]) : null, desde: r[14], drop: Number(r[15] || 0), rise: Number(r[16] || 0), desc: Number(r[17] || 0) }),
       tambien: String(r[8] || '').split('\n').map((x) => x.split('|')).filter((x) => x[0] && x[0] !== r[0])
         .map(([store, url]) => ({ store, tienda: storeName(store), url })),
     };

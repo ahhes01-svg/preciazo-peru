@@ -3130,3 +3130,18 @@ html.dark .pz-obj-peligro { background: #ff453a; color: #fff; }
 [id$="-content-cupones"] #pz-portada,
 [id$="-content-monitoreo"] #pz-portada,
 [id$="-content-conectores"] #pz-portada { display: none !important; }
+
+/* Etiquetas de nuestro registro de precios (Descuentos) y vista «Subieron». */
+.pz-cp-tag { display: inline-flex; align-items: center; gap: 6px; margin: 6px 0 0; padding: 3px 9px 3px 7px; border-radius: 999px;
+  font-size: 0.75rem; font-weight: 650; line-height: 1.3; width: fit-content; max-width: 100%; }
+.pz-cp-tag-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
+.pz-cp-tag.is-minimo, .pz-cp-tag.is-bajo { background: #e3f5ea; color: #0b6b34; }
+.pz-cp-tag.is-subio { background: #fde8e7; color: #b3261e; }
+.pz-cp-tag.is-igual { background: #fff1dc; color: #8a4b00; }
+html.dark .pz-cp-tag.is-minimo, html.dark .pz-cp-tag.is-bajo { background: rgba(48, 209, 88, .15); color: #7ee2a0; }
+html.dark .pz-cp-tag.is-subio { background: rgba(255, 69, 58, .15); color: #ff8a80; }
+html.dark .pz-cp-tag.is-igual { background: rgba(255, 159, 10, .15); color: #ffc46b; }
+.pz-cp-off.is-rise { background: #d70015; }
+.pz-sf-pill.is-rise::before, .pz-cat-chip.is-rise::before { content: "↑ "; }
+.pz-sf-pill.is-rise[aria-pressed="true"], .pz-cat-chip.is-rise[aria-pressed="true"],
+.pz-f-pill.is-rise[aria-checked="true"] { background: #d70015; border-color: #d70015; color: #fff; }
