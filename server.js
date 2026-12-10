@@ -147,7 +147,7 @@ async function api(req, res, u) {
     const num = (k) => { const v = Number(g(k)); return g(k) != null && g(k) !== '' && Number.isFinite(v) ? v : null; };
     try {
       const data = await require('./engine/catalogo').categoryListing({
-        cat, vista: g('vista') === 'bajaron' ? 'bajaron' : 'descuento', orden: g('orden') || 'descuento', dmin: Math.min(Math.max(num('dmin') || 0, 0), 95),
+        cat, vista: ['bajaron', 'subieron'].includes(g('vista')) ? g('vista') : 'descuento', orden: g('orden') || 'descuento', dmin: Math.min(Math.max(num('dmin') || 0, 0), 95),
         tiendas: list('tiendas'), marcas: list('marcas'), pmin: num('pmin'), pmax: num('pmax'),
         desde: num('desde') || 0, n: num('n') || 25, q: String(g('q') || '').slice(0, 60),
       });
