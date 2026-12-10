@@ -3217,3 +3217,8 @@ html.dark .pz-cat-list > .pz-cat-views .pz-cat-view[data-k="v-subieron"][aria-pr
 .pz-cp-save .pz-cp-when { color: var(--ap-ink-2); font-weight: 500; }
 .pz-cp-estado { width: fit-content; margin: 4px 0 0; padding: 1px 8px; border-radius: 6px; background: var(--ap-fill); color: var(--ap-ink-2); font-size: 0.6875rem; font-weight: 600; }
 .pz-cp-estado { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* «Bajó S/ X (−N %) según Preciazo · fecha» / «Subió …» bajo el precio, en lugar de la insignia sobre la foto. */
+.pz-cp-save.is-rise { color: #b3261e; }
+html.dark .pz-cp-save.is-rise { color: #ff8a80; }
+.pz-cp-save .pz-cp-src { font-weight: 500; white-space: nowrap; }
+.pz-cp-save .pz-cp-when { display: block; color: var(--ap-ink-2); font-weight: 500; }
