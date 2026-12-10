@@ -10,7 +10,7 @@
 const MIN_N = 3;
 const MAX_N = 150;
 const CACHE_DIAS = 7;
-const VERSION = 3;   // súbelo al cambiar las reglas: lo guardado con otra versión se recalcula
+const VERSION = 4;   // súbelo al cambiar las reglas: lo guardado con otra versión se recalcula
 
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const capBrand = (w) => (w.length > 3 && w === w.toUpperCase() && /[A-Z]/.test(w) ? w.charAt(0) + w.slice(1).toLowerCase() : w);
@@ -35,8 +35,9 @@ function partes(nombre, marca) {
   const name = String(nombre || '').replace(/[″”“]|''/g, '"').replace(/[,;|]+/g, ' ').replace(/\s+/g, ' ').trim();
   const t = name.split(' ');
   const brand = String(marca || '').toLowerCase().split(' ')[0];
-  const bi = brand ? t.findIndex((w, i) => i < 4 && w.toLowerCase() === brand) : -1;
-  const head = t.slice(0, bi + 1).map((w, i) => (i === bi ? capBrand(w) : w)).map(word);
+  const bi = brand ? t.findIndex((w, i) => i < 8 && w.toLowerCase() === brand) : -1;
+  // Con la marca lejos («Extensor de Cobertura Mesh TP-Link RE505X»): tipo + marca, sin lo del medio.
+  const head = (bi > 1 ? [t[0], t[bi]] : t.slice(0, bi + 1)).map((w, i, a) => (i === a.length - 1 && bi >= 0 ? capBrand(w) : w)).map(word);
   const rest = t.slice(bi + 1);
   // Línea (palabras sin números) y modelo (la primera con número), antes de specs y códigos.
   const line = [];
@@ -44,6 +45,7 @@ function partes(nombre, marca) {
   for (const w of rest) {
     if (/^\d{2,3}([.,]\d)?"$/.test(w)) continue;   // pulgadas: van aparte
     if (/^(smart|tv|led|pulg\.?|pulgadas)$/i.test(w)) continue;
+    if (/^(de|del|para|con|y|e|la|el|los|las|en|a)$/i.test(w)) continue;   // conectores: no distinguen
     if (/^\d+-[a-z0-9]{4,}$/i.test(w) || /^\d+[.,]\d+/.test(w) || /^\d+\s?(gb|tb)$/i.test(w) || /["()]/.test(w)) break;
     if (/\d/.test(w)) {
       // Variante pegada al modelo: «17 Pro Max», «S25 Ultra», «PlayStation 5 Slim».
