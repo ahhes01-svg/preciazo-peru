@@ -11,6 +11,7 @@
 // Se muestra la tienda, no el vendedor: quien vende dentro de la tienda lo ve el usuario al comprar.
 
 const path = require('path');
+const fs = require('fs');
 const { politeFetch } = require('./sources/http');
 const { sql: neonSql, connectionString } = require('./db');
 
@@ -1046,3 +1047,73 @@ async function disponibilidad(ref) {
   return data;
 }
 module.exports.disponibilidad = disponibilidad;
+
+// ───────────── Revisión de stock durante el día ─────────────
+// El recorrido es de madrugada; durante el día las mejores ofertas se agotan o la tienda las retira.
+// Varias veces al día se pregunta a cada tienda VTEX por lo que más se ve en Descuentos (los primeros
+// de cada subcategoría), de a 50 productos por consulta. Lo que ya no existe o no tiene stock se
+// anota en pz_retirados (Descuentos lo oculta 30 h); lo que volvió a tener stock se libera.
+// Protección: un lote que vuelve vacío, o con más de la mitad faltante, se ignora (puede ser un
+// error de la tienda) para no sacar productos por equivocación.
+const STOCK_POR_SUB = Number(process.env.STOCK_POR_SUB) || 60;
+const STOCK_LOTE = 50;
+async function revisarStock({ limiteMs = 240000 } = {}) {
+  const t0 = Date.now();
+  await ofertasReady();
+  const cfgs = {};
+  for (const c of (JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config', 'sources.json'), 'utf8')).vtex || [])) {
+    if (c.mode !== 'off') cfgs[c.id] = c;
+  }
+  const rows = await sql(`SELECT store, pid FROM (
+      SELECT store, pid, row_number() OVER (PARTITION BY sub ORDER BY greatest(desc_pct, drop_pct) DESC, price DESC) AS r
+      FROM pz_ofertas_v WHERE store = ANY($1::text[])
+    ) t WHERE r <= ${STOCK_POR_SUB}`, [`{${Object.keys(cfgs).join(',')}}`], { timeoutMs: 30000 });
+  const porTienda = {};
+  for (const [store, pid] of rows) if (/^\d{1,15}$/.test(pid)) (porTienda[store] = porTienda[store] || new Set()).add(pid);
+  const out = { revisados: 0, sinStock: 0, retirados: 0, volvieron: 0, lotesIgnorados: 0, errores: 0 };
+  const marcar = [];
+  const liberar = [];
+  await Promise.all(Object.entries(porTienda).map(async ([store, set]) => {
+    const ids = [...set];
+    for (let i = 0; i < ids.length; i += STOCK_LOTE) {
+      if (Date.now() - t0 > limiteMs) return;
+      const lote = ids.slice(i, i + STOCK_LOTE);
+      const url = `https://${cfgs[store].host}/api/catalog_system/pub/products/search?${lote.map((x) => `fq=productId:${x}`).join('&')}&_from=0&_to=${STOCK_LOTE - 1}`;
+      try {
+        const r = await politeFetch(url, { timeoutMs: 20000, retries: 1 });
+        if (!r.ok && r.status !== 206) { out.errores++; continue; }
+        const data = await r.json();
+        if (!Array.isArray(data) || !data.length || data.length < lote.length / 2) { out.lotesIgnorados++; continue; }
+        const vistos = new Map();
+        for (const p of data) {
+          let ok = false;
+          for (const sku of p.items || []) for (const s of sku.sellers || []) {
+            const o = s.commertialOffer || {};
+            if (Number(o.AvailableQuantity) > 0 && Number(o.Price) >= PRICE_MIN) ok = true;
+          }
+          vistos.set(String(p.productId), ok);
+        }
+        for (const pid of lote) {
+          out.revisados++;
+          if (!vistos.has(pid)) { marcar.push([store, pid, 'no-existe']); out.retirados++; }
+          else if (!vistos.get(pid)) { marcar.push([store, pid, 'agotado']); out.sinStock++; }
+          else liberar.push([store, pid]);
+        }
+      } catch (e) { out.errores++; }
+    }
+  }));
+  if (marcar.length) {
+    await sql(`INSERT INTO pz_retirados (store, pid, estado)
+      SELECT * FROM unnest($1::text[], $2::text[], $3::text[])
+      ON CONFLICT (store, pid) DO UPDATE SET estado = EXCLUDED.estado, at = now()`,
+    [marcar.map((m) => m[0]), marcar.map((m) => m[1]), marcar.map((m) => m[2])]);
+  }
+  if (liberar.length) {
+    const r = await sql(`DELETE FROM pz_retirados WHERE (store, pid) IN (SELECT * FROM unnest($1::text[], $2::text[])) RETURNING 1`,
+      [liberar.map((m) => m[0]), liberar.map((m) => m[1])]);
+    out.volvieron = r.length;
+  }
+  out.ms = Date.now() - t0;
+  return out;
+}
+module.exports.revisarStock = revisarStock;

@@ -94,6 +94,12 @@
       "timezone": "America/Lima",
       "path": "/api/cron/monitor",
       "requestMethod": "GET"
+    },
+    "stock": {
+      "schedule": "20 11,14,17,20 * * *",
+      "timezone": "America/Lima",
+      "path": "/api/cron/stock",
+      "requestMethod": "GET"
     }
   }
 }
