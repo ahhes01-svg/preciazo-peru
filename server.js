@@ -139,6 +139,14 @@ async function api(req, res, u) {
       return send(res, 200, { arbol }, { 'Cache-Control': 'public, max-age=300, s-maxage=1800, stale-while-revalidate=86400' });
     } catch (e) { return send(res, 500, { error: String(e.message || e).slice(0, 160) }); }
   }
+  // ¿El producto elegido en Descuentos sigue a la venta? (tarjeta fija del comparador)
+  if (p === '/api/disponible') {
+    const ref = String(u.searchParams.get('ref') || '');
+    if (!/^[a-z0-9-]{2,30}:\d{1,15}$/.test(ref)) return send(res, 400, { error: 'Referencia no válida.' });
+    try {
+      return send(res, 200, await require('./engine/catalogo').disponibilidad(ref), { 'Cache-Control': 'public, max-age=60, s-maxage=600' });
+    } catch (e) { return send(res, 200, { estado: 'desconocido' }, { 'Cache-Control': 'no-store' }); }
+  }
   if (p === '/api/categoria') {
     const g = (k) => u.searchParams.get(k);
     const cat = String(g('cat') || '');

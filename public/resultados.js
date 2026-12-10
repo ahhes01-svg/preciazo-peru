@@ -273,6 +273,22 @@
     body.appendChild(go);
     box.appendChild(body);
     list.before(box);
+    // Se le pregunta a la tienda si sigue a la venta: si ya no existe o se agotó, el enlace llevaría
+    // a un error, así que se quita el botón y se dice qué pasó (y sale de Descuentos).
+    var tienda = d.tienda || 'la tienda';
+    fetch('/api/disponible?ref=' + encodeURIComponent(pick.id)).then(function (r) { return r.json(); }).then(function (x) {
+      var nota = box.querySelector('.pz-fijo-nota');
+      var tag = box.querySelector('.pz-fijo-tag');
+      if (x.estado === 'no-existe' || x.estado === 'agotado') {
+        if (go.parentNode) go.remove();
+        box.classList.add('is-retirado');
+        tag.textContent = x.estado === 'agotado' ? 'Agotado hoy' : 'Ya no está a la venta';
+        nota.textContent = (x.estado === 'agotado' ? 'Se agotó hoy en ' + tienda : tienda + ' retiró esta publicación') +
+          '. Ya lo quitamos de Descuentos. Abajo tienes las opciones que sí están disponibles.';
+      } else if (x.estado === 'ok') {
+        nota.textContent = 'Sigue a la venta en ' + tienda + (x.precio ? ' a ' + money(x.precio) : '') + ', aunque su buscador no lo muestra para esta búsqueda. Abajo tienes otras opciones.';
+      }
+    }).catch(function () { /* sin respuesta: queda el aviso general */ });
     if (!pick.user) box.scrollIntoView({ block: 'start', behavior: reduce.matches ? 'auto' : 'smooth' });
   }
   // Cuenta (en los registros del servidor) si el producto elegido apareció o no en la búsqueda.

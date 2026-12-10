@@ -3242,3 +3242,9 @@ main article.group > div:first-child > .min-w-0 > div:last-child:not(:first-chil
 .pz-caps-chip:hover { border-color: var(--ap-blue); color: var(--ap-blue); }
 .pz-caps-chip:focus-visible { outline: 2px solid var(--ap-blue); outline-offset: 2px; }
 @media (pointer: coarse) { .pz-caps-chip { min-height: 44px; } }
+
+/* Tarjeta fija: el producto elegido ya no está a la venta. */
+.pz-fijo.is-retirado { box-shadow: 0 0 0 1px var(--ap-line); }
+.pz-fijo.is-retirado > img { opacity: .55; filter: grayscale(1); }
+.pz-fijo.is-retirado .pz-fijo-tag { background: var(--ap-ink-2); }
+.pz-fijo.is-retirado .pz-fijo-precio { color: var(--ap-ink-2); }
