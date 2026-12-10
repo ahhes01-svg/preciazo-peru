@@ -3125,3 +3125,8 @@ html.dark .pz-obj-peligro { background: #ff453a; color: #fff; }
 @media (max-width: 767px) {
   [id$="-content-monitoreo"] .pz-hist-igual [aria-label="Periodo del historial"] { display: none; }
 }
+
+/* La portada (Lo más buscado, tiendas, ofertas) solo vive dentro de Comparar. */
+[id$="-content-cupones"] #pz-portada,
+[id$="-content-monitoreo"] #pz-portada,
+[id$="-content-conectores"] #pz-portada { display: none !important; }

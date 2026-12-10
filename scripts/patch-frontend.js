@@ -267,6 +267,16 @@ const PATCHES = [
     'children:`«Vigente» significa que la tienda o el banco lo publica para estas fechas; puede agotarse antes y no garantiza que tu cuenta o producto califique.`'],
   ['Cupones: botón actualizar',
     '(0,G.jsx)(xe,{className:`size-4`}),` Verificar ahora`]', '(0,G.jsx)(xe,{className:`size-4`}),` Actualizar`]'],
+  // Filtros de Cupones: las tiendas salen de la lista vigente (con cuántos cupones tiene cada
+  // una) y los tipos son solo los que existen, con su cantidad.
+  ['Cupones: tiendas del filtro según la lista',
+    '(0,G.jsx)(Gf,{value:`Mercado Libre Perú`,children:`Mercado Libre Perú`}),(0,G.jsx)(Gf,{value:`Falabella Perú`,children:`Falabella Perú`})',
+    '...[...new Set(up.map(e=>e.store))].sort((a,b)=>a.localeCompare(b,`es`)).map(s=>(0,G.jsx)(Gf,{value:s,children:`${s} (${up.filter(e=>e.store===s).length})`},s))'],
+  ['Cupones: tipos del filtro con cantidad',
+    '(0,G.jsx)(Gf,{value:`coupon`,children:`Cupón`}),(0,G.jsx)(Gf,{value:`card`,children:`Con tarjeta`}),(0,G.jsx)(Gf,{value:`personal`,children:`Personal`})',
+    '...[[`coupon`,`Para todos (cualquier medio de pago)`],[`card`,`Con tarjeta o banco`],[`personal`,`Personal`]].filter(([k])=>up.some(e=>e.kind===k)).map(([k,l])=>(0,G.jsx)(Gf,{value:k,children:`${l} (${up.filter(e=>e.kind===k).length})`},k))'],
+  ['Cupones: etiqueta «Para todos»',
+    'm={coupon:{label:`Cupón`,', 'm={coupon:{label:`Para todos`,'],
 ];
 
 let applied = 0;

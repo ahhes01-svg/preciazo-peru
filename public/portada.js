@@ -546,7 +546,9 @@
     return Object.keys(node).some(function (k) { return k.indexOf('__reactFiber') === 0; });
   }
   function heroSection() {
-    return Array.prototype.find.call(document.querySelectorAll('main section'), function (s) { return s.querySelector('h1'); });
+    // Solo el encabezado de Comparar: las otras secciones (Cupones, Monitoreados…) también tienen
+    // un título h1 y la portada no debe aparecer bajo ellos.
+    return Array.prototype.find.call(document.querySelectorAll('[id$="-content-comparar"] section'), function (s) { return s.querySelector('h1'); });
   }
   function mount() {
     var hero = heroSection();
