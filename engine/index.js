@@ -209,6 +209,8 @@ async function search(rawQuery, { emit, signal, incluir } = {}) {
     try {
       const raw = await elegido.run({ signal });
       const items = processItems(raw, intent);
+      // Marca: si la misma publicación está en otra tienda del grupo, la tarjeta es la de este.
+      items.forEach((r) => { r.elegido = true; });
       progress({ id: `elegido:${elegido.storeId}`, name: `${elegido.name} (producto elegido)`, status: items.length ? 'ok' : 'empty', count: items.length,
         outOfStock: 0, latencyMs: Date.now() - started, detail: raw.length ? (items.length ? 'disponible' : 'agotado o no comparable') : 'ya no existe', source: 'direct' }, items);
     } catch (e) {

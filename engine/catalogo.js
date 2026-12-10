@@ -606,6 +606,9 @@ const MARCA_GRUPO = `CASE WHEN (coalesce(brand, '') || ' ' || name) ~* '\\m(sony
 const DEST_SUBS = ['celulares', 'tablets', 'smartwatch', 'audifonos', 'parlantes', 'barras-de-sonido', 'televisores', 'consolas', 'camaras', 'laptops', 'monitores', 'refrigeradoras', 'lavadoras', 'freidoras-de-aire', 'aspiradoras'];
 const DEST_BRANDS = '\\m(apple|iphone|ipad|macbook|airpods|samsung|galaxy|sony|playstation|ps5|nintendo|xbox|lg|xiaomi|redmi|poco|jbl|bose|beats|marshall|sonos|lenovo|hp|asus|acer|dell|msi|huawei|honor|motorola|oppo|realme|vivo|tcl|hisense|philips|oster|bosch|electrolux|mabe|whirlpool|indurama|ninja|dyson|canon|nikon|gopro|dji|logitech|garmin|amazfit|epson|razer|hyperx|sennheiser|skullcandy|soundcore|anker|edifier|baseus|audio-technica|jabra|kingston|sandisk|western digital|seagate|tp-link|fujifilm|braun|remington|donofrio|brother|corsair|redragon|teros|makita|dewalt|stanley|black.?decker|truper|karcher|kärcher|stihl|sherwin|vencedor|rosen|paraiso|drimer|el cisne|tramontina|imaco|record|thomas|recco|rowenta|t-fal|tefal|sole|klimatic|rotoplas|vainsa|trebol|celima|maybelline|nivea|dove|neutrogena|cerave|la roche|vichy|carolina herrera|paco rabanne|calvin klein|lanc[oô]me|dior|chanel|versace|hugo boss|gillette|oral-b|colgate|huggies|pampers|babysec|wahl)\\M';
 const DROP_HOURS = 72;
+// Hasta el recálculo nocturno del 11 dic (06:00 Lima) se filtran en el listado las «bajadas» que son
+// la oferta que volvió; desde ahí ya vienen bien calculadas.
+const TRANSICION = () => Date.now() < (Number(process.env.PZ_TRANSICION_HASTA) || Date.UTC(2026, 11, 11, 11, 0));
 const DUDOSO_RE = 'reacondicionad|seminuev|semi nuev|open ?box|refurbish|exhibici';
 // Colores: el mismo modelo en otro color es una sola oferta («También en rosa, azul»).
 const COLORES = ['negro', 'blanco', 'azul', 'rojo', 'verde', 'gris', 'plata', 'plateado', 'dorado', 'rosa', 'rosado', 'morado',
@@ -701,11 +704,11 @@ async function refreshOfertas() {
              (current_date - greatest(first_seen::date, (SELECT d FROM inicio), current_date - 30)) AS h_dias,
              least(h.h_min, pz_catalogo.price, CASE WHEN changed_at::date > current_date - 31 AND prev_price <= price * ${SALTO_MAX} AND price <= prev_price * ${SALTO_MAX} THEN prev_price END) AS h_min,
              greatest(h.h_max, pz_catalogo.price, CASE WHEN changed_at::date > current_date - 31 AND prev_price <= price * ${SALTO_MAX} AND price <= prev_price * ${SALTO_MAX} THEN prev_price END) AS h_max,
-             -- El precio anterior cuenta si lo vimos al menos 2 días o si no es un salto absurdo
-             -- (una tienda que publica S/ 15 000 un día no es «antes»).
+             -- El precio anterior cuenta si no es un salto absurdo (más de ${SALTO_MAX} veces) o si duró al
+             -- menos 7 días (una tienda que publica S/ 15 000 un par de días no es «antes»).
              prev_price IS NOT NULL AND (prev_price <= price * ${SALTO_MAX} AND price <= prev_price * ${SALTO_MAX}
-               OR (SELECT count(*) FROM pz_precios p WHERE p.store = pz_catalogo.store AND p.pid = pz_catalogo.pid
-                   AND p.price = pz_catalogo.prev_price AND p.day > current_date - 31) >= 2) AS prev_ok
+               OR pz_catalogo.changed_at::date - (SELECT max(p.day) FROM pz_precios p WHERE p.store = pz_catalogo.store AND p.pid = pz_catalogo.pid
+                   AND p.price = pz_catalogo.prev_price AND p.day < pz_catalogo.changed_at::date) >= 7) AS prev_ok
       FROM pz_catalogo LEFT JOIN hist h USING (store, pid) WHERE ${vigente}
     ), src AS (
       SELECT CASE ${cases.join(' ')} END AS sub, store, pid, name, brand, image, url, price, list_price, prev_price, changed_at,
@@ -725,8 +728,10 @@ async function refreshOfertas() {
                    -- Tampoco cuenta un «antes» igual al precio de lista de la tienda visto un solo día:
                    -- es la tienda que apagó la oferta un día y la volvió a poner, no una rebaja.
                    AND (prev_price <= price * 2 AND name !~* '${DUDOSO_RE}' AND abs(prev_price - coalesce(list_price, 0)) >= 1
-                        OR (SELECT count(*) FROM pz_precios p WHERE p.store = src0.store AND p.pid = src0.pid
-                            AND p.price = src0.prev_price AND p.day > current_date - 31) >= 2)
+                        -- Días que duró el precio anterior (pz_precios guarda solo los cambios: se mide
+                        -- desde que empezó ese precio hasta el cambio, no contando filas).
+                        OR src0.changed_at::date - (SELECT max(p.day) FROM pz_precios p WHERE p.store = src0.store AND p.pid = src0.pid
+                            AND p.price = src0.prev_price AND p.day < src0.changed_at::date) >= 2)
                   THEN (prev_price - price) / prev_price ELSE 0 END AS drop_pct
       FROM src0
     ), ok AS (
@@ -831,8 +836,10 @@ async function categoryListing({ cat = '', vista = 'descuento', orden = 'descuen
   const F = {
     cat: ['sub = ANY(?::text[])', arr(keys.length ? keys : ['-/-'])],
     dest: destacados ? [`price >= ${DEST_MIN} AND (coalesce(brand, '') || ' ' || name) ~* ?`, DEST_BRANDS] : null,
-    // Hasta el próximo recálculo: en «Bajaron» no entra un «antes» igual al precio de lista.
-    vista: [bajaron ? `${PCT} > 0 AND NOT (list_price IS NOT NULL AND abs(prev_price - list_price) < 1)` : `${PCT} > 0`],
+    // Solo hasta el recálculo del 11 dic (desde ahí decide drop_pct, que mira cuántos días duró el
+    // precio anterior): en «Bajaron» no entra un «antes» igual al precio de lista. Después de esa
+    // fecha este filtro ocultaría bajadas reales de productos que se vendían a precio de lista.
+    vista: [bajaron && TRANSICION() ? `${PCT} > 0 AND NOT (list_price IS NOT NULL AND abs(prev_price - list_price) < 1)` : `${PCT} > 0`],
     dmin: dmin > 0 ? [`${PCT} >= ?`, dmin / 100] : null,
     pmin: pmin != null ? ['price >= ?', pmin] : null,
     pmax: pmax != null ? ['price <= ?', pmax] : null,
@@ -899,7 +906,7 @@ async function categoryListing({ cat = '', vista = 'descuento', orden = 'descuen
     const list = r[7] != null && !new RegExp(DUDOSO_RE, 'i').test(r[2]) ? Number(r[7]) : null;
     const prev = r[9] != null ? Number(r[9]) : null;
     // «Antes» = precio de lista de la tienda: la oferta se apagó un día y volvió; no es bajada nuestra.
-    const ofertaVolvio = prev != null && list != null && Math.abs(prev - list) < 1;
+    const ofertaVolvio = TRANSICION() && prev != null && list != null && Math.abs(prev - list) < 1;
     return {
       store: r[0], tienda: storeName(r[0]), id: `${r[0]}:${r[1]}`, nombre: r[2], marca: r[3] || null,
       imagen: r[4] ? cardImage(r[4], proxiedImage) : null, url: r[5], precio: price,

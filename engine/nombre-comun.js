@@ -10,7 +10,7 @@
 const MIN_N = 3;
 const MAX_N = 150;
 const CACHE_DIAS = 7;
-const VERSION = 7;   // súbelo al cambiar las reglas: lo guardado con otra versión se recalcula
+const VERSION = 8;   // súbelo al cambiar las reglas: lo guardado con otra versión se recalcula
 
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const capBrand = (w) => (w.length > 3 && w === w.toUpperCase() && /[A-Z]/.test(w) ? w.charAt(0) + w.slice(1).toLowerCase() : w);
@@ -72,7 +72,9 @@ function partes(nombre, marca) {
   const ram = ramM ? ramM[1] + 'GB' : (gbs.length > 1 ? gbs.slice().sort((a, b) => a.n - b.n)[0].s : (gbs[0] && gbs[0].n <= 64 ? gbs[0].s : null));
   const big = gbs.filter((g) => g.n >= 64).sort((a, b) => b.n - a.n)[0];
   // Procesador de laptop: «M5», «M4 Pro», «i5», «Core i7», «Ryzen 5», «Core Ultra 7», «Snapdragon X».
-  const chipM = /\b(M[1-9](?:\s(?:Pro|Max))?|i[3579]|Ryzen\s[3579]|Core\sUltra\s[579]|Snapdragon\sX(?:\s(?:Plus|Elite))?)\b/i.exec(name);
+  // «M5» solo en Apple: en otras laptops «M2» suele ser el tipo de disco (SSD M2).
+  const chipRe = /apple|macbook/i.test(name) ? /\b(M[1-9](?:\s(?:Pro|Max))?)\b/i : /\b(i[3579]|Ryzen\s[3579]|Core\sUltra\s[579]|Snapdragon\sX(?:\s(?:Plus|Elite))?)\b/i;
+  const chipM = chipRe.exec(name);
   return { name, head, line: line.map(word), model: model ? model.split(' ').map(word) : null,
     size: size ? { t: size[1] + '"', p: '\\m' + size[1] + '(?![0-9])' } : null,
     // La RAM va con la palabra «RAM»: «16GB» suelto el motor lo toma como almacenamiento.
@@ -91,9 +93,12 @@ function candidatos(nombre, marca, sub) {
   if (f === 'tv' && x.size) list = [H.concat(x.size, L.slice(0, 1)), H.concat(x.size)];
   else if (f === 'cel') list = [H.concat(L, M, x.storage ? [x.storage] : []), H.concat(L, M), H.concat(L, M.slice(0, 1)), H.concat(L)];
   else if (f === 'laptop') {
-    const C = M.concat(x.chip || []);
+    // El procesador va una sola vez («Vivobook Ryzen 5», no «Vivobook Ryzen 5 Ryzen»).
+    const chipW = new Set((x.chip || []).map((w) => w.t.toLowerCase()));
+    const L2 = x.chip ? L.filter((w) => !chipW.has(w.t.toLowerCase())) : L;
+    const C = (x.chip ? M.filter((w) => !chipW.has(w.t.toLowerCase())) : M).concat(x.chip || []);
     const R = x.ram ? [x.ram] : [];
-    list = [H.concat(L, C, R), H.concat(L, C), H.concat(L, R), H.concat(L)];
+    list = [H.concat(L2, C, R), H.concat(L2, C), H.concat(L2, R), H.concat(L2)];
   }
   else list = [H.concat(L, M), H.concat(L, M.slice(0, 1)), H.concat(L.slice(0, 2)), H.concat(L.slice(0, 1))];
   const seen = new Set();

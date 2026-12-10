@@ -18,7 +18,7 @@ const MARKETPLACE_GROUPS = { 'plaza-vea': 'intercorp', oechsle: 'intercorp', pro
 // Cuando es la misma publicación en varias tiendas, la tarjeta principal es siempre la misma tienda
 // (antes dependía de cuál respondía primero: a veces Falabella, a veces Sodimac).
 const PRINCIPAL = { falabella: 0, sodimac: 1, tottus: 2, 'plaza-vea': 0, oechsle: 1, promart: 2, shopstar: 3 };
-const rankOf = (r) => (PRINCIPAL[r.storeId || r.store] ?? 9);
+const rankOf = (r) => (r.elegido ? -1 : PRINCIPAL[r.storeId || r.store] ?? 9);   // el producto elegido en Descuentos manda
 
 function offerKeys(r) {
   const mode = r.purchaseMode || (r.conditions || []).join('|') || 'general';
@@ -49,7 +49,7 @@ function dedupe(results) {
     const prev = keys.map((k) => seen.get(k)).find(Boolean);
     if (prev) {
       // La tienda principal del grupo pasa a ser la tarjeta; la otra queda en «También en».
-      if (rankOf(r) < rankOf(prev) && r.price === prev.price) {
+      if (rankOf(r) < rankOf(prev) && r.price === prev.price && (r.storeId || r.store) !== (prev.storeId || prev.store)) {
         const i = out.indexOf(prev);
         const moved = { store: prev.store, storeId: prev.storeId, url: prev.url, price: prev.price };
         r.alsoAvailableAt = [moved].concat((prev.alsoAvailableAt || []).filter((a) => a.storeId !== r.storeId));
