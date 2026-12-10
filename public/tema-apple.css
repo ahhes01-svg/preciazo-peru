@@ -3188,3 +3188,32 @@ html.dark .pz-cp-min-ico { background: #30d158; color: #00210c; }
 .pz-fijo-go:focus-visible { outline: 2px solid var(--ap-blue); outline-offset: 2px; }
 html.dark .pz-fijo { background: #1c1c1e; }
 .pz-fijo { scroll-margin-top: 96px; }
+
+/* Descuentos: pestañas «Bajaron | Ofertas de las tiendas | Subieron» y % de la tienda en segundo plano. */
+.pz-cat-list > .pz-cat-views { display: flex; width: fit-content; max-width: 100%; margin: 2px 0 14px; }
+.pz-cat-list > .pz-cat-views .pz-cat-view[data-k="v-bajaron"][aria-pressed="true"] { color: #0b6b34; }
+.pz-cat-list > .pz-cat-views .pz-cat-view[data-k="v-subieron"][aria-pressed="true"] { color: #b3261e; }
+html.dark .pz-cat-list > .pz-cat-views .pz-cat-view[data-k="v-bajaron"][aria-pressed="true"] { color: #7ee2a0; }
+html.dark .pz-cat-list > .pz-cat-views .pz-cat-view[data-k="v-subieron"][aria-pressed="true"] { color: #ff8a80; }
+@media (max-width: 767px) {
+  .pz-cat-list > .pz-cat-views { width: 100%; }
+  .pz-cat-list > .pz-cat-views .pz-cat-view { flex: 1 1 0; padding: 0 8px; font-size: 0.8125rem; white-space: nowrap; }
+}
+.pz-cp-store-pct { color: var(--ap-ink-2); font-size: 0.75rem; white-space: nowrap; }
+.pz-v-corto { display: none; }
+@media (max-width: 767px) { .pz-cat-list > .pz-cat-views .pz-v-largo { display: none; } .pz-cat-list > .pz-cat-views .pz-v-corto { display: inline; } }
+.pz-cp-store-pct { display: block; margin-top: 1px; }
+
+/* Tarjeta de Descuentos: «Comparar» con texto en pantallas anchas; colores; bajada en una línea. */
+.pz-cp-compare-t { display: none; }
+@media (min-width: 1024px) {
+  .pz-cp-actions { grid-template-columns: 1fr 1fr; }
+  .pz-cp-compare { width: auto; gap: 5px; padding: 0 10px; }
+  .pz-cp-compare svg { width: 16px; height: 16px; flex: none; }
+  .pz-cp-compare-t { display: inline; }
+}
+.pz-cp-colors { margin: 4px 0 0; color: var(--ap-ink-2); font-size: 0.75rem; }
+.pz-cp-colors::first-letter { text-transform: uppercase; }
+.pz-cp-save .pz-cp-when { color: var(--ap-ink-2); font-weight: 500; }
+.pz-cp-estado { width: fit-content; margin: 4px 0 0; padding: 1px 8px; border-radius: 6px; background: var(--ap-fill); color: var(--ap-ink-2); font-size: 0.6875rem; font-weight: 600; }
+.pz-cp-estado { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
