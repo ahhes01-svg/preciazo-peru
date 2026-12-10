@@ -708,8 +708,8 @@
     var t = name.split(' ');
     var cap = function (w) { return w.length > 3 && w === w.toUpperCase() && /[A-Z]/.test(w) ? w.charAt(0) + w.slice(1).toLowerCase() : w; };
     var brand = String(it.marca || '').toLowerCase().split(' ')[0];
-    var bi = brand ? t.findIndex(function (w, i) { return i < 4 && w.toLowerCase() === brand; }) : -1;
-    var head = t.slice(0, bi + 1).map(function (w, i) { return i === bi ? cap(w) : w; });
+    var bi = brand ? t.findIndex(function (w, i) { return i < 8 && w.toLowerCase() === brand; }) : -1;
+    var head = bi > 1 ? [t[0], cap(t[bi])] : t.slice(0, bi + 1).map(function (w, i) { return i === bi ? cap(w) : w; });
     var rest = t.slice(bi + 1);
     // Televisores y monitores: el tamaño en pulgadas basta.
     if (/^(televisor|tv|smart|monitor)/i.test(name)) {
@@ -721,6 +721,7 @@
     for (var i = 0; i < rest.length && out.length < 3; i++) {
       // Código de modelo de tienda («15-fb2063dx»): demasiado específico, se corta antes.
       if (/^\d+-[a-z0-9]{4,}$/i.test(rest[i])) break;
+      if (/^(de|del|para|con|y|e|la|el|los|las|en|a)$/i.test(rest[i])) continue;
       out.push(rest[i]);
       if (/\d/.test(rest[i])) break;
     }
