@@ -489,6 +489,8 @@ ok(describeOperator({ title: 'iPhone 17 + Portabilidad + Postpago + Max Ilimitad
   ok(t('Televisor SAMSUNG Mini LED 55" UHD 4K UN55M70HAGXPE', 'SAMSUNG', 'tecnologia/televisores').includes('Televisor Samsung 55"'), 'nombre común: televisor = tipo + marca + pulgadas');
   ok(t('iPhone 17 Pro Max 256GB', 'APPLE', 'tecnologia/celulares')[1] === 'iPhone 17 Pro Max', 'nombre común: conserva la variante Pro Max');
   ok(t('Laptop HP Victus 15-fb2063dx Ryzen 5 16GB RAM 512GB SSD', 'HP', 'tecnologia/laptops')[0] === 'Laptop HP Victus 16GB', 'nombre común: laptop = línea + RAM, sin código de tienda');
+  ok(t('iPhone 18 Pro 256GB APPLE | Glacier', 'APPLE', 'tecnologia/celulares')[0] === 'iPhone 18 Pro 256GB', 'nombre común: marca al final no se come el modelo ni toma el color');
+  ok(t('Extensor de Cobertura Mesh TP-Link RE505X Wi-Fi', 'TP-LINK', 'computo/redes')[0] === 'Extensor TP-Link RE505X', 'nombre común: marca lejos del inicio = tipo + marca + modelo');
   const c = candidatos('Celular Samsung Galaxy S25 Ultra 256GB', 'SAMSUNG', 'tecnologia/celulares');
   ok(elegir(c, [1, 6, 20, 300], 'tecnologia/celulares').texto === 'Celular Samsung Galaxy S25 Ultra', 'nombre común: con menos de 3 coincidencias se generaliza');
   const tv = candidatos('Televisor Samsung 55" Crystal UHD', 'Samsung', 'tecnologia/televisores');
