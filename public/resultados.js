@@ -173,6 +173,55 @@
     }
     return out;
   }
+  // ───────── Producto elegido desde Descuentos (?ver=tienda:id&verurl=…) ─────────
+  // Se resalta en la lista y la vista baja hasta él (aunque esté en el puesto 23), para que el
+  // usuario vea las otras opciones alrededor. Deja de mover la vista en cuanto el usuario toca algo.
+  var pick = (function () {
+    try {
+      var sp = new URLSearchParams(location.search);
+      var id = sp.get('ver'), url = sp.get('verurl');
+      if (!id && !url) return null;
+      return { id: id || '', path: normPath(url), q: sp.get('q') || '', until: 0, timer: 0, user: false };
+    } catch (e) { return null; }
+  })();
+  function normPath(u) {
+    try { var x = new URL(u, location.origin); return x.hostname.replace(/^www\./, '') + x.pathname.replace(/\/$/, '').toLowerCase(); } catch (e) { return ''; }
+  }
+  function isPick(card) {
+    var links = card.querySelectorAll('a[href]');
+    for (var i = 0; i < links.length; i++) {
+      var h = links[i].getAttribute('href') || '';
+      if (pick.path && /^https?:/.test(h) && normPath(h) === pick.path) return true;
+      if (pick.id && h.indexOf('/producto?') === 0) {
+        var pid = new URLSearchParams(h.split('?')[1]).get('id') || '';
+        if (pid === pick.id || pid.indexOf(pick.id + ':') === 0) return true;
+      }
+    }
+    return false;
+  }
+  function markPick(cards) {
+    if (!pick || query() !== pick.q) return;
+    var idx = -1;
+    cards.forEach(function (c, i) {
+      var on = idx < 0 && isPick(c);
+      if (on) idx = i;
+      c.classList.toggle('pz-elegido', on);
+    });
+    if (idx < 0) return;
+    if (idx >= limit) limit = Math.ceil((idx + 1) / STEP) * STEP;
+    if (!pick.until) pick.until = Date.now() + 12000;
+    if (pick.user || Date.now() > pick.until) return;
+    clearTimeout(pick.timer);
+    // Espera a que la lista se acomode (las tiendas responden de a una) antes de mover la vista.
+    pick.timer = setTimeout(function () {
+      var el = document.querySelector('main article.pz-elegido');
+      if (el && !pick.user) el.scrollIntoView({ block: 'center', behavior: reduce.matches ? 'auto' : 'smooth' });
+    }, 700);
+  }
+  if (pick) ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (ev) {
+    window.addEventListener(ev, function () { pick.user = true; }, { passive: true, once: true });
+  });
+
   function applyLimit() {
     var q = query();
     if (q !== lastQuery) { lastQuery = q; limit = STEP; }
@@ -181,6 +230,7 @@
     if (!list) { if (moreBox.parentNode) moreBox.remove(); return; }
     if (!list.hasAttribute('data-pz-lista')) list.setAttribute('data-pz-lista', '');
     var cards = mainCards(list);
+    markPick(cards);
     var total = cards.length;
     limitStyle.textContent = '[data-pz-lista] > article.group:nth-child(n+' + (limit + 1) + '):not(div ~ article){display:none!important}';
     if (total <= limit) { if (moreBox.parentNode) moreBox.remove(); return; }

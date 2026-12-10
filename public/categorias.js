@@ -526,11 +526,7 @@
     });
     data._fresh = false;
     box.appendChild(grid);
-    box.appendChild(el('p', { class: 'pz-cat-note', text: state.vista === 'bajaron'
-      ? 'La bajada es frente al precio que vimos en el recorrido anterior de esa tienda (se revisa cada madrugada).'
-      : state.vista === 'subieron'
-        ? 'La subida es frente al precio que vimos en el recorrido anterior de esa tienda: si no te urge, quizá convenga esperar.'
-        : 'El porcentaje es el que cada tienda declara frente a su precio «antes». Las etiquetas de color salen de nuestro propio registro de precios.' }));
+    if (state.vista !== 'bajaron' && state.vista !== 'subieron') box.appendChild(el('p', { class: 'pz-cat-note', text: 'El porcentaje es el que cada tienda declara frente a su precio «antes». Las etiquetas de color salen de nuestro propio registro de precios.' }));
     if (data.items.length < data.total) {
       var next = Math.min(STEP, data.total - data.items.length);
       box.appendChild(el('div', { class: 'pz-mas' }, [
@@ -627,7 +623,8 @@
     var tag = it.etiqueta;
     if (tag && drop && tag.tipo === 'bajo') tag = null;   // la bajada ya se muestra abajo
     var logo = '/store-logos/' + it.store + '.png';
-    var compare = '/?q=' + encodeURIComponent(it.nombre.replace(/\s+/g, ' ').slice(0, 80));
+    // Al comparador va el nombre común («Televisor Samsung 55"») y el producto, para resaltarlo allá.
+    var compare = '/?q=' + encodeURIComponent(nombreComun(it)) + '&ver=' + encodeURIComponent(it.id) + '&verurl=' + encodeURIComponent(it.url);
     return el('li', { class: 'pz-cp' }, [
       el('a', { class: 'pz-cp-media', href: it.url, target: '_blank', rel: 'noopener nofollow', tabindex: '-1', 'aria-hidden': 'true' }, [
         it.imagen ? el('img', { src: it.imagen, alt: '', loading: 'lazy', decoding: 'async', width: '300', height: '300' }) : null,
@@ -644,10 +641,10 @@
             : before && !rise ? el('span', { class: 'pz-cp-was' }, [el('span', { class: 'pz-sr', text: 'Antes ' }), el('s', { text: money(before) })]) : null,
         ]),
         // Etiqueta de nuestro registro (más bajo en N días, bajó, subió, mismo precio).
-        tag ? el('p', { class: 'pz-cp-tag is-' + tag.tipo, title: tag.detalle || '' }, [el('span', { class: 'pz-cp-tag-dot', 'aria-hidden': 'true' }), tag.texto,
+        tag && tag.tipo === 'minimo' ? minimoTag(tag)
+          : tag ? el('p', { class: 'pz-cp-tag is-' + tag.tipo, title: tag.detalle || '' }, [el('span', { class: 'pz-cp-tag-dot', 'aria-hidden': 'true' }), tag.texto,
           tag.detalle ? el('span', { class: 'pz-sr', text: '. ' + tag.detalle }) : null]) : null,
-        drop ? el('p', { class: 'pz-cp-save' }, ['Bajó ' + money(it.anterior - it.precio), it.bajoEl ? el('span', { class: 'pz-cp-when' }, [' · ', el('span', { class: 'pz-nw', text: 'el ' + fecha(it.bajoEl) })]) : null])
-          : !rise && it.antes && it.antes - it.precio >= 1 ? el('p', { class: 'pz-cp-save is-tienda', text: 'Ahorras ' + money(it.antes - it.precio) }) : null,
+        drop ? el('p', { class: 'pz-cp-save' }, ['Bajó ' + money(it.anterior - it.precio), it.bajoEl ? el('span', { class: 'pz-cp-when' }, [' · ', el('span', { class: 'pz-nw', text: 'el ' + fecha(it.bajoEl) })]) : null]) : null,
         it.tambien && it.tambien.length ? el('p', { class: 'pz-cp-also' }, ['También en '].concat(it.tambien.map(function (t, i) {
           return [i ? (i === it.tambien.length - 1 ? ' y ' : ', ') : '', el('a', { href: t.url, target: '_blank', rel: 'noopener nofollow', text: t.tienda })];
         }).reduce(function (a, b) { return a.concat(b); }, []).filter(Boolean))) : null,
@@ -657,6 +654,53 @@
         ]),
       ]),
     ]);
+  }
+
+  // «El más bajo en N días»: sello propio, con ícono de flecha al piso.
+  function minimoTag(tag) {
+    var m = /(\d+)\s*d[ií]as?/.exec(tag.texto || '');
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 16 16'); svg.setAttribute('width', '14'); svg.setAttribute('height', '14');
+    svg.setAttribute('fill', 'none'); svg.setAttribute('stroke', 'currentColor'); svg.setAttribute('stroke-width', '2');
+    svg.setAttribute('stroke-linecap', 'round'); svg.setAttribute('stroke-linejoin', 'round'); svg.setAttribute('aria-hidden', 'true');
+    ['M8 2v8', 'm4.5 6.5 3.5 3.5 3.5-3.5', 'M3 14h10'].forEach(function (d) {
+      var path = document.createElementNS(ns, 'path'); path.setAttribute('d', d); svg.appendChild(path);
+    });
+    return el('p', { class: 'pz-cp-min', title: tag.detalle || '' }, [
+      el('span', { class: 'pz-cp-min-ico' }, [svg]),
+      el('span', { class: 'pz-cp-min-txt' }, [el('strong', { text: 'Precio más bajo' }), m ? el('span', { text: 'en ' + m[1] + ' días' }) : null]),
+      tag.detalle ? el('span', { class: 'pz-sr', text: '. ' + tag.detalle }) : null,
+    ]);
+  }
+
+  // Nombre común para buscar en el comparador: tipo + marca + lo que lo distingue.
+  // «Televisor SAMSUNG Mini LED 55" UHD 4K» → «Televisor Samsung 55"»;
+  // «Celular Samsung Galaxy S25 Ultra 256GB» → «Celular Samsung Galaxy S25».
+  function nombreComun(it) {
+    var name = String(it.nombre || '').replace(/[″”“]|''/g, '"').replace(/\s+/g, ' ').trim();
+    var t = name.split(' ');
+    var cap = function (w) { return w.length > 3 && w === w.toUpperCase() && /[A-Z]/.test(w) ? w.charAt(0) + w.slice(1).toLowerCase() : w; };
+    var brand = String(it.marca || '').toLowerCase().split(' ')[0];
+    var bi = brand ? t.findIndex(function (w, i) { return i < 4 && w.toLowerCase() === brand; }) : -1;
+    var head = t.slice(0, bi + 1).map(function (w, i) { return i === bi ? cap(w) : w; });
+    var rest = t.slice(bi + 1);
+    // Televisores y monitores: el tamaño en pulgadas basta.
+    if (/^(televisor|tv|smart|monitor)/i.test(name)) {
+      var size = rest.map(function (w) { return /^(\d{2,3}(?:[.,]\d)?)(?:"|pulgadas|pulg\.?)$/i.exec(w); }).find(Boolean);
+      if (!size) { var pm = /\b(\d{2,3})\s*(?:"|pulgadas|pulg)/i.exec(name); size = pm; }
+      if (size) return head.concat(size[1] + '"').join(' ');
+    }
+    var out = [];
+    for (var i = 0; i < rest.length && out.length < 3; i++) {
+      // Código de modelo de tienda («15-fb2063dx»): demasiado específico, se corta antes.
+      if (/^\d+-[a-z0-9]{4,}$/i.test(rest[i])) break;
+      out.push(rest[i]);
+      if (/\d/.test(rest[i])) break;
+    }
+    if (!out.some(function (w) { return /\d/.test(w); })) out = out.slice(0, 2);
+    var q = head.concat(out).join(' ').replace(/[,;:(]+$/, '');
+    return q.length >= 4 ? q.slice(0, 80) : name.slice(0, 80);
   }
 
   // Ícono «comparar» (flechas en sentidos opuestos, como arrow-left-right de Lucide).
