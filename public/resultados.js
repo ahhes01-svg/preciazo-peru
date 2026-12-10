@@ -264,7 +264,10 @@
     var price = mk('p', 'pz-fijo-precio', money(d.precio));
     if (d.antes && d.antes > d.precio) { var was = mk('s', null, money(d.antes)); price.appendChild(document.createTextNode(' ')); price.appendChild(was); }
     body.appendChild(price);
-    body.appendChild(mk('p', 'pz-fijo-nota', 'No salió en esta búsqueda. Abajo tienes otras opciones para comparar.'));
+    // Descuentos sale del recorrido de la madrugada: si la tienda ya no lo muestra, lo más probable
+    // es que se haya agotado o cambiado durante el día.
+    body.appendChild(mk('p', 'pz-fijo-nota', 'No lo encontramos hoy en ' + (d.tienda || 'la tienda') +
+      ': puede que se haya agotado o cambiado de precio desde nuestra revisión de anoche. Abajo tienes otras opciones.'));
     var go = mk('a', 'pz-fijo-go', 'Ver oferta');
     go.href = d.url; go.target = '_blank'; go.rel = 'noopener nofollow';
     body.appendChild(go);
