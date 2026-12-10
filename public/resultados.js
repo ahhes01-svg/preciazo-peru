@@ -211,14 +211,19 @@
     pinned(false);
     report(true);
     if (idx >= limit) limit = Math.ceil((idx + 1) / STEP) * STEP;
-    if (!pick.until) pick.until = Date.now() + 12000;
+    if (!pick.until) pick.until = Date.now() + 20000;
     if (pick.user || Date.now() > pick.until) return;
+    // Se baja apenas aparece (medio segundo después) y se vuelve a bajar solo si el producto cambió
+    // de puesto porque otra tienda respondió; los demás cambios de la página no lo atrasan.
+    var spot = idx + ':' + cards.length;
+    if (spot === pick.spot) return;
+    pick.spot = spot;
     clearTimeout(pick.timer);
-    // Espera a que la lista se acomode (las tiendas responden de a una) antes de mover la vista.
     pick.timer = setTimeout(function () {
       var el = document.querySelector('main article.pz-elegido');
-      if (el && !pick.user) el.scrollIntoView({ block: 'center', behavior: reduce.matches ? 'auto' : 'smooth' });
-    }, 700);
+      if (el && !pick.user) el.scrollIntoView({ block: 'center', behavior: reduce.matches || pick.moved ? 'auto' : 'smooth' });
+      pick.moved = true;
+    }, pick.moved ? 250 : 500);
   }
   // Si la búsqueda terminó (4 s sin cambios en la lista) y el producto no salió, se muestra una
   // tarjeta fija «El que elegiste» arriba de los resultados, con los datos que traía Descuentos.

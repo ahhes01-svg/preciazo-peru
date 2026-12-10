@@ -3228,3 +3228,8 @@ html.dark .pz-cp-save.is-rise { color: #ff8a80; }
 html.dark .pz-cp-save.is-subio { color: #ff8a80; }
 html.dark .pz-cp-save.is-igual { color: #ffc46b; }
 .pz-cp-save { margin-top: 6px; }
+
+/* Comparador: el % de la tienda va sobre la esquina de la foto, no en una fila propia que deja hueco. */
+main article.group > div:first-child { position: relative; min-height: 0 !important; }
+main article.group > div:first-child > .min-w-0 > div:last-child:not(:first-child) {
+  position: absolute; left: 6px; top: calc(100% + 14px); z-index: 2; margin: 0 !important; pointer-events: none; }
