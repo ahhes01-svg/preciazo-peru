@@ -49,7 +49,10 @@
     return n;
   }
   var money = function (n) {
-    return 'S/ ' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    // «S/ 1,399» y «S/ 1,865.50»: los decimales solo cuando existen.
+    var v = Number(n);
+    var whole = Math.abs(v - Math.round(v)) < 0.005;
+    return 'S/ ' + v.toLocaleString('en-US', { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: whole ? 0 : 2 });
   };
   var int = function (n) { return Number(n).toLocaleString('en-US'); };
   // {grupo, sub} para «grupo/sub», {grupo, sub: null} para «grupo», null si no existe.
@@ -633,12 +636,12 @@
       ]),
       el('div', { class: 'pz-cp-body' }, [
         el('p', { class: 'pz-cp-store' }, [el('img', { src: logo, alt: '', width: '18', height: '18', loading: 'lazy', onerror: function (e) { e.target.remove(); } }), it.tienda]),
-        it.marca ? el('p', { class: 'pz-cp-brand', text: it.marca }) : null,
-        el('h3', { class: 'pz-cp-name' }, [el('a', { href: it.url, target: '_blank', rel: 'noopener nofollow', text: it.nombre })]),
+        it.estado ? el('p', { class: 'pz-cp-estado', text: it.estado }) : null,
+        el('h3', { class: 'pz-cp-name' }, [el('a', { href: it.url, target: '_blank', rel: 'noopener nofollow', title: it.nombre, text: it.corto || it.nombre })]),
         el('p', { class: 'pz-cp-price' }, [
           el('span', { class: 'pz-cp-now', text: money(it.precio) }),
           // Lo nuestro se dice con palabras («Lo vimos a»); el tachado queda para el «antes» de la tienda.
-          drop ? el('span', { class: 'pz-cp-was is-visto' }, ['Lo vimos a ', el('span', { class: 'pz-nw', text: money(before) })])
+          drop ? null
             : before && !rise ? el('span', { class: 'pz-cp-was' }, [el('span', { class: 'pz-sr', text: 'Antes ' }), el('s', { class: 'pz-nw', text: money(before) }),
               it.descuento >= 5 ? el('span', { class: 'pz-cp-store-pct', title: 'Descuento que anuncia la tienda frente a su precio «antes»', text: '−' + it.descuento + ' % según la tienda' }) : null]) : null,
         ]),
@@ -646,17 +649,22 @@
         tag && tag.tipo === 'minimo' ? minimoTag(tag)
           : tag ? el('p', { class: 'pz-cp-tag is-' + tag.tipo, title: tag.detalle || '' }, [el('span', { class: 'pz-cp-tag-dot', 'aria-hidden': 'true' }), tag.texto,
           tag.detalle ? el('span', { class: 'pz-sr', text: '. ' + tag.detalle }) : null]) : null,
-        drop ? el('p', { class: 'pz-cp-save' }, ['Bajó ' + money(it.anterior - it.precio), it.bajoEl ? el('span', { class: 'pz-cp-when' }, [' · ', el('span', { class: 'pz-nw', text: 'el ' + fecha(it.bajoEl) })]) : null]) : null,
+        // Una sola línea: cuánto bajó, cuándo y desde qué precio lo vimos.
+        drop ? el('p', { class: 'pz-cp-save' }, ['Bajó ' + money(it.anterior - it.precio), it.bajoEl ? ' el ' + fecha(it.bajoEl) : '',
+          el('span', { class: 'pz-cp-when' }, [' (antes ', el('span', { class: 'pz-nw', text: money(it.anterior) }), ')'])]) : null,
+        it.colores && it.colores.length > 1 ? el('p', { class: 'pz-cp-colors', text: 'Colores: ' + lista(it.colores) }) : null,
         it.tambien && it.tambien.length ? el('p', { class: 'pz-cp-also' }, ['También en '].concat(it.tambien.map(function (t, i) {
           return [i ? (i === it.tambien.length - 1 ? ' y ' : ', ') : '', el('a', { href: t.url, target: '_blank', rel: 'noopener nofollow', text: t.tienda })];
         }).reduce(function (a, b) { return a.concat(b); }, []).filter(Boolean))) : null,
         el('div', { class: 'pz-cp-actions' }, [
           el('a', { class: 'pz-cp-go', href: it.url, target: '_blank', rel: 'noopener nofollow', text: 'Ver oferta', 'aria-label': 'Ver oferta en ' + it.tienda }),
-          el('a', { class: 'pz-cp-compare', href: compare, onclick: function () { recordarElegido(it); }, 'aria-label': 'Comparar precios de este producto en todas las tiendas', title: 'Comparar en todas las tiendas' }, [compareIcon()]),
+          el('a', { class: 'pz-cp-compare', href: compare, onclick: function () { recordarElegido(it); }, 'aria-label': 'Comparar precios de este producto en todas las tiendas', title: 'Comparar en todas las tiendas' }, [compareIcon(), el('span', { class: 'pz-cp-compare-t', text: 'Comparar' })]),
         ]),
       ]),
     ]);
   }
+
+  function lista(a) { return a.length > 1 ? a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1] : a[0] || ''; }
 
   // Datos del producto para el comparador: si la búsqueda no lo trae, se muestra igual arriba.
   function recordarElegido(it) {

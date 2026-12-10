@@ -106,6 +106,37 @@ function bonito(texto) {
   return String(texto).split(' ').map((w, i) => (i === 0 && w.length > 3 && /^[A-ZÁÉÍÓÚÑ]+$/.test(w) ? w.charAt(0) + w.slice(1).toLowerCase() : w)).join(' ');
 }
 
+// Nombre para mostrar en la tarjeta: sin códigos de barras ni SKU, sin el color, sin la lista de
+// specs después de la segunda coma y sin mayúsculas gritadas en el tipo y la marca.
+// «CELULAR HONOR X5C Plus 6RAM 256GB» → «Celular Honor X5C Plus 6RAM 256GB»;
+// «Celular Samsung Galaxy A37 5G, 256 GB, 8 GB RAM, pantalla Super AMOLED…, awesome charcoal»
+//   → «Celular Samsung Galaxy A37 5G, 256 GB, 8 GB RAM».
+const COLOR_WORDS = /\b(negro|negra|blanco|blanca|azul|rojo|roja|verde|gris|plata|plateado|dorado|rosa|rosado|morado|lila|violeta|amarillo|naranja|celeste|beige|marr[oó]n|grafito|crema|turquesa|menta|lavanda|ar[aá]ndano|black|white|blue|silver|gold|pink|purple|green|graphite|midnight|starlight|(?:awesome\s+)?(?:charcoal|navy|lilac|iceblue|olive))(\s+floral)?\b/gi;
+function limpiar(nombre, marca) {
+  let n = String(nombre || '').replace(/\s+/g, ' ').trim();
+  if (!n) return n;
+  n = n.replace(/\b\d{8,14}\b/g, ' ');                          // códigos de barras
+  const partes = n.split(/\s*,\s*/);
+  n = partes.filter((p, i) => i < 3 && !(i > 0 && /^(pantalla|c[aá]mara|color|incluye|con |procesador|bater[ií]a)/i.test(p))).join(', ');
+  n = n.replace(/\s*-\s*$/, '').replace(COLOR_WORDS, ' ').replace(/\s+([|,.\-–])/g, '$1').replace(/[,|\-–\s]+$/, '').replace(/\s{2,}/g, ' ').trim();
+  // «Reacondicionado Grado B» va aparte como etiqueta (ver estado()), no al final del nombre.
+  n = n.replace(/[\s|·\-–(]*(reacondicionad[oa]s?|seminuev[oa]|open ?box)(\s+grado\s+[a-c]\b)?\)?/gi, ' ').replace(/\s{2,}/g, ' ').trim();
+  n = n.replace(/\s*\|\s*/g, ' · ').replace(/[\s·|]+$/, '');
+  const brand = String(marca || '').split(' ')[0].toLowerCase();
+  n = n.split(' ').map((w, i) => {
+    const caps = w.length > 3 && /^[A-ZÁÉÍÓÚÑ]+$/.test(w);
+    return caps && (i === 0 || w.toLowerCase() === brand) ? w.charAt(0) + w.slice(1).toLowerCase() : w;
+  }).join(' ');
+  return n.length > 3 ? n : String(nombre);
+}
+
+function estado(nombre) {
+  const m = /(reacondicionad[oa]|seminuev[oa]|open ?box)(?:\s+(grado\s+[a-c])\b)?/i.exec(String(nombre || ''));
+  if (!m) return null;
+  const base = /open/i.test(m[1]) ? 'Open box' : m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase();
+  return m[2] ? base + ' ' + m[2].slice(-1).toUpperCase() : base;   // «Reacondicionado B»
+}
+
 let tableReady = null;
 async function ensureTable(sql) {
   if (!tableReady) {
@@ -158,4 +189,4 @@ async function resolver(sql, items) {
   return out;
 }
 
-module.exports = { candidatos, elegir, resolver, familia, bonito };
+module.exports = { candidatos, elegir, resolver, familia, bonito, limpiar, estado };
