@@ -83,9 +83,21 @@ function maybeAlert(db, p) {
     return;
   }
   if (p.targetPrice != null && p.currentPrice != null && p.currentPrice > p.targetPrice) p.targetReached = false;
-  if (p.previousPrice != null && p.currentPrice != null && p.currentPrice < p.previousPrice) {
+  if (p.previousPrice != null && p.currentPrice != null && p.currentPrice < p.previousPrice && isRealDrop(p)) {
     db.alerts.unshift({ id: crypto.randomUUID(), productId: p.id, type: 'drop', message: `${p.title} bajó de ${fmt(p.previousPrice, p.currency)} a ${fmt(p.currentPrice, p.currency)}`, createdAt: at });
   }
+}
+
+// Una bajada avisa solo si el precio queda por debajo de todo lo que vimos en los últimos 30 días.
+// Si la tienda apaga su oferta un rato (S/ 1,749 → S/ 3,299) y la vuelve a poner (→ S/ 1,749),
+// eso no es una rebaja: el precio solo regresó a donde estaba.
+const DROP_WINDOW_MS = 30 * 24 * 3600 * 1000;
+function isRealDrop(p) {
+  const hist = (p.history || []).slice(0, -1);   // sin la revisión de ahora
+  const since = Date.now() - DROP_WINDOW_MS;
+  const prices = hist.filter((h) => Date.parse(h.capturedAt) >= since).map((h) => Number(h.price)).filter(Number.isFinite);
+  if (!prices.length) return true;
+  return p.currentPrice < Math.min(...prices);
 }
 
 function isHttpUrl(u) {
@@ -396,4 +408,4 @@ async function status() {
   return out;
 }
 
-module.exports = { list, add, update, remove, refresh, refreshAll, backend, canonical, status, merge, drop };
+module.exports = { list, add, update, remove, refresh, refreshAll, backend, canonical, status, merge, drop, _isRealDrop: isRealDrop };

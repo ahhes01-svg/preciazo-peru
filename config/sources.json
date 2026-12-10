@@ -5,7 +5,8 @@
       "id": "coolbox",
       "name": "Coolbox",
       "host": "www.coolbox.pe",
-      "mode": "extra"
+      "mode": "extra",
+      "limit": 40
     },
     {
       "id": "oechsle",
@@ -15,7 +16,8 @@
       "card": {
         "payment": "210",
         "label": "Tarjeta Oh"
-      }
+      },
+      "limit": 40
     },
     {
       "id": "plaza-vea",
@@ -25,7 +27,8 @@
       "card": {
         "payment": "210",
         "label": "Tarjeta Oh"
-      }
+      },
+      "limit": 40
     },
     {
       "id": "promart",
@@ -35,25 +38,29 @@
       "card": {
         "payment": "203",
         "label": "Tarjeta Oh"
-      }
+      },
+      "limit": 40
     },
     {
       "id": "shopstar",
       "name": "Shopstar",
       "host": "www.shopstar.pe",
-      "mode": "extra"
+      "mode": "extra",
+      "limit": 40
     },
     {
       "id": "wong",
       "name": "Wong",
       "host": "www.wong.pe",
-      "mode": "extra"
+      "mode": "extra",
+      "limit": 40
     },
     {
       "id": "metro",
       "name": "Metro",
       "host": "www.metro.pe",
-      "mode": "extra"
+      "mode": "extra",
+      "limit": 40
     },
     {
       "id": "claro",
@@ -77,7 +84,8 @@
       "id": "carsa",
       "name": "Carsa",
       "host": "www.carsa.pe",
-      "mode": "extra"
+      "mode": "extra",
+      "limit": 40
     }
   ],
   "magento": [
