@@ -290,6 +290,15 @@ async function api(req, res, u) {
   // trabaja unos minutos y deja el resto para la siguiente. ?estado=1 solo informa el avance.
   // Tarea programada (cada 6 h): revisa los productos monitoreados de todos, aunque no entren a la
   // web, y genera los avisos (bajó de precio / llegó al objetivo).
+  // Tarea programada (varias veces al día): saca de Descuentos lo que se agotó o se retiró.
+  if (p === '/api/cron/stock') {
+    if (!cronAuthorized(req)) return send(res, 401, { error: 'No autorizado' });
+    try {
+      const r = await require('./engine/catalogo').revisarStock();
+      console.log('[stock]', JSON.stringify(r));
+      return send(res, 200, r, { 'Cache-Control': 'no-store' });
+    } catch (e) { console.error('[stock]', e); return send(res, 500, { error: String(e.message || e).slice(0, 160) }); }
+  }
   if (p === '/api/cron/monitor') {
     if (!cronAuthorized(req)) return send(res, 401, { error: 'No autorizado' });
     try {
