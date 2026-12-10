@@ -167,7 +167,7 @@
   function mainCards(list) {
     var out = [];
     for (var el = list.firstElementChild; el; el = el.nextElementSibling) {
-      if (el === moreBox) continue;
+      if (el === moreBox || el === capBox) continue;
       if (el.tagName !== 'ARTICLE') break;
       out.push(el);
     }
@@ -288,6 +288,53 @@
     window.addEventListener(ev, function () { pick.user = true; }, { passive: true, once: true });
   });
 
+  // ───────── Capacidad: «128GB · 256GB · 512GB» cuando la búsqueda no la dice ─────────
+  // «iPhone 18 Pro» trae varias capacidades mezcladas y cada tienda prioriza distinto; elegir una
+  // busca de nuevo con ella («iPhone 18 Pro 256GB»), así ambas formas de escribir dan lo mismo.
+  var capBox = null;
+  function capOf(card) {
+    var t = (card.querySelector('h3') || card).textContent || '';
+    var best = 0, label = '';
+    var re = /(\d+(?:[.,]\d+)?)\s?(GB|TB)\b/gi, m;
+    while ((m = re.exec(t))) {
+      var gb = parseFloat(m[1].replace(',', '.')) * (m[2].toUpperCase() === 'TB' ? 1024 : 1);
+      if (gb >= 32 && gb > best) { best = gb; label = m[1].replace(',', '.') + m[2].toUpperCase(); }
+    }
+    return label;
+  }
+  function capacityChips(cards) {
+    var q = query();
+    if (!q || /\d\s?(gb|tb)\b/i.test(q) || cards.length < 6) { if (capBox) capBox.remove(); return; }
+    var counts = {};
+    cards.forEach(function (c) { var l = capOf(c); if (l) counts[l] = (counts[l] || 0) + 1; });
+    var caps = Object.keys(counts).filter(function (k) { return counts[k] >= 2; })
+      .sort(function (a, b) { return parseFloat(a) * (/TB/.test(a) ? 1024 : 1) - parseFloat(b) * (/TB/.test(b) ? 1024 : 1); });
+    if (caps.length < 2) { if (capBox) capBox.remove(); return; }
+    var key = q + '|' + caps.join(',');
+    var list = resultList();
+    if (!list) return;
+    if (!capBox || capBox.getAttribute('data-k') !== key) {
+      if (capBox) capBox.remove();
+      capBox = document.createElement('nav');
+      capBox.className = 'pz-caps';
+      capBox.setAttribute('aria-label', 'Elegir capacidad');
+      capBox.setAttribute('data-k', key);
+      var lab = document.createElement('span');
+      lab.className = 'pz-caps-t';
+      lab.textContent = 'Capacidad:';
+      capBox.appendChild(lab);
+      caps.forEach(function (c) {
+        var a = document.createElement('a');
+        a.className = 'pz-caps-chip';
+        a.href = '/?q=' + encodeURIComponent(q + ' ' + c);
+        a.textContent = c;
+        capBox.appendChild(a);
+      });
+    }
+    // Dentro de la grilla, como primera fila (alineado con las tarjetas).
+    if (list.firstElementChild !== capBox) list.prepend(capBox);
+  }
+
   function applyLimit() {
     var q = query();
     if (q !== lastQuery) { lastQuery = q; limit = STEP; }
@@ -297,8 +344,9 @@
     if (!list.hasAttribute('data-pz-lista')) list.setAttribute('data-pz-lista', '');
     var cards = mainCards(list);
     markPick(cards);
+    capacityChips(cards);
     var total = cards.length;
-    limitStyle.textContent = '[data-pz-lista] > article.group:nth-child(n+' + (limit + 1) + '):not(div ~ article){display:none!important}';
+    limitStyle.textContent = '[data-pz-lista] > article.group:nth-of-type(n+' + (limit + 1) + '):not(div ~ article){display:none!important}';
     if (total <= limit) { if (moreBox.parentNode) moreBox.remove(); return; }
     // Va dentro de la grilla, justo después del último resultado principal (ocupa toda la fila).
     var lastCard = cards[cards.length - 1];

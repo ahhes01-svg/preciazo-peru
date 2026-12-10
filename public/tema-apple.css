@@ -3233,3 +3233,12 @@ html.dark .pz-cp-save.is-igual { color: #ffc46b; }
 main article.group > div:first-child { position: relative; min-height: 0 !important; }
 main article.group > div:first-child > .min-w-0 > div:last-child:not(:first-child) {
   position: absolute; left: 6px; top: calc(100% + 14px); z-index: 2; margin: 0 !important; pointer-events: none; }
+
+/* Comparador: elegir capacidad cuando la búsqueda no la indica. */
+.pz-caps { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; grid-column: 1 / -1; }
+.pz-caps-t { color: var(--ap-ink-2); font-size: 0.875rem; font-weight: 600; }
+.pz-caps-chip { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border: 1px solid var(--ap-line); border-radius: 999px;
+  background: var(--ap-surface, #fff); color: var(--ap-ink); font-size: 0.875rem; font-weight: 600; text-decoration: none; transition: border-color 160ms ease, background-color 160ms ease; }
+.pz-caps-chip:hover { border-color: var(--ap-blue); color: var(--ap-blue); }
+.pz-caps-chip:focus-visible { outline: 2px solid var(--ap-blue); outline-offset: 2px; }
+@media (pointer: coarse) { .pz-caps-chip { min-height: 44px; } }
