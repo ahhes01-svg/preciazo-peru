@@ -289,6 +289,363 @@
       "verificationMarkers": [
         "200iphone18promaxbcp"
       ]
+    },
+    {
+      "id": "efe-bbvaefe",
+      "store": "Efe",
+      "title": "15% con BBVA (hasta S/200)",
+      "description": "Descuento navideño en la web de Efe pagando con BBVA.",
+      "code": "BBVAEFE",
+      "kind": "card",
+      "benefit": "15% hasta S/200",
+      "conditions": "Compra mínima S/599, con tarjeta de crédito o débito BBVA. 1 uso por cliente; stock limitado. No aplica al delivery ni a tarjetas prepago o empresariales. Del 5 al 20 de diciembre.",
+      "sourceUrl": "https://www.efe.com.pe/terminos-y-condiciones",
+      "validFrom": "2026-12-05",
+      "validUntil": "2026-12-20",
+      "verifiedAt": "2026-12-09",
+      "verificationMarkers": [
+        "bbvaefe"
+      ]
+    },
+    {
+      "id": "efe-powerefe",
+      "store": "Efe",
+      "title": "S/120 con Powerpay",
+      "description": "Descuento en la web de Efe financiando con Powerpay.",
+      "code": "POWEREFE",
+      "kind": "card",
+      "benefit": "S/120 OFF",
+      "conditions": "Compra mínima S/999, pagando con Powerpay (crédito previa evaluación). Productos seleccionados; fondo promocional limitado.",
+      "sourceUrl": "https://www.efe.com.pe/terminos-y-condiciones",
+      "validFrom": "2026-12-01",
+      "validUntil": "2026-12-31",
+      "verifiedAt": "2026-12-09",
+      "verificationMarkers": [
+        "powerefe"
+      ]
+    },
+    {
+      "id": "hiraoka-ibk",
+      "store": "Hiraoka",
+      "title": "Precios Interbank con cupón por producto",
+      "description": "Electro y tecnología con precio especial: cada producto tiene su cupón, que es IBK seguido del código del producto (por ejemplo IBK139933 para una lavadora Electrolux).",
+      "code": null,
+      "kind": "card",
+      "benefit": "Precio Interbank",
+      "conditions": "Pagando con tarjetas Interbank. El cupón de cada producto y su precio están en la tabla de la fuente. Del 1 al 15 de diciembre o hasta agotar stock.",
+      "sourceUrl": "https://hiraoka.com.pe/interbank",
+      "validFrom": "2026-12-01",
+      "validUntil": "2026-12-15",
+      "verifiedAt": "2026-12-09",
+      "verificationMarkers": [
+        "ibk"
+      ]
+    },
+    {
+      "id": "shopstar-navidadibk",
+      "store": "Shopstar",
+      "title": "S/30 en el Especial Navidad",
+      "description": "Juguetería, belleza, calzado, moda, menaje y pequeños electros del Especial Navidad de Shopstar.",
+      "code": "NAVIDADIBK",
+      "kind": "card",
+      "benefit": "S/30 OFF",
+      "conditions": "Compra mínima S/279 en juguetería, belleza, calzado, accesorios de moda, menaje, pequeños electros y moda. 1 uso por cliente. Del 7 al 13 de diciembre. Pagando con tarjetas Interbank (crédito o débito) o Plin Interbank; no válido con tarjetas corporativas o empresariales. Hasta agotar el fondo promocional.",
+      "sourceUrl": "https://www.shopstar.pe/promociones",
+      "validFrom": "2026-12-07",
+      "validUntil": "2026-12-13",
+      "verifiedAt": "2026-12-09",
+      "verificationMarkers": [
+        "navidadibk"
+      ]
+    },
+    {
+      "id": "shopstar-tecno",
+      "store": "Shopstar",
+      "title": "S/100 en tecnología",
+      "description": "Productos seleccionados de tecnología en Shopstar.",
+      "code": "TECNO",
+      "kind": "card",
+      "benefit": "S/100 OFF",
+      "conditions": "Compra mínima S/2,099 en productos seleccionados de tecnología. Hasta 2 usos por cliente. Pagando con tarjetas Interbank (crédito o débito) o Plin Interbank; no válido con tarjetas corporativas o empresariales. Hasta agotar el fondo promocional.",
+      "sourceUrl": "https://www.shopstar.pe/promociones",
+      "validFrom": "2026-12-01",
+      "validUntil": "2026-12-31",
+      "verifiedAt": "2026-12-09",
+      "verificationMarkers": [
+        "tecno"
+      ]
+    },
+    {
+      "id": "shopstar-electro",
+      "store": "Shopstar",
+      "title": "S/60 en electrodomésticos grandes",
+      "description": "Refrigeración, lavado, cocina y climatización en Shopstar.",
+      "code": "ELECTRO",
+      "kind": "card",
+      "benefit": "S/60 OFF",
+      "conditions": "Compra mínima S/1,299 en refrigeración, lavado, cocina y climatización. Hasta 2 usos por cliente. Pagando con tarjetas Interbank (crédito o débito) o Plin Interbank; no válido con tarjetas corporativas o empresariales. Hasta agotar el fondo promocional.",
+      "sourceUrl": "https://www.shopstar.pe/promociones",
+      "validFrom": "2026-12-01",
+      "validUntil": "2026-12-31",
+      "verifiedAt": "2026-12-09",
+      "verificationMarkers": [
+        "electro"
+      ]
+    },
+    {
+      "id": "shopstar-accestec",
+      "store": "Shopstar",
+      "title": "10% en accesorios, audio y juegos",
+      "description": "Accesorios de tecnología, audio y videojuegos en Shopstar.",
+      "code": "ACCESTEC",
+      "kind": "card",
+      "benefit": "10% hasta S/10",
+      "conditions": "Accesorios de celular, cómputo, videojuegos, cámaras y TV; juegos de PS4, PS5, Nintendo y Xbox; smart home, proyectores, audio y cámaras de seguridad. Descuento máximo S/10; hasta 2 usos por cliente. Pagando con tarjetas Interbank (crédito o débito) o Plin Interbank; no válido con tarjetas corporativas o empresariales. Hasta agotar el fondo promocional.",
+      "sourceUrl": "https://www.shopstar.pe/promociones",
+      "validFrom": "2026-12-01",
+      "validUntil": "2026-12-31",
+      "verifiedAt": "2026-12-09",
+      "verificationMarkers": [
+        "accestec"
+      ]
+    },
+    {
+      "id": "shopstar-peds",
+      "store": "Shopstar",
+      "title": "4% en electrodomésticos y aspirado",
+      "description": "Electrodomésticos y aspiradoras en Shopstar.",
+      "code": "PEDS",
+      "kind": "card",
+      "benefit": "4% hasta S/50",
+      "conditions": "Compra mínima S/199 en electrodomésticos y aspirado. Descuento máximo S/50; hasta 2 usos por cliente. Pagando con tarjetas Interbank (crédito o débito) o Plin Interbank; no válido con tarjetas corporativas o empresariales. Hasta agotar el fondo promocional.",
+      "sourceUrl": "https://www.shopstar.pe/promociones",
+      "validFrom": "2026-12-01",
+      "validUntil": "2026-12-31",
+      "verifiedAt": "2026-12-09",
+      "verificationMarkers": [
+        "peds"
+      ]
+    },
+    {
+      "id": "shopstar-mueble",
+      "store": "Shopstar",
+      "title": "S/20 en muebles",
+      "description": "Categoría muebles en Shopstar.",
+      "code": "MUEBLE",
+      "kind": "card",
+      "benefit": "S/20 OFF",
+      "conditions": "Compra mínima S/399 en muebles. Hasta 2 usos por cliente. Pagando con tarjetas Interbank (crédito o débito) o Plin Interbank; no válido con tarjetas corporativas o empresariales. Hasta agotar el fondo promocional.",
+      "sourceUrl": "https://www.shopstar.pe/promociones",
+      "validFrom": "2026-12-01",
+      "validUntil": "2026-12-31",
+      "verifiedAt": "2026-12-09",
+      "verificationMarkers": [
+        "mueble"
+      ]
+    },
+    {
+      "id": "shopstar-hogar",
+      "store": "Shopstar",
+      "title": "S/15 en hogar",
+      "description": "Categoría hogar en Shopstar.",
+      "code": "HOGAR",
+      "kind": "card",
+      "benefit": "S/15 OFF",
+      "conditions": "Compra mínima S/259 en la categoría hogar. Hasta 2 usos por cliente. Pagando con tarjetas Interbank (crédito o débito) o Plin Interbank; no válido con tarjetas corporativas o empresariales. Hasta agotar el fondo promocional.",
+      "sourceUrl": "https://www.shopstar.pe/promociones",
+      "validFrom": "2026-12-01",
+      "validUntil": "2026-12-31",
+      "verifiedAt": "2026-12-09",
+      "verificationMarkers": [
+        "hogar"
+      ]
+    },
+    {
+      "id": "shopstar-salud",
+      "store": "Shopstar",
+      "title": "S/15 en salud y bienestar",
+      "description": "Salud y bienestar en Shopstar.",
+      "code": "SALUD",
+      "kind": "card",
+      "benefit": "S/15 OFF",
+      "conditions": "Compra mínima S/259 en salud y bienestar. Hasta 2 usos por cliente. Pagando con tarjetas Interbank (crédito o débito) o Plin Interbank; no válido con tarjetas corporativas o empresariales. Hasta agotar el fondo promocional.",
+      "sourceUrl": "https://www.shopstar.pe/promociones",
+      "validFrom": "2026-12-01",
+      "validUntil": "2026-12-31",
+      "verifiedAt": "2026-12-09",
+      "verificationMarkers": [
+        "salud"
+      ]
+    },
+    {
+      "id": "shopstar-juega",
+      "store": "Shopstar",
+      "title": "S/10 en infantil",
+      "description": "Categoría infantil en Shopstar.",
+      "code": "JUEGA",
+      "kind": "card",
+      "benefit": "S/10 OFF",
+      "conditions": "Compra mínima S/199 en la categoría infantil. Hasta 2 usos por cliente. Pagando con tarjetas Interbank (crédito o débito) o Plin Interbank; no válido con tarjetas corporativas o empresariales. Hasta agotar el fondo promocional.",
+      "sourceUrl": "https://www.shopstar.pe/promociones",
+      "validFrom": "2026-12-01",
+      "validUntil": "2026-12-31",
+      "verifiedAt": "2026-12-09",
+      "verificationMarkers": [
+        "juega"
+      ]
+    },
+    {
+      "id": "shopstar-moda",
+      "store": "Shopstar",
+      "title": "S/10 en moda",
+      "description": "Categoría moda en Shopstar.",
+      "code": "MODA",
+      "kind": "card",
+      "benefit": "S/10 OFF",
+      "conditions": "Compra mínima S/199 en moda. Hasta 2 usos por cliente. Pagando con tarjetas Interbank (crédito o débito) o Plin Interbank; no válido con tarjetas corporativas o empresariales. Hasta agotar el fondo promocional.",
+      "sourceUrl": "https://www.shopstar.pe/promociones",
+      "validFrom": "2026-12-01",
+      "validUntil": "2026-12-31",
+      "verifiedAt": "2026-12-09",
+      "verificationMarkers": [
+        "moda"
+      ]
+    },
+    {
+      "id": "shopstar-calzado",
+      "store": "Shopstar",
+      "title": "S/10 en calzado",
+      "description": "Categoría calzado en Shopstar.",
+      "code": "CALZADO",
+      "kind": "card",
+      "benefit": "S/10 OFF",
+      "conditions": "Compra mínima S/199 en calzado. Hasta 2 usos por cliente. Pagando con tarjetas Interbank (crédito o débito) o Plin Interbank; no válido con tarjetas corporativas o empresariales. Hasta agotar el fondo promocional.",
+      "sourceUrl": "https://www.shopstar.pe/promociones",
+      "validFrom": "2026-12-01",
+      "validUntil": "2026-12-31",
+      "verifiedAt": "2026-12-09",
+      "verificationMarkers": [
+        "calzado"
+      ]
+    },
+    {
+      "id": "shopstar-acces",
+      "store": "Shopstar",
+      "title": "S/10 en accesorios de moda",
+      "description": "Accesorios de moda en Shopstar.",
+      "code": "ACCES",
+      "kind": "card",
+      "benefit": "S/10 OFF",
+      "conditions": "Compra mínima S/199 en accesorios de moda. Hasta 2 usos por cliente. Pagando con tarjetas Interbank (crédito o débito) o Plin Interbank; no válido con tarjetas corporativas o empresariales. Hasta agotar el fondo promocional.",
+      "sourceUrl": "https://www.shopstar.pe/promociones",
+      "validFrom": "2026-12-01",
+      "validUntil": "2026-12-31",
+      "verifiedAt": "2026-12-09",
+      "verificationMarkers": [
+        "acces"
+      ]
+    },
+    {
+      "id": "shopstar-beauty",
+      "store": "Shopstar",
+      "title": "S/10 en belleza",
+      "description": "Belleza y cuidado personal en Shopstar.",
+      "code": "BEAUTY",
+      "kind": "card",
+      "benefit": "S/10 OFF",
+      "conditions": "Compra mínima S/229 en belleza y cuidado personal. Hasta 2 usos por cliente. Pagando con tarjetas Interbank (crédito o débito) o Plin Interbank; no válido con tarjetas corporativas o empresariales. Hasta agotar el fondo promocional.",
+      "sourceUrl": "https://www.shopstar.pe/promociones",
+      "validFrom": "2026-12-01",
+      "validUntil": "2026-12-31",
+      "verifiedAt": "2026-12-09",
+      "verificationMarkers": [
+        "beauty"
+      ]
+    },
+    {
+      "id": "shopstar-fitness",
+      "store": "Shopstar",
+      "title": "S/10 en deporte",
+      "description": "Deporte y aire libre en Shopstar.",
+      "code": "FITNESS",
+      "kind": "card",
+      "benefit": "S/10 OFF",
+      "conditions": "Compra mínima S/259 en deporte y aire libre. Hasta 2 usos por cliente. Pagando con tarjetas Interbank (crédito o débito) o Plin Interbank; no válido con tarjetas corporativas o empresariales. Hasta agotar el fondo promocional.",
+      "sourceUrl": "https://www.shopstar.pe/promociones",
+      "validFrom": "2026-12-01",
+      "validUntil": "2026-12-31",
+      "verifiedAt": "2026-12-09",
+      "verificationMarkers": [
+        "fitness"
+      ]
+    },
+    {
+      "id": "shopstar-remodela",
+      "store": "Shopstar",
+      "title": "S/10 en construcción y herramientas",
+      "description": "Construcción y herramientas en Shopstar.",
+      "code": "REMODELA",
+      "kind": "card",
+      "benefit": "S/10 OFF",
+      "conditions": "Compra mínima S/199 en construcción y herramientas. Hasta 2 usos por cliente. Pagando con tarjetas Interbank (crédito o débito) o Plin Interbank; no válido con tarjetas corporativas o empresariales. Hasta agotar el fondo promocional.",
+      "sourceUrl": "https://www.shopstar.pe/promociones",
+      "validFrom": "2026-12-01",
+      "validUntil": "2026-12-31",
+      "verifiedAt": "2026-12-09",
+      "verificationMarkers": [
+        "remodela"
+      ]
+    },
+    {
+      "id": "shopstar-super",
+      "store": "Shopstar",
+      "title": "S/10 en supermercado",
+      "description": "Categoría supermercado en Shopstar.",
+      "code": "SUPER",
+      "kind": "card",
+      "benefit": "S/10 OFF",
+      "conditions": "Compra mínima S/179 en supermercado. Hasta 2 usos por cliente. Pagando con tarjetas Interbank (crédito o débito) o Plin Interbank; no válido con tarjetas corporativas o empresariales. Hasta agotar el fondo promocional.",
+      "sourceUrl": "https://www.shopstar.pe/promociones",
+      "validFrom": "2026-12-01",
+      "validUntil": "2026-12-31",
+      "verifiedAt": "2026-12-09",
+      "verificationMarkers": [
+        "super"
+      ]
+    },
+    {
+      "id": "shopstar-glownite",
+      "store": "Shopstar",
+      "title": "S/10 en dermocosmética (jueves de noche)",
+      "description": "Dermocosmética seleccionada en Shopstar, los jueves por la noche.",
+      "code": "GLOWNITE",
+      "kind": "card",
+      "benefit": "S/10 OFF",
+      "conditions": "Compra mínima S/179 en dermocosmética seleccionada. Solo los jueves de 6 p. m. a 9 a. m. del día siguiente, del 3 al 25 de diciembre; 1 uso por jueves. Pagando con tarjetas Interbank (crédito o débito) o Plin Interbank; no válido con tarjetas corporativas o empresariales. Hasta agotar el fondo promocional.",
+      "sourceUrl": "https://www.shopstar.pe/promociones",
+      "validFrom": "2026-12-03",
+      "validUntil": "2026-12-25",
+      "verifiedAt": "2026-12-09",
+      "verificationMarkers": [
+        "glownite"
+      ]
+    },
+    {
+      "id": "shopstar-shopdic26",
+      "store": "Shopstar",
+      "title": "S/25 en tu primera compra",
+      "description": "Para tu primera compra en Shopstar.",
+      "code": "SHOPDIC26",
+      "kind": "card",
+      "benefit": "S/25 OFF",
+      "conditions": "Solo clientes nuevos en su primera compra en Shopstar. Compra mínima S/99; no aplica a supermercado. 1 uso por cliente. Pagando con tarjetas Interbank (crédito o débito) o Plin Interbank; no válido con tarjetas corporativas o empresariales. Hasta agotar el fondo promocional.",
+      "sourceUrl": "https://www.shopstar.pe/promociones",
+      "validFrom": "2026-12-01",
+      "validUntil": "2026-12-31",
+      "verifiedAt": "2026-12-09",
+      "verificationMarkers": [
+        "shopdic26"
+      ]
     }
   ]
 }
