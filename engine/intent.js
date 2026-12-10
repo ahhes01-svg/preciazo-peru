@@ -47,6 +47,13 @@ function describe(tokens) {
     else if (/^[a-z]{1,3}$/.test(t) && isNum(next || '')) continue;   // prefijo de modelo (ya incluido)
     else d.family.push(t);
   }
+  // Laptops: «macbook air 16gb» habla de RAM, no de almacenamiento (16 GB de disco no existe en una
+  // laptop). Sin «ram» escrito, una capacidad de hasta 64 GB en una laptop cuenta como RAM.
+  if (!d.ram.length && tokens.some((t) => /^(laptop|laptops|notebook|notebooks|macbook|ultrabook|chromebook)$/.test(t))) {
+    const gb = (t) => { const m = /^(\d+)gb$/.exec(t); return m ? Number(m[1]) : null; };
+    const low = d.capacities.filter((t) => gb(t) != null && gb(t) <= 64);
+    if (low.length === 1) { d.ram.push(low[0]); d.capacities = d.capacities.filter((t) => t !== low[0]); }
+  }
   return d;
 }
 

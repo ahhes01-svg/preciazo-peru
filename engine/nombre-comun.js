@@ -10,7 +10,7 @@
 const MIN_N = 3;
 const MAX_N = 150;
 const CACHE_DIAS = 7;
-const VERSION = 6;   // súbelo al cambiar las reglas: lo guardado con otra versión se recalcula
+const VERSION = 7;   // súbelo al cambiar las reglas: lo guardado con otra versión se recalcula
 
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const capBrand = (w) => (w.length > 3 && w === w.toUpperCase() && /[A-Z]/.test(w) ? w.charAt(0) + w.slice(1).toLowerCase() : w);
@@ -71,9 +71,13 @@ function partes(nombre, marca) {
   const ramM = /(\d+)\s?GB\s*(?:de\s*)?(?:RAM|DDR\d?)/i.exec(name);
   const ram = ramM ? ramM[1] + 'GB' : (gbs.length > 1 ? gbs.slice().sort((a, b) => a.n - b.n)[0].s : (gbs[0] && gbs[0].n <= 64 ? gbs[0].s : null));
   const big = gbs.filter((g) => g.n >= 64).sort((a, b) => b.n - a.n)[0];
+  // Procesador de laptop: «M5», «M4 Pro», «i5», «Core i7», «Ryzen 5», «Core Ultra 7», «Snapdragon X».
+  const chipM = /\b(M[1-9](?:\s(?:Pro|Max))?|i[3579]|Ryzen\s[3579]|Core\sUltra\s[579]|Snapdragon\sX(?:\s(?:Plus|Elite))?)\b/i.exec(name);
   return { name, head, line: line.map(word), model: model ? model.split(' ').map(word) : null,
     size: size ? { t: size[1] + '"', p: '\\m' + size[1] + '(?![0-9])' } : null,
-    ram: ram ? word(ram) : null, storage: big ? word(big.s) : null };
+    // La RAM va con la palabra «RAM»: «16GB» suelto el motor lo toma como almacenamiento.
+    ram: ram ? { t: word(ram).t + ' RAM', p: word(ram).p } : null, storage: big ? word(big.s) : null,
+    chip: chipM ? chipM[1].split(/\s+/).map(word) : null };
 }
 
 // Candidatos del más específico al más general (cada uno: lista de palabras).
@@ -86,7 +90,11 @@ function candidatos(nombre, marca, sub) {
   let list;
   if (f === 'tv' && x.size) list = [H.concat(x.size, L.slice(0, 1)), H.concat(x.size)];
   else if (f === 'cel') list = [H.concat(L, M, x.storage ? [x.storage] : []), H.concat(L, M), H.concat(L, M.slice(0, 1)), H.concat(L)];
-  else if (f === 'laptop') list = [H.concat(L, M, x.ram ? [x.ram] : []), H.concat(L, M), H.concat(L), H.concat(L.slice(0, 1))];
+  else if (f === 'laptop') {
+    const C = M.concat(x.chip || []);
+    const R = x.ram ? [x.ram] : [];
+    list = [H.concat(L, C, R), H.concat(L, C), H.concat(L, R), H.concat(L)];
+  }
   else list = [H.concat(L, M), H.concat(L, M.slice(0, 1)), H.concat(L.slice(0, 2)), H.concat(L.slice(0, 1))];
   const seen = new Set();
   return list.filter((c) => {
