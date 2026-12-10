@@ -26,6 +26,14 @@ const START_HOUR = 1;            // hora de Lima a partir de la cual empieza el 
 // queda en decenas de miles de productos en vez de cientos de miles.
 const TOP_VENTAS = Number(process.env.RECORRIDO_TOP_VENTAS) || 100;
 const TOP_DESCUENTO = Number(process.env.RECORRIDO_TOP_DESCUENTO) || 50;
+// Subcategorías clave (lo que más se compara: consolas, celulares, TV, laptops, línea blanca…):
+// se leen más a fondo que el resto.
+const CLAVE = new Set(['celulares', 'tablets', 'smartwatch', 'audifonos', 'parlantes', 'televisores', 'consolas',
+  'laptops', 'computadoras', 'monitores', 'refrigeradoras', 'lavadoras', 'cocinas', 'microondas',
+  'freidoras-de-aire', 'licuadoras', 'cafeteras', 'aspiradoras', 'climatizacion']);
+const CLAVE_VENTAS = Number(process.env.RECORRIDO_CLAVE_VENTAS) || 300;
+const CLAVE_DESCUENTO = Number(process.env.RECORRIDO_CLAVE_DESCUENTO) || 100;
+const CLAVE_CAROS = Number(process.env.RECORRIDO_CLAVE_CAROS) || 100;
 // Productos que no aparecen en ninguna tienda hace 30 días se borran (con su historial).
 const LIMPIAR_DIAS = 30;
 // Aviso de espacio: el plan gratuito de Neon tiene 1 GB.
@@ -272,8 +280,12 @@ function buildQueue(mapa) {
     for (const c of t.categorias || []) {
       if (c.productos === 0) continue;
       const base = { store, host: t.host, cat: c.cat, fq: c.fq, lo: PRICE_MIN, hi: PRICE_MAX, from: 0 };
-      queue.push({ ...base, orden: 'OrderByTopSaleDESC', hasta: TOP_VENTAS });
-      queue.push({ ...base, orden: 'OrderByBestDiscountDESC', hasta: TOP_DESCUENTO });
+      const clave = CLAVE.has(c.cat.split('/')[1]);
+      queue.push({ ...base, orden: 'OrderByTopSaleDESC', hasta: clave ? CLAVE_VENTAS : TOP_VENTAS });
+      queue.push({ ...base, orden: 'OrderByBestDiscountDESC', hasta: clave ? CLAVE_DESCUENTO : TOP_DESCUENTO });
+      // Gama alta: en las subcategorías clave también los más caros (iPhone Pro, PS5 Pro, TV grandes…),
+      // que venden menos unidades y a veces no entran entre los más vendidos.
+      if (clave) queue.push({ ...base, orden: 'OrderByPriceDESC', hasta: CLAVE_CAROS });
     }
   }
   const sources = require(path.join(__dirname, '..', 'config', 'sources.json'));
