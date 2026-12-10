@@ -167,7 +167,7 @@
   function mainCards(list) {
     var out = [];
     for (var el = list.firstElementChild; el; el = el.nextElementSibling) {
-      if (el === moreBox || el === capBox) continue;
+      if (el === moreBox || el === capBox || el.id === 'pz-elegido-fijo') continue;
       if (el.tagName !== 'ARTICLE') break;
       out.push(el);
     }
@@ -272,7 +272,24 @@
     go.href = d.url; go.target = '_blank'; go.rel = 'noopener nofollow';
     body.appendChild(go);
     box.appendChild(body);
-    list.before(box);
+    // Dentro de la grilla, como primera fila: así queda alineada con las tarjetas y su borde no se corta.
+    list.prepend(box);
+    // Se le pregunta a la tienda si sigue a la venta: si ya no existe o se agotó, el enlace llevaría
+    // a un error, así que se quita el botón y se dice qué pasó (y sale de Descuentos).
+    var tienda = d.tienda || 'la tienda';
+    fetch('/api/disponible?ref=' + encodeURIComponent(pick.id)).then(function (r) { return r.json(); }).then(function (x) {
+      var nota = box.querySelector('.pz-fijo-nota');
+      var tag = box.querySelector('.pz-fijo-tag');
+      if (x.estado === 'no-existe' || x.estado === 'agotado') {
+        if (go.parentNode) go.remove();
+        box.classList.add('is-retirado');
+        tag.textContent = x.estado === 'agotado' ? 'Agotado hoy' : 'Ya no está a la venta';
+        nota.textContent = (x.estado === 'agotado' ? 'Se agotó hoy en ' + tienda : tienda + ' retiró esta publicación') +
+          '. Ya lo quitamos de Descuentos. Abajo tienes las opciones que sí están disponibles.';
+      } else if (x.estado === 'ok') {
+        nota.textContent = 'Sigue a la venta en ' + tienda + (x.precio ? ' a ' + money(x.precio) : '') + ', aunque su buscador no lo muestra para esta búsqueda. Abajo tienes otras opciones.';
+      }
+    }).catch(function () { /* sin respuesta: queda el aviso general */ });
     if (!pick.user) box.scrollIntoView({ block: 'start', behavior: reduce.matches ? 'auto' : 'smooth' });
   }
   // Cuenta (en los registros del servidor) si el producto elegido apareció o no en la búsqueda.
@@ -332,7 +349,9 @@
       });
     }
     // Dentro de la grilla, como primera fila (alineado con las tarjetas).
-    if (list.firstElementChild !== capBox) list.prepend(capBox);
+    var fijoEl = document.getElementById('pz-elegido-fijo');
+    if (fijoEl && fijoEl.parentNode === list) { if (fijoEl.nextElementSibling !== capBox) fijoEl.after(capBox); }
+    else if (list.firstElementChild !== capBox) list.prepend(capBox);
   }
 
   function applyLimit() {

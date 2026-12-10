@@ -636,6 +636,8 @@ async function ensureOfertas() {
     ADD COLUMN IF NOT EXISTS h_dias int NOT NULL DEFAULT 0, ADD COLUMN IF NOT EXISTS h_min numeric(12,2),
     ADD COLUMN IF NOT EXISTS h_max numeric(12,2), ADD COLUMN IF NOT EXISTS h_desde date`);
   await sql('ALTER TABLE pz_ofertas_ref ADD COLUMN IF NOT EXISTS colores text');
+  await sql(`CREATE TABLE IF NOT EXISTS pz_retirados (store text NOT NULL, pid text NOT NULL, estado text NOT NULL,
+    at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (store, pid))`);
   await sql(`CREATE OR REPLACE VIEW pz_ofertas_v AS
     SELECT o.sub, c.store, c.pid, c.name, c.brand, c.image, c.url, c.price,
            CASE WHEN o.desc_pct > 0 THEN c.list_price END AS list_price, c.prev_price, c.changed_at,
@@ -839,6 +841,9 @@ async function categoryListing({ cat = '', vista = 'descuento', orden = 'descuen
     // Solo hasta el recálculo del 11 dic (desde ahí decide drop_pct, que mira cuántos días duró el
     // precio anterior): en «Bajaron» no entra un «antes» igual al precio de lista. Después de esa
     // fecha este filtro ocultaría bajadas reales de productos que se vendían a precio de lista.
+    // Retirados o agotados que comprobamos con la tienda durante el día (al comparar): fuera hasta
+    // el próximo recorrido.
+    retirado: ["NOT EXISTS (SELECT 1 FROM pz_retirados r WHERE r.store = pz_ofertas_v.store AND r.pid = pz_ofertas_v.pid AND r.at > now() - interval '30 hours')"],
     vista: [bajaron && TRANSICION() ? `${PCT} > 0 AND NOT (list_price IS NOT NULL AND abs(prev_price - list_price) < 1)` : `${PCT} > 0`],
     dmin: dmin > 0 ? [`${PCT} >= ?`, dmin / 100] : null,
     pmin: pmin != null ? ['price >= ?', pmin] : null,
@@ -857,10 +862,10 @@ async function categoryListing({ cat = '', vista = 'descuento', orden = 'descuen
     });
     return { where: parts.join(' AND '), params };
   };
-  const all = build(['cat', 'dest', 'vista', 'q', 'dmin', 'pmin', 'pmax', 'tiendas', 'marcas']);
-  const forStores = build(['cat', 'dest', 'vista', 'q', 'dmin', 'pmin', 'pmax', 'marcas']);
-  const forBrands = build(['cat', 'dest', 'vista', 'q', 'dmin', 'pmin', 'pmax', 'tiendas']);
-  const forRange = build(['cat', 'dest', 'vista', 'q']);
+  const all = build(['cat', 'dest', 'retirado', 'vista', 'q', 'dmin', 'pmin', 'pmax', 'tiendas', 'marcas']);
+  const forStores = build(['cat', 'dest', 'retirado', 'vista', 'q', 'dmin', 'pmin', 'pmax', 'marcas']);
+  const forBrands = build(['cat', 'dest', 'retirado', 'vista', 'q', 'dmin', 'pmin', 'pmax', 'tiendas']);
+  const forRange = build(['cat', 'dest', 'retirado', 'vista', 'q']);
   // En una subcategoría, por defecto van primero los productos llamativos: el producto principal
   // de la subcategoría (consolas en «Consolas y videojuegos», laptops en «Laptops»…) de marcas
   // conocidas, alternando marcas (PS5, Xbox, Nintendo…); luego el resto de marcas conocidas desde
@@ -1015,3 +1020,29 @@ module.exports.dbSize = dbSize;
 module.exports.limpiar = limpiar;
 module.exports.refreshOfertas = refreshOfertas;
 module.exports.categoryListing = categoryListing;
+
+// ¿Sigue a la venta? Consulta el producto a su tienda (VTEX, una consulta) y, si ya no existe o está
+// agotado, lo anota para sacarlo de Descuentos hasta el próximo recorrido. Lo decide el servidor
+// con la respuesta de la tienda, no el navegador. 10 min en memoria por producto.
+const dispCache = new Map();
+async function disponibilidad(ref) {
+  const hit = dispCache.get(ref);
+  if (hit && hit.exp > Date.now()) return hit.data;
+  const src = require('./sources').vtexProduct(ref);
+  if (!src) return { estado: 'desconocido' };
+  const raw = await src.run({});
+  const ok = raw.filter((r) => r.available !== false && r.price > 0);
+  const data = !raw.length ? { estado: 'no-existe' } : ok.length ? { estado: 'ok', precio: Math.min(...ok.map((r) => r.price)) } : { estado: 'agotado' };
+  data.tienda = src.name;
+  if (data.estado !== 'ok') {
+    try {
+      await ensureOfertas();
+      const [store, pid] = ref.split(':');
+      await sql(`INSERT INTO pz_retirados (store, pid, estado) VALUES ($1, $2, $3)
+        ON CONFLICT (store, pid) DO UPDATE SET estado = EXCLUDED.estado, at = now()`, [store, pid, data.estado]);
+    } catch (e) { console.error('[disponible]', e.message); }
+  }
+  dispCache.set(ref, { data, exp: Date.now() + 10 * 60 * 1000 });
+  return data;
+}
+module.exports.disponibilidad = disponibilidad;
