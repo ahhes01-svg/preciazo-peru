@@ -563,6 +563,8 @@ const PRINCIPAL = {
   'bucal': '\\m(cepillo el[eé]ctrico|irrigador)',
   'bebe': '\\m(pa[nñ]al|coche|silla de auto|cuna)',
 };
+// Precio mínimo para contar como producto principal (S/): evita juegos o accesorios mal titulados.
+const PRINCIPAL_MIN = { consolas: 600, laptops: 800, televisores: 400, celulares: 300 };
 // Marca agrupada para alternar: «Sony», «PlayStation» y «Play Station» cuentan como una.
 const MARCA_GRUPO = `CASE WHEN (coalesce(brand, '') || ' ' || name) ~* '\\m(sony|playstation|play station|ps5)' THEN 'sony'
   WHEN (coalesce(brand, '') || ' ' || name) ~* '\\m(microsoft|xbox)' THEN 'xbox'
@@ -750,7 +752,11 @@ async function categoryListing({ cat = '', vista = 'descuento', orden = 'descuen
     params.push(DEST_BRANDS);
     const marca = `(coalesce(brand, '') || ' ' || name) ~* $${params.length}`;
     let principal = 'false';
-    if (cs && PRINCIPAL[cs]) { params.push(PRINCIPAL[cs]); principal = `name ~* $${params.length}`; }
+    if (cs && PRINCIPAL[cs]) {
+      params.push(PRINCIPAL[cs]); principal = `name ~* $${params.length}`;
+      // Algunas tiendas titulan juegos como «Consola Atari 50 … PS5»: un piso de precio los deja fuera.
+      if (PRINCIPAL_MIN[cs]) principal += ` AND price >= ${PRINCIPAL_MIN[cs]}`;
+    }
     tier = `CASE WHEN ${principal} AND ${marca} AND price >= ${LLAMATIVO_MIN} THEN 0 WHEN ${marca} AND price >= ${LLAMATIVO_MIN} THEN 1 WHEN ${marca} THEN 2 WHEN price >= ${LLAMATIVO_MIN} THEN 3 ELSE 4 END`;
   }
   const limit = Math.min(Math.max(Number(n) || 25, 1), 60);
