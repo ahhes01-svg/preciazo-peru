@@ -513,6 +513,8 @@ ok(describeOperator({ title: 'iPhone 17 + Portabilidad + Postpago + Max Ilimitad
   const a = dedupe([mk('sodimac'), mk('falabella')]);
   const b = dedupe([mk('falabella'), mk('sodimac')]);
   ok(a.length === 1 && a[0].storeId === 'falabella' && b[0].storeId === 'falabella' && a[0].alsoAvailableAt[0].storeId === 'sodimac', 'misma publicación: siempre Falabella como tarjeta principal');
+  const c = dedupe([mk('falabella'), { ...mk('sodimac'), elegido: true }]);
+  ok(c[0].storeId === 'sodimac' && c[0].alsoAvailableAt[0].storeId === 'falabella', 'misma publicación: el producto elegido en Descuentos queda como tarjeta principal');
 }
 
 {
