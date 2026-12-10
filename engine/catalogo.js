@@ -445,14 +445,17 @@ async function summary() {
   };
 }
 
-// Cuántos días de historial hay y cuántos productos vigentes tienen 1, 2-6, 7-13 o 14+ días vistos
-// en los últimos 30 (de eso depende que las etiquetas «más bajo en N días» sean confiables).
+// Desde cuándo hay registro de precios (pz_precios guarda un punto por cada cambio) y cuántos
+// productos vigentes llevan 7+ o 14+ días seguidos en el registro: de eso depende que las
+// etiquetas «el más bajo en N días» y «mismo precio hace N días» puedan salir.
 async function historialCobertura() {
-  const d = await sql('SELECT min(day)::text, max(day)::text, count(DISTINCT day) FROM pz_precios');
-  const b = await sql(`SELECT CASE WHEN n >= 14 THEN '14+' WHEN n >= 7 THEN '7-13' WHEN n >= 2 THEN '2-6' ELSE '1' END, count(*)
-    FROM (SELECT h.store, h.pid, count(*) AS n FROM pz_precios h JOIN pz_catalogo c USING (store, pid)
-          WHERE c.seen_at > now() - interval '36 hours' AND h.day > current_date - 30 GROUP BY 1, 2) t GROUP BY 1`, [], { timeoutMs: 60000 });
-  return { desde: d[0][0], hasta: d[0][1], dias: Number(d[0][2]), productos: Object.fromEntries(b.map((r) => [r[0], Number(r[1])])) };
+  const r = await sql(`WITH ini AS (SELECT coalesce(min(day), current_date) AS d FROM pz_precios)
+    SELECT (SELECT d FROM ini)::text, current_date - (SELECT d FROM ini),
+           count(*) FILTER (WHERE current_date - greatest(first_seen::date, (SELECT d FROM ini)) >= 7),
+           count(*) FILTER (WHERE current_date - greatest(first_seen::date, (SELECT d FROM ini)) >= 14),
+           count(*)
+    FROM pz_catalogo WHERE seen_at > now() - interval '36 hours'`, [], { timeoutMs: 60000 });
+  return { desde: r[0][0], dias: Number(r[0][1]), vigentes: Number(r[0][4]), con7dias: Number(r[0][2]), con14dias: Number(r[0][3]) };
 }
 
 module.exports = { crawl, status, summary, setSql, pickOffer, buildQueue, limaParts, shopifyCategory, shopifyRows };
@@ -678,12 +681,19 @@ async function refreshOfertas() {
       WHERE c.list_price > c.price
       GROUP BY a.store, a.pid, c.list_price HAVING c.list_price > ${INFLADO} * max(o.ref)
     ), hist AS (
-      -- Historial propio de los últimos 30 días, sin contar el día de hoy.
-      SELECT store, pid, count(*) AS h_dias, min(price) AS h_min, max(price) AS h_max, min(day) AS h_desde
-      FROM pz_precios WHERE day > current_date - 31 AND day < (now() AT TIME ZONE 'America/Lima')::date
+      -- pz_precios guarda un punto cada vez que el precio cambia (y el primero). En la ventana de
+      -- 30 días: precio mínimo y máximo que vimos.
+      -- Los saltos absurdos (más de ${SALTO_MAX} veces el precio actual) no cuentan.
+      SELECT p.store, p.pid, min(p.price) AS h_min, max(p.price) AS h_max
+      FROM pz_precios p JOIN pz_catalogo c ON c.store = p.store AND c.pid = p.pid
+      WHERE p.day > current_date - 31 AND ${vigente} AND p.price <= c.price * ${SALTO_MAX} AND c.price <= p.price * ${SALTO_MAX}
       GROUP BY 1, 2
-    ), src0 AS (
-      SELECT pz_catalogo.*, coalesce(h.h_dias, 0) AS h_dias, h.h_min, h.h_max, h.h_desde,
+    ), inicio AS (SELECT coalesce(min(day), current_date) AS d FROM pz_precios), src0 AS (
+      -- h_desde: desde cuándo conocemos su precio día a día (el registro empezó en inicio.d).
+      SELECT pz_catalogo.*, greatest(first_seen::date, (SELECT d FROM inicio), current_date - 30) AS h_desde,
+             (current_date - greatest(first_seen::date, (SELECT d FROM inicio), current_date - 30)) AS h_dias,
+             least(h.h_min, pz_catalogo.price, CASE WHEN changed_at::date > current_date - 31 AND prev_price <= price * ${SALTO_MAX} AND price <= prev_price * ${SALTO_MAX} THEN prev_price END) AS h_min,
+             greatest(h.h_max, pz_catalogo.price, CASE WHEN changed_at::date > current_date - 31 AND prev_price <= price * ${SALTO_MAX} AND price <= prev_price * ${SALTO_MAX} THEN prev_price END) AS h_max,
              -- El precio anterior cuenta si lo vimos al menos 2 días o si no es un salto absurdo
              -- (una tienda que publica S/ 15 000 un día no es «antes»).
              prev_price IS NOT NULL AND (prev_price <= price * ${SALTO_MAX} AND price <= prev_price * ${SALTO_MAX}
@@ -732,20 +742,18 @@ async function ofertasReady() {
 
 // Etiqueta según nuestro propio historial (no el «antes» de la tienda). Prioridad: más bajo en N
 // días > bajó > subió > mismo precio. Sin historial suficiente, ninguna.
-const DIA_MS = 86400000;
 function fechaCorta(d) {
   return new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'short', timeZone: 'America/Lima' }).format(new Date(d)).replace('.', '');
 }
 function soles(n) { return 'S/ ' + Math.round(n).toLocaleString('en-US'); }
 function etiqueta({ price, prev, changed, dias, min, max, desde, drop, rise, desc }) {
-  const span = desde ? Math.min(30, Math.round((Date.now() - Date.parse(desde)) / DIA_MS)) : 0;
-  if (dias >= MIN_DIAS && min != null && price < min) {
-    return { tipo: 'minimo', texto: `El más bajo en ${span} días`, detalle: `Antes lo vimos desde ${soles(min)}` };
+  if (dias >= MIN_DIAS && min != null && price <= min && max != null && max > price) {
+    return { tipo: 'minimo', texto: `El más bajo en ${dias} días`, detalle: `En ese tiempo lo vimos hasta en ${soles(max)}` };
   }
   if (drop > 0 && prev) return { tipo: 'bajo', texto: `Bajó ${soles(prev - price)}`, detalle: `el ${fechaCorta(changed)}, según nuestro registro` };
   if (rise > 0 && prev) return { tipo: 'subio', texto: `Subió ${soles(price - prev)}`, detalle: `el ${fechaCorta(changed)}; antes estaba a ${soles(prev)}` };
   if (desc > 0 && dias >= IGUAL_DIAS && min === price && max === price) {
-    return { tipo: 'igual', texto: `Mismo precio hace ${span} días`, detalle: 'El descuento lo anuncia la tienda, pero no cambió en nuestro registro' };
+    return { tipo: 'igual', texto: `Mismo precio hace ${dias} días`, detalle: 'El descuento lo anuncia la tienda, pero no cambió en nuestro registro' };
   }
   return null;
 }
@@ -769,7 +777,7 @@ async function categoryListing({ cat = '', vista = 'descuento', orden = 'descuen
   // Bajada comprobada con nuestro historial: bajó frente al recorrido anterior, o es el precio
   // más bajo de al menos 7 días vistos. «Mismo precio» = la tienda anuncia descuento pero lo vimos
   // igual 10+ días. Las comprobadas van antes y las de mismo precio al final de su grupo.
-  const VERIF = `CASE WHEN drop_pct > 0 OR (h_dias >= ${MIN_DIAS} AND price < h_min) THEN 0 WHEN h_dias >= ${IGUAL_DIAS} AND h_min = price AND h_max = price THEN 2 ELSE 1 END`;
+  const VERIF = `CASE WHEN drop_pct > 0 OR (h_dias >= ${MIN_DIAS} AND price <= h_min AND h_max > price) THEN 0 WHEN h_dias >= ${IGUAL_DIAS} AND h_min = price AND h_max = price THEN 2 ELSE 1 END`;
   // «iphone17pro» → «iphone 17 pro»: se separan palabras de números (salvo modelos como s25 y
   // unidades como 256gb o 4k).
   const UNIT = /^(gb|tb|mb|mah|w|hz|mp|k|kg|lt?|cm|mm|v|p|pulg)$/;
