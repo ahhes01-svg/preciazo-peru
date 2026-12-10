@@ -645,9 +645,7 @@
               it.descuento >= 5 ? el('span', { class: 'pz-cp-store-pct', title: 'Descuento que anuncia la tienda frente a su precio «antes»', text: '−' + it.descuento + ' % según la tienda' }) : null]) : null,
         ]),
         // Etiqueta de nuestro registro (más bajo en N días, bajó, subió, mismo precio).
-        tag && tag.tipo === 'minimo' ? minimoTag(tag)
-          : tag ? el('p', { class: 'pz-cp-tag is-' + tag.tipo, title: tag.detalle || '' }, [el('span', { class: 'pz-cp-tag-dot', 'aria-hidden': 'true' }), tag.texto,
-          tag.detalle ? el('span', { class: 'pz-sr', text: '. ' + tag.detalle }) : null]) : null,
+        tag && tag.tipo === 'minimo' ? minimoTag(tag) : tag ? tagLine(tag) : null,
         // Lo medido por nosotros, en una línea y diciendo de quién es el dato (como «según la tienda»).
         drop || rise ? el('p', { class: 'pz-cp-save' + (rise ? ' is-rise' : '') }, [
           (drop ? 'Bajó ' : 'Subió ') + money(Math.abs(it.precio - it.anterior)) + ' (' + (drop ? '−' : '+') + pct + ' %) ',
@@ -675,6 +673,15 @@
     } catch (e) { /* sin almacenamiento: el comparador solo no podrá mostrar la tarjeta fija */ }
   }
 
+  // Etiquetas de nuestro registro con el mismo formato que «según la tienda»:
+  // «Bajó S/ 80 según Preciazo · 8 dic.», «Mismo precio hace 16 días según Preciazo».
+  function tagLine(tag) {
+    var d = /\bel (\d{1,2} [a-zé]+\.?)/i.exec(tag.detalle || '');
+    return el('p', { class: 'pz-cp-save is-' + tag.tipo, title: tag.detalle || '' }, [tag.texto + ' ',
+      el('span', { class: 'pz-cp-src' }, ['según Preciazo', d ? ' · ' + d[1].replace(/\.?$/, '.') : '']),
+      tag.detalle ? el('span', { class: 'pz-sr', text: '. ' + tag.detalle }) : null]);
+  }
+
   // «El más bajo en N días»: sello propio, con ícono de flecha al piso.
   function minimoTag(tag) {
     var m = /(\d+)\s*d[ií]as?/.exec(tag.texto || '');
@@ -688,7 +695,7 @@
     });
     return el('p', { class: 'pz-cp-min', title: tag.detalle || '' }, [
       el('span', { class: 'pz-cp-min-ico' }, [svg]),
-      el('span', { class: 'pz-cp-min-txt' }, [el('strong', { text: 'Precio más bajo' }), m ? el('span', { text: 'en ' + m[1] + ' días' }) : null]),
+      el('span', { class: 'pz-cp-min-txt' }, [el('strong', { text: 'Precio más bajo' + (m ? ' en ' + m[1] + ' días' : '') }), el('span', { text: 'según Preciazo' })]),
       tag.detalle ? el('span', { class: 'pz-sr', text: '. ' + tag.detalle }) : null,
     ]);
   }

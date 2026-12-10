@@ -3222,3 +3222,9 @@ html.dark .pz-cat-list > .pz-cat-views .pz-cat-view[data-k="v-subieron"][aria-pr
 html.dark .pz-cp-save.is-rise { color: #ff8a80; }
 .pz-cp-save .pz-cp-src { font-weight: 500; white-space: nowrap; }
 .pz-cp-save .pz-cp-when { display: block; color: var(--ap-ink-2); font-weight: 500; }
+/* Etiquetas de nuestro registro como línea «… según Preciazo». */
+.pz-cp-save.is-subio { color: #b3261e; }
+.pz-cp-save.is-igual { color: #8a4b00; }
+html.dark .pz-cp-save.is-subio { color: #ff8a80; }
+html.dark .pz-cp-save.is-igual { color: #ffc46b; }
+.pz-cp-save { margin-top: 6px; }
