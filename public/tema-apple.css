@@ -2668,7 +2668,7 @@ html.dark .pz-mq-logo { background: #fff; }
 .pz-cat-sibs.is-sub .pz-cat-sib[aria-current="page"] { background: var(--ap-blue); border-color: var(--ap-blue); color: #fff; }
 @media (min-width: 1024px) { .pz-cat-chiprows { display: none; } }
 .pz-cat-all { margin-bottom: 4px; font-weight: 600; }
-.pz-cp-off.is-drop { background: var(--ap-blue); }
+.pz-cp-off.is-drop { background: var(--ap-green); }
 .pz-cp-when { color: var(--ap-ink-2); font-weight: 500; }
 .pz-cat-empty-title { color: var(--ap-ink); font-weight: 650; }
 .pz-cat-empty p { max-width: 52ch; }
@@ -3145,3 +3145,10 @@ html.dark .pz-cp-tag.is-igual { background: rgba(255, 159, 10, .15); color: #ffc
 .pz-sf-pill.is-rise::before, .pz-cat-chip.is-rise::before { content: "↑ "; }
 .pz-sf-pill.is-rise[aria-pressed="true"], .pz-cat-chip.is-rise[aria-pressed="true"],
 .pz-f-pill.is-rise[aria-checked="true"] { background: #d70015; border-color: #d70015; color: #fff; }
+
+/* Verde y rojo = medido por Preciazo; gris = lo que anuncia la tienda. */
+.pz-cp-off.is-tienda { background: rgba(60, 60, 67, .78); color: #fff; }
+html.dark .pz-cp-off.is-tienda { background: rgba(235, 235, 245, .82); color: #000; }
+.pz-cp-save.is-tienda { color: var(--ap-ink-2); font-weight: 600; }
+.pz-cp-was.is-visto { color: var(--ap-ink-2); }
+.pz-cp .pz-nw { white-space: nowrap; }

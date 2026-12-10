@@ -631,7 +631,7 @@
     return el('li', { class: 'pz-cp' }, [
       el('a', { class: 'pz-cp-media', href: it.url, target: '_blank', rel: 'noopener nofollow', tabindex: '-1', 'aria-hidden': 'true' }, [
         it.imagen ? el('img', { src: it.imagen, alt: '', loading: 'lazy', decoding: 'async', width: '300', height: '300' }) : null,
-        pct >= (drop || rise ? 1 : 5) ? el('span', { class: 'pz-cp-off' + (drop ? ' is-drop' : '') + (rise ? ' is-rise' : ''), text: (drop ? '↓ ' : rise ? '↑ ' : '-') + pct + '%' }) : null,
+        pct >= (drop || rise ? 1 : 5) ? el('span', { class: 'pz-cp-off' + (drop ? ' is-drop' : rise ? ' is-rise' : ' is-tienda'), title: drop || rise ? 'Medido por Preciazo' : 'Descuento que anuncia la tienda', text: (drop ? '↓ ' : rise ? '↑ ' : '-') + pct + '%' }) : null,
       ]),
       el('div', { class: 'pz-cp-body' }, [
         el('p', { class: 'pz-cp-store' }, [el('img', { src: logo, alt: '', width: '18', height: '18', loading: 'lazy', onerror: function (e) { e.target.remove(); } }), it.tienda]),
@@ -639,13 +639,15 @@
         el('h3', { class: 'pz-cp-name' }, [el('a', { href: it.url, target: '_blank', rel: 'noopener nofollow', text: it.nombre })]),
         el('p', { class: 'pz-cp-price' }, [
           el('span', { class: 'pz-cp-now', text: money(it.precio) }),
-          before && !rise ? el('span', { class: 'pz-cp-was' }, [el('span', { class: 'pz-sr', text: drop ? 'Precio anterior ' : 'Antes ' }), el('s', { text: money(before) })]) : null,
+          // Lo nuestro se dice con palabras («Lo vimos a»); el tachado queda para el «antes» de la tienda.
+          drop ? el('span', { class: 'pz-cp-was is-visto' }, ['Lo vimos a ', el('span', { class: 'pz-nw', text: money(before) })])
+            : before && !rise ? el('span', { class: 'pz-cp-was' }, [el('span', { class: 'pz-sr', text: 'Antes ' }), el('s', { text: money(before) })]) : null,
         ]),
         // Etiqueta de nuestro registro (más bajo en N días, bajó, subió, mismo precio).
         tag ? el('p', { class: 'pz-cp-tag is-' + tag.tipo, title: tag.detalle || '' }, [el('span', { class: 'pz-cp-tag-dot', 'aria-hidden': 'true' }), tag.texto,
           tag.detalle ? el('span', { class: 'pz-sr', text: '. ' + tag.detalle }) : null]) : null,
-        drop ? el('p', { class: 'pz-cp-save' }, ['Bajó ' + money(it.anterior - it.precio), it.bajoEl ? el('span', { class: 'pz-cp-when', text: ' · el ' + fecha(it.bajoEl) }) : null])
-          : !rise && it.antes && it.antes - it.precio >= 1 ? el('p', { class: 'pz-cp-save', text: 'Ahorras ' + money(it.antes - it.precio) }) : null,
+        drop ? el('p', { class: 'pz-cp-save' }, ['Bajó ' + money(it.anterior - it.precio), it.bajoEl ? el('span', { class: 'pz-cp-when' }, [' · ', el('span', { class: 'pz-nw', text: 'el ' + fecha(it.bajoEl) })]) : null])
+          : !rise && it.antes && it.antes - it.precio >= 1 ? el('p', { class: 'pz-cp-save is-tienda', text: 'Ahorras ' + money(it.antes - it.precio) }) : null,
         it.tambien && it.tambien.length ? el('p', { class: 'pz-cp-also' }, ['También en '].concat(it.tambien.map(function (t, i) {
           return [i ? (i === it.tambien.length - 1 ? ' y ' : ', ') : '', el('a', { href: t.url, target: '_blank', rel: 'noopener nofollow', text: t.tienda })];
         }).reduce(function (a, b) { return a.concat(b); }, []).filter(Boolean))) : null,
