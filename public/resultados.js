@@ -167,7 +167,7 @@
   function mainCards(list) {
     var out = [];
     for (var el = list.firstElementChild; el; el = el.nextElementSibling) {
-      if (el === moreBox || el === capBox) continue;
+      if (el === moreBox || el === capBox || el.id === 'pz-elegido-fijo') continue;
       if (el.tagName !== 'ARTICLE') break;
       out.push(el);
     }
@@ -272,7 +272,8 @@
     go.href = d.url; go.target = '_blank'; go.rel = 'noopener nofollow';
     body.appendChild(go);
     box.appendChild(body);
-    list.before(box);
+    // Dentro de la grilla, como primera fila: así queda alineada con las tarjetas y su borde no se corta.
+    list.prepend(box);
     // Se le pregunta a la tienda si sigue a la venta: si ya no existe o se agotó, el enlace llevaría
     // a un error, así que se quita el botón y se dice qué pasó (y sale de Descuentos).
     var tienda = d.tienda || 'la tienda';
@@ -348,7 +349,9 @@
       });
     }
     // Dentro de la grilla, como primera fila (alineado con las tarjetas).
-    if (list.firstElementChild !== capBox) list.prepend(capBox);
+    var fijoEl = document.getElementById('pz-elegido-fijo');
+    if (fijoEl && fijoEl.parentNode === list) { if (fijoEl.nextElementSibling !== capBox) fijoEl.after(capBox); }
+    else if (list.firstElementChild !== capBox) list.prepend(capBox);
   }
 
   function applyLimit() {

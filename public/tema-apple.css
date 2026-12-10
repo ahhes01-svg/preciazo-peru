@@ -3248,3 +3248,5 @@ main article.group > div:first-child > .min-w-0 > div:last-child:not(:first-chil
 .pz-fijo.is-retirado > img { opacity: .55; filter: grayscale(1); }
 .pz-fijo.is-retirado .pz-fijo-tag { background: var(--ap-ink-2); }
 .pz-fijo.is-retirado .pz-fijo-precio { color: var(--ap-ink-2); }
+/* La tarjeta fija va dentro de la grilla: ocupa toda la fila y deja aire para su borde. */
+.pz-fijo { grid-column: 1 / -1; margin: 2px 2px 4px; }
