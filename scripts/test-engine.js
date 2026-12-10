@@ -482,5 +482,18 @@ ok(describeOperator({ title: 'iPhone 17 + Portabilidad + Postpago + Max Ilimitad
   ok(by(r, /Pro 2TB/).every((x) => x.tier === 'exact') && by(r, /Slim/).every((x) => x.tier !== 'exact'), '«ps5 pro»: la Pro es exacta y la Slim no');
 }
 
+{
+  // Nombre común para el comparador (Descuentos → comparar).
+  const { candidatos, elegir } = require('../engine/nombre-comun');
+  const t = (n, m, sub) => candidatos(n, m, sub).map((c) => c.texto);
+  ok(t('Televisor SAMSUNG Mini LED 55" UHD 4K UN55M70HAGXPE', 'SAMSUNG', 'tecnologia/televisores').includes('Televisor Samsung 55"'), 'nombre común: televisor = tipo + marca + pulgadas');
+  ok(t('iPhone 17 Pro Max 256GB', 'APPLE', 'tecnologia/celulares')[1] === 'iPhone 17 Pro Max', 'nombre común: conserva la variante Pro Max');
+  ok(t('Laptop HP Victus 15-fb2063dx Ryzen 5 16GB RAM 512GB SSD', 'HP', 'tecnologia/laptops')[0] === 'Laptop HP Victus 16GB', 'nombre común: laptop = línea + RAM, sin código de tienda');
+  const c = candidatos('Celular Samsung Galaxy S25 Ultra 256GB', 'SAMSUNG', 'tecnologia/celulares');
+  ok(elegir(c, [1, 6, 20, 300], 'tecnologia/celulares').texto === 'Celular Samsung Galaxy S25 Ultra', 'nombre común: con menos de 3 coincidencias se generaliza');
+  const tv = candidatos('Televisor Samsung 55" Crystal UHD', 'Samsung', 'tecnologia/televisores');
+  ok(elegir(tv, [40, 200], 'tecnologia/televisores').texto === 'Televisor Samsung 55" Crystal' && elegir(tv, [40, 90], 'tecnologia/televisores').texto === 'Televisor Samsung 55"', 'nombre común: en TV se agrega la línea solo si es demasiado general');
+}
+
 console.log(`\n${pass} pruebas correctas, ${fail} con error`);
 process.exit(fail ? 1 : 0);

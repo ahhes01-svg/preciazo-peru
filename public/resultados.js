@@ -173,6 +173,113 @@
     }
     return out;
   }
+  // ───────── Producto elegido desde Descuentos (?ver=tienda:id&verurl=…) ─────────
+  // Se resalta en la lista y la vista baja hasta él (aunque esté en el puesto 23), para que el
+  // usuario vea las otras opciones alrededor. Deja de mover la vista en cuanto el usuario toca algo.
+  var pick = (function () {
+    try {
+      var sp = new URLSearchParams(location.search);
+      var id = sp.get('ver'), url = sp.get('verurl');
+      if (!id && !url) return null;
+      return { id: id || '', path: normPath(url), q: sp.get('q') || '', until: 0, timer: 0, user: false };
+    } catch (e) { return null; }
+  })();
+  function normPath(u) {
+    try { var x = new URL(u, location.origin); return x.hostname.replace(/^www\./, '') + x.pathname.replace(/\/$/, '').toLowerCase(); } catch (e) { return ''; }
+  }
+  function isPick(card) {
+    var links = card.querySelectorAll('a[href]');
+    for (var i = 0; i < links.length; i++) {
+      var h = links[i].getAttribute('href') || '';
+      if (pick.path && /^https?:/.test(h) && normPath(h) === pick.path) return true;
+      if (pick.id && h.indexOf('/producto?') === 0) {
+        var pid = new URLSearchParams(h.split('?')[1]).get('id') || '';
+        if (pid === pick.id || pid.indexOf(pick.id + ':') === 0) return true;
+      }
+    }
+    return false;
+  }
+  function markPick(cards) {
+    if (!pick || query() !== pick.q) return;
+    var idx = -1;
+    cards.forEach(function (c, i) {
+      var on = idx < 0 && isPick(c);
+      if (on) idx = i;
+      c.classList.toggle('pz-elegido', on);
+    });
+    if (idx < 0) { waitPinned(cards.length); return; }
+    pinned(false);
+    report(true);
+    if (idx >= limit) limit = Math.ceil((idx + 1) / STEP) * STEP;
+    if (!pick.until) pick.until = Date.now() + 12000;
+    if (pick.user || Date.now() > pick.until) return;
+    clearTimeout(pick.timer);
+    // Espera a que la lista se acomode (las tiendas responden de a una) antes de mover la vista.
+    pick.timer = setTimeout(function () {
+      var el = document.querySelector('main article.pz-elegido');
+      if (el && !pick.user) el.scrollIntoView({ block: 'center', behavior: reduce.matches ? 'auto' : 'smooth' });
+    }, 700);
+  }
+  // Si la búsqueda terminó (4 s sin cambios en la lista) y el producto no salió, se muestra una
+  // tarjeta fija «El que elegiste» arriba de los resultados, con los datos que traía Descuentos.
+  function waitPinned(n) {
+    // Solo se reinicia la espera cuando cambia la cantidad de resultados (otra tienda respondió).
+    if (!n || (n === pick.lastN && pick.settle)) return;
+    pick.lastN = n;
+    clearTimeout(pick.settle);
+    pick.settle = setTimeout(function () {
+      pick.settle = 0;
+      if (query() !== pick.q || document.querySelector('main article.pz-elegido')) return;
+      pinned(true);
+      report(false);
+    }, 4000);
+  }
+  function saved() {
+    try {
+      var d = JSON.parse(sessionStorage.getItem('pz-elegido') || 'null');
+      return d && d.id === pick.id && Date.now() - d.at < 3600000 ? d : null;
+    } catch (e) { return null; }
+  }
+  function pinned(show) {
+    var box = document.getElementById('pz-elegido-fijo');
+    if (!show) { if (box) box.remove(); return; }
+    var d = saved();
+    var list = resultList();
+    if (!d || !list || box) return;
+    var money = function (v) { return 'S/ ' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+    var mk = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    box = mk('section', 'pz-fijo');
+    box.id = 'pz-elegido-fijo';
+    box.setAttribute('aria-label', 'Producto que elegiste en Descuentos');
+    if (d.imagen) { var img = mk('img'); img.src = d.imagen; img.alt = ''; img.width = 96; img.height = 96; img.loading = 'lazy'; box.appendChild(img); }
+    var body = mk('div', 'pz-fijo-body');
+    body.appendChild(mk('p', 'pz-fijo-tag', 'El que elegiste'));
+    body.appendChild(mk('p', 'pz-fijo-tienda', d.tienda || ''));
+    body.appendChild(mk('h3', 'pz-fijo-nombre', d.nombre || ''));
+    var price = mk('p', 'pz-fijo-precio', money(d.precio));
+    if (d.antes && d.antes > d.precio) { var was = mk('s', null, money(d.antes)); price.appendChild(document.createTextNode(' ')); price.appendChild(was); }
+    body.appendChild(price);
+    body.appendChild(mk('p', 'pz-fijo-nota', 'No salió en esta búsqueda. Abajo tienes otras opciones para comparar.'));
+    var go = mk('a', 'pz-fijo-go', 'Ver oferta');
+    go.href = d.url; go.target = '_blank'; go.rel = 'noopener nofollow';
+    body.appendChild(go);
+    box.appendChild(body);
+    list.before(box);
+    if (!pick.user) box.scrollIntoView({ block: 'start', behavior: reduce.matches ? 'auto' : 'smooth' });
+  }
+  // Cuenta (en los registros del servidor) si el producto elegido apareció o no en la búsqueda.
+  function report(found) {
+    if (pick.reported) return;
+    pick.reported = true;
+    try {
+      var body = JSON.stringify({ tipo: 'comparar-elegido', encontrado: found, tienda: pick.id.split(':')[0], q: pick.q });
+      if (navigator.sendBeacon) navigator.sendBeacon('/api/evento', new Blob([body], { type: 'application/json' }));
+    } catch (e) { /* sin red: no se cuenta */ }
+  }
+  if (pick) ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (ev) {
+    window.addEventListener(ev, function () { pick.user = true; }, { passive: true, once: true });
+  });
+
   function applyLimit() {
     var q = query();
     if (q !== lastQuery) { lastQuery = q; limit = STEP; }
@@ -181,6 +288,7 @@
     if (!list) { if (moreBox.parentNode) moreBox.remove(); return; }
     if (!list.hasAttribute('data-pz-lista')) list.setAttribute('data-pz-lista', '');
     var cards = mainCards(list);
+    markPick(cards);
     var total = cards.length;
     limitStyle.textContent = '[data-pz-lista] > article.group:nth-child(n+' + (limit + 1) + '):not(div ~ article){display:none!important}';
     if (total <= limit) { if (moreBox.parentNode) moreBox.remove(); return; }

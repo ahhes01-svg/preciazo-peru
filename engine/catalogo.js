@@ -847,16 +847,16 @@ async function categoryListing({ cat = '', vista = 'descuento', orden = 'descuen
   const [rows, total, stores, brands, range] = await Promise.all([
     destacados && orden === 'descuento'
       // Ronda por subcategoría: el mejor de cada una, luego el segundo de cada una, etc.
-      ? sql(`SELECT store, pid, name, brand, image, url, price, list_price, otras, prev_price, changed_at, h_dias, h_min, h_max, h_desde, drop_pct, rise_pct, desc_pct FROM (
+      ? sql(`SELECT store, pid, name, brand, image, url, price, list_price, otras, prev_price, changed_at, h_dias, h_min, h_max, h_desde, drop_pct, rise_pct, desc_pct, sub FROM (
                SELECT *, row_number() OVER (PARTITION BY sub ORDER BY ${PCT} DESC, price DESC, store, pid) AS r FROM pz_ofertas_v WHERE ${all.where}
              ) t ORDER BY r, ${PCT} DESC, store, pid LIMIT ${limit} OFFSET ${offset}`, all.params)
       : tier
         // Por grupo; en el primero, una de cada marca por turno (row_number por marca).
-        ? sql(`SELECT store, pid, name, brand, image, url, price, list_price, otras, prev_price, changed_at, h_dias, h_min, h_max, h_desde, drop_pct, rise_pct, desc_pct FROM (
+        ? sql(`SELECT store, pid, name, brand, image, url, price, list_price, otras, prev_price, changed_at, h_dias, h_min, h_max, h_desde, drop_pct, rise_pct, desc_pct, sub FROM (
                  SELECT *, ${tier} AS g FROM pz_ofertas_v WHERE ${all.where}
                ) t ORDER BY g, CASE WHEN g = 0 THEN row_number() OVER (PARTITION BY g, ${MARCA_GRUPO} ORDER BY ${VERIF}, ${PCT} DESC, price DESC, store, pid) ELSE 0 END,
                  ${VERIF}, ${PCT} DESC, price DESC, store, pid LIMIT ${limit} OFFSET ${offset}`, params)
-        : sql(`SELECT store, pid, name, brand, image, url, price, list_price, otras, prev_price, changed_at, h_dias, h_min, h_max, h_desde, drop_pct, rise_pct, desc_pct FROM pz_ofertas_v
+        : sql(`SELECT store, pid, name, brand, image, url, price, list_price, otras, prev_price, changed_at, h_dias, h_min, h_max, h_desde, drop_pct, rise_pct, desc_pct, sub FROM pz_ofertas_v
            WHERE ${all.where} ORDER BY ${order}, store, pid LIMIT ${limit} OFFSET ${offset}`, all.params),
     sql(`SELECT count(*) FROM pz_ofertas_v WHERE ${all.where}`, all.params),
     sql(`SELECT store, count(*) FROM pz_ofertas_v WHERE ${forStores.where} GROUP BY 1 ORDER BY 2 DESC`, forStores.params),
@@ -883,8 +883,17 @@ async function categoryListing({ cat = '', vista = 'descuento', orden = 'descuen
         .map(([store, url]) => ({ store, tienda: storeName(store), url })),
     };
   });
+  // Nombre común para el botón «comparar», comprobado con nuestro catálogo (con tope de tiempo:
+  // si tarda o falla, el navegador arma uno por su cuenta).
+  try {
+    const comun = await Promise.race([
+      require('./nombre-comun').resolver(sql, rows.map((r) => ({ store: r[0], pid: r[1], nombre: r[2], marca: r[3], sub: r[18] }))),
+      new Promise((resolve) => setTimeout(() => resolve(null), 3000)),
+    ]);
+    if (comun) items.forEach((it) => { const c = comun.get(it.id); if (c) it.comun = c; });
+  } catch (e) { console.error('[categoria] nombre común', e.message); }
   return {
-    cat, destacados, vista: bajaron ? 'bajaron' : 'descuento', total: Number(total[0][0]), desde: offset, items,
+    cat, destacados, vista: bajaron ? 'bajaron' : subieron ? 'subieron' : 'descuento', total: Number(total[0][0]), desde: offset, items,
     facetas: {
       tiendas: stores.map((r) => ({ id: r[0], nombre: storeName(r[0]), n: Number(r[1]) })),
       marcas: brands.map((r) => ({ id: r[0], nombre: r[1], n: Number(r[2]) })),
