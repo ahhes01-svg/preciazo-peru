@@ -139,6 +139,11 @@ async function api(req, res, u) {
       return send(res, 200, { arbol }, { 'Cache-Control': 'public, max-age=300, s-maxage=1800, stale-while-revalidate=86400' });
     } catch (e) { return send(res, 500, { error: String(e.message || e).slice(0, 160) }); }
   }
+  // Salud del sistema: 200 si todo está bien (o con avisos), 503 si algo falla (para el monitoreo externo).
+  if (p === '/api/salud') {
+    const r = await require('./engine/salud').revisar();
+    return send(res, r.estado === 'falla' ? 503 : 200, r, { 'Cache-Control': 'no-store' });
+  }
   // ¿El producto elegido en Descuentos sigue a la venta? (tarjeta fija del comparador)
   if (p === '/api/disponible') {
     const ref = String(u.searchParams.get('ref') || '');
@@ -180,6 +185,7 @@ async function api(req, res, u) {
     // De paso, el árbol de Categorías (los productos dejan de contar tras 36 h sin verse).
     try { await require('./engine/catalogo').refreshTree(); } catch (e) { console.error('[portada] árbol', e); }
     console.log('[portada]', JSON.stringify(r));
+    await require('./engine/salud').latido('portada', true, 'actualizada');
     return send(res, 200, r, { 'Cache-Control': 'no-store' });
   }
 
@@ -296,17 +302,20 @@ async function api(req, res, u) {
     try {
       const r = await require('./engine/catalogo').revisarStock();
       console.log('[stock]', JSON.stringify(r));
+      await require('./engine/salud').latido('stock', true, `${r.revisados} revisados, ${r.retirados + r.sinStock} fuera, ${r.volvieron} volvieron`);
       return send(res, 200, r, { 'Cache-Control': 'no-store' });
-    } catch (e) { console.error('[stock]', e); return send(res, 500, { error: String(e.message || e).slice(0, 160) }); }
+    } catch (e) { console.error('[stock]', e); await require('./engine/salud').latido('stock', false); return send(res, 500, { error: String(e.message || e).slice(0, 160) }); }
   }
   if (p === '/api/cron/monitor') {
     if (!cronAuthorized(req)) return send(res, 401, { error: 'No autorizado' });
     try {
       const r = await getEngine().monitor.refreshAll({ budgetMs: 240000, search: getEngine().search.search });
       console.log('[monitor]', JSON.stringify(r));
+      await require('./engine/salud').latido('monitor', true, `${r.revisados ?? r.checked ?? '?'} revisados`);
       return send(res, 200, r, { 'Cache-Control': 'no-store' });
     } catch (e) {
       console.error('[monitor] revisión automática', e);
+      await require('./engine/salud').latido('monitor', false);
       return send(res, 500, { error: 'No se pudo revisar' });
     }
   }
