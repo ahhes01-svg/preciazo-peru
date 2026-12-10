@@ -497,5 +497,14 @@ ok(describeOperator({ title: 'iPhone 17 + Portabilidad + Postpago + Max Ilimitad
   ok(elegir(tv, [40, 200], 'tecnologia/televisores').texto === 'Televisor Samsung 55" Crystal' && elegir(tv, [40, 90], 'tecnologia/televisores').texto === 'Televisor Samsung 55"', 'nombre común: en TV se agrega la línea solo si es demasiado general');
 }
 
+{
+  // Misma publicación en Falabella y Sodimac: la tarjeta principal es siempre Falabella.
+  const { dedupe } = require('../engine/dedupe');
+  const mk = (store) => ({ store, storeId: store, id: `${store}:151`, url: `https://${store}.pe/p/151`, title: 'iPhone 18 Pro 256GB', price: 5199, kind: 'product' });
+  const a = dedupe([mk('sodimac'), mk('falabella')]);
+  const b = dedupe([mk('falabella'), mk('sodimac')]);
+  ok(a.length === 1 && a[0].storeId === 'falabella' && b[0].storeId === 'falabella' && a[0].alsoAvailableAt[0].storeId === 'sodimac', 'misma publicación: siempre Falabella como tarjeta principal');
+}
+
 console.log(`\n${pass} pruebas correctas, ${fail} con error`);
 process.exit(fail ? 1 : 0);
