@@ -722,7 +722,9 @@ async function refreshOfertas() {
              CASE WHEN prev_ok AND prev_price > price AND changed_at > now() - interval '${DROP_HOURS} hours'
                    -- Bajadas de más de la mitad o de reacondicionados: el precio anterior debe haberse
                    -- visto al menos 2 días (si no, suele ser un precio inflado de un solo día).
-                   AND (prev_price <= price * 2 AND name !~* '${DUDOSO_RE}'
+                   -- Tampoco cuenta un «antes» igual al precio de lista de la tienda visto un solo día:
+                   -- es la tienda que apagó la oferta un día y la volvió a poner, no una rebaja.
+                   AND (prev_price <= price * 2 AND name !~* '${DUDOSO_RE}' AND abs(prev_price - coalesce(list_price, 0)) >= 1
                         OR (SELECT count(*) FROM pz_precios p WHERE p.store = src0.store AND p.pid = src0.pid
                             AND p.price = src0.prev_price AND p.day > current_date - 31) >= 2)
                   THEN (prev_price - price) / prev_price ELSE 0 END AS drop_pct
@@ -771,8 +773,10 @@ function fechaCorta(d) {
   return new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'short', timeZone: 'America/Lima' }).format(new Date(d)).replace('.', '');
 }
 function soles(n) { return 'S/ ' + Math.round(n).toLocaleString('en-US'); }
-function etiqueta({ price, prev, changed, dias, min, max, desde, drop, rise, desc }) {
-  if (dias >= MIN_DIAS && min != null && price <= min && max != null && max > price) {
+function etiqueta({ price, prev, changed, dias, min, max, desde, drop, rise, desc, list }) {
+  // «Más bajo» frente a un máximo que es el precio de lista de la tienda (oferta apagada un día) no cuenta.
+  const maxEsLista = list != null && max != null && Math.abs(max - list) < 1;
+  if (dias >= MIN_DIAS && min != null && price <= min && max != null && max > price && !maxEsLista) {
     return { tipo: 'minimo', texto: `El más bajo en ${dias} días`, detalle: `En ese tiempo lo vimos hasta en ${soles(max)}` };
   }
   if (drop > 0 && prev) return { tipo: 'bajo', texto: `Bajó ${soles(prev - price)}`, detalle: `el ${fechaCorta(changed)}, según nuestro registro` };
@@ -827,7 +831,8 @@ async function categoryListing({ cat = '', vista = 'descuento', orden = 'descuen
   const F = {
     cat: ['sub = ANY(?::text[])', arr(keys.length ? keys : ['-/-'])],
     dest: destacados ? [`price >= ${DEST_MIN} AND (coalesce(brand, '') || ' ' || name) ~* ?`, DEST_BRANDS] : null,
-    vista: [`${PCT} > 0`],
+    // Hasta el próximo recálculo: en «Bajaron» no entra un «antes» igual al precio de lista.
+    vista: [bajaron ? `${PCT} > 0 AND NOT (list_price IS NOT NULL AND abs(prev_price - list_price) < 1)` : `${PCT} > 0`],
     dmin: dmin > 0 ? [`${PCT} >= ?`, dmin / 100] : null,
     pmin: pmin != null ? ['price >= ?', pmin] : null,
     pmax: pmax != null ? ['price <= ?', pmax] : null,
@@ -893,6 +898,8 @@ async function categoryListing({ cat = '', vista = 'descuento', orden = 'descuen
     // Hasta el próximo recalculo nocturno: el «antes» de un reacondicionado no se muestra.
     const list = r[7] != null && !new RegExp(DUDOSO_RE, 'i').test(r[2]) ? Number(r[7]) : null;
     const prev = r[9] != null ? Number(r[9]) : null;
+    // «Antes» = precio de lista de la tienda: la oferta se apagó un día y volvió; no es bajada nuestra.
+    const ofertaVolvio = prev != null && list != null && Math.abs(prev - list) < 1;
     return {
       store: r[0], tienda: storeName(r[0]), id: `${r[0]}:${r[1]}`, nombre: r[2], marca: r[3] || null,
       imagen: r[4] ? cardImage(r[4], proxiedImage) : null, url: r[5], precio: price,
@@ -904,7 +911,7 @@ async function categoryListing({ cat = '', vista = 'descuento', orden = 'descuen
       bajoEl: (bajaron || subieron) && r[10] ? new Date(r[10]).toISOString() : null,
       subio: subieron && prev ? Math.round((price / prev - 1) * 100) : 0,
       etiqueta: etiqueta({ price, prev, changed: r[10], dias: Number(r[11] || 0), min: r[12] != null ? Number(r[12]) : null,
-        max: r[13] != null ? Number(r[13]) : null, desde: r[14], drop: Number(r[15] || 0), rise: Number(r[16] || 0), desc: Number(r[17] || 0) }),
+        max: r[13] != null ? Number(r[13]) : null, desde: r[14], drop: ofertaVolvio ? 0 : Number(r[15] || 0), rise: Number(r[16] || 0), desc: Number(r[17] || 0), list }),
       corto: require('./nombre-comun').limpiar(r[2], r[3]),
       estado: require('./nombre-comun').estado(r[2]),
       colores: r[19] ? String(r[19]).split(',').filter(Boolean) : [],
