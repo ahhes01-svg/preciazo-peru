@@ -10,7 +10,7 @@
 const MIN_N = 3;
 const MAX_N = 150;
 const CACHE_DIAS = 7;
-const VERSION = 5;   // súbelo al cambiar las reglas: lo guardado con otra versión se recalcula
+const VERSION = 6;   // súbelo al cambiar las reglas: lo guardado con otra versión se recalcula
 
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const capBrand = (w) => (w.length > 3 && w === w.toUpperCase() && /[A-Z]/.test(w) ? w.charAt(0) + w.slice(1).toLowerCase() : w);
@@ -51,6 +51,7 @@ function partes(nombre, marca) {
     if (/^\d{2,3}([.,]\d)?"$/.test(w)) continue;   // pulgadas: van aparte
     if (/^(smart|tv|led|pulg\.?|pulgadas)$/i.test(w)) continue;
     if (/^(de|del|para|con|y|e|la|el|los|las|en|a|\||·|-)$/i.test(w)) continue;   // conectores: no distinguen
+    if (/^(4g|5g|lte|esim|e-sim|dual\s?sim)$/i.test(w)) continue;   // conectividad: no es el modelo
     if (/^(negro|negra|blanco|blanca|azul|rojo|roja|verde|gris|plata|plateado|dorado|rosa|morado|lila|amarillo|naranja|celeste|beige|grafito|glacier|midnight|starlight|black|white|blue|silver|gold|pink|purple|green|graphite)$/i.test(w)) continue;   // color
     if (/^\d+-[a-z0-9]{4,}$/i.test(w) || /^\d+[.,]\d+/.test(w) || /^\d+\s?(gb|tb)$/i.test(w) || /["()]/.test(w)) break;
     if (/\d/.test(w)) {
