@@ -1117,3 +1117,4 @@ async function revisarStock({ limiteMs = 240000 } = {}) {
   return out;
 }
 module.exports.revisarStock = revisarStock;
+module.exports._sql = (q, p, o) => sql(q, p, o);   // para engine/salud.js
