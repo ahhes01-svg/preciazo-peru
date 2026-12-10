@@ -96,6 +96,11 @@ function elegir(cands, counts, sub) {
   return { texto: cands[cands.length - 1].texto, n: n(cands.length - 1) };
 }
 
+// «CELULAR Honor X5C» → «Celular Honor X5C»: palabras comunes en mayúsculas (no modelos con números).
+function bonito(texto) {
+  return String(texto).split(' ').map((w) => (w.length > 3 && /^[A-ZÁÉÍÓÚÑ]+$/.test(w) ? w.charAt(0) + w.slice(1).toLowerCase() : w)).join(' ');
+}
+
 let tableReady = null;
 async function ensureTable(sql) {
   if (!tableReady) {
@@ -115,7 +120,7 @@ async function resolver(sql, items) {
   const cached = await sql(`SELECT store, pid, comun FROM pz_comun
     WHERE (store, pid) IN (SELECT * FROM unnest($1::text[], $2::text[])) AND at > now() - interval '${CACHE_DIAS} days'`,
   [keys.map((k) => k[0]), keys.map((k) => k[1])], { timeoutMs: 4000 });
-  for (const r of cached) out.set(`${r[0]}:${r[1]}`, r[2]);
+  for (const r of cached) out.set(`${r[0]}:${r[1]}`, bonito(r[2]));
   const todo = items.filter((it) => !out.has(`${it.store}:${it.pid}`));
   if (!todo.length) return out;
   const plan = todo.map((it) => ({ it, cands: candidatos(it.nombre, it.marca, it.sub) }));
@@ -134,7 +139,7 @@ async function resolver(sql, items) {
   plan.forEach((p, i) => {
     const pick = elegir(p.cands, counts[i], p.it.sub);
     if (!pick) return;
-    out.set(`${p.it.store}:${p.it.pid}`, pick.texto);
+    out.set(`${p.it.store}:${p.it.pid}`, bonito(pick.texto));
     save.push([p.it.store, p.it.pid, pick.texto, pick.n]);
   });
   if (save.length) {
@@ -146,4 +151,4 @@ async function resolver(sql, items) {
   return out;
 }
 
-module.exports = { candidatos, elegir, resolver, familia };
+module.exports = { candidatos, elegir, resolver, familia, bonito };
