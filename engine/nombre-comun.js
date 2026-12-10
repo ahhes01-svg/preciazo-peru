@@ -10,13 +10,14 @@
 const MIN_N = 3;
 const MAX_N = 150;
 const CACHE_DIAS = 7;
-const VERSION = 2;   // súbelo al cambiar las reglas: lo guardado con otra versión se recalcula
+const VERSION = 3;   // súbelo al cambiar las reglas: lo guardado con otra versión se recalcula
 
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const capBrand = (w) => (w.length > 3 && w === w.toUpperCase() && /[A-Z]/.test(w) ? w.charAt(0) + w.slice(1).toLowerCase() : w);
 
-function familia(sub) {
+function familia(sub, nombre) {
   const s = String(sub || '');
+  if (/^\s*proyector/i.test(String(nombre || ''))) return 'otro';
   if (/televisor|monitor/.test(s)) return 'tv';
   if (/celular|tablet|smartwatch/.test(s)) return 'cel';
   if (/laptop|computadora/.test(s)) return 'laptop';
@@ -69,7 +70,7 @@ function partes(nombre, marca) {
 // Candidatos del más específico al más general (cada uno: lista de palabras).
 function candidatos(nombre, marca, sub) {
   const x = partes(nombre, marca);
-  const f = familia(sub);
+  const f = familia(sub, nombre);
   const H = x.head;
   const L = x.line;
   const M = x.model || [];
@@ -88,10 +89,10 @@ function candidatos(nombre, marca, sub) {
 
 // Elige con los conteos de nuestro catálogo. En televisores se prefiere el general («Televisor
 // Samsung 55"»), salvo que sea demasiado amplio; en lo demás, el más específico con 3+ productos.
-function elegir(cands, counts, sub) {
+function elegir(cands, counts, sub, nombre) {
   if (!cands.length) return null;
   const n = (i) => (counts[i] == null ? 0 : counts[i]);
-  if (familia(sub) === 'tv') {
+  if (familia(sub, nombre) === 'tv') {
     const g = cands.length - 1;
     if (n(g) > MAX_N && cands.length > 1 && n(0) >= MIN_N) return { texto: cands[0].texto, n: n(0) };
     return { texto: cands[g].texto, n: n(g) };
@@ -143,7 +144,7 @@ async function resolver(sql, items) {
   }
   const save = [];
   plan.forEach((p, i) => {
-    const pick = elegir(p.cands, counts[i], p.it.sub);
+    const pick = elegir(p.cands, counts[i], p.it.sub, p.it.nombre);
     if (!pick) return;
     out.set(`${p.it.store}:${p.it.pid}`, bonito(pick.texto));
     save.push([p.it.store, p.it.pid, pick.texto, pick.n]);
